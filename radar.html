@@ -1083,6 +1083,7 @@ html, body {
 .field-item:has(> #inpAirway), .field-item:has(> #inpStar), #liveryFieldWrap, #lblSpLiveryWrap { display: none !important; }
 #spWaypointSelect { display: none !important; }
 .spawn-point-row .pick-map-btn { flex: 1; }
+.strip-cat-assign-box { display: none !important; }
 </style>
 </head>
 <body>
@@ -1361,30 +1362,6 @@ html, body {
         </div>
       </div>
 
-      <div class="drawer-sub-title">🚧 İnşaat Sahası (Kapalı Manevra Alanı + İş Makineleri)</div>
-      <div class="puddle-box" style="margin-bottom:8px;">
-        <div class="puddle-row">
-          <select id="selConstrSize">
-            <option value="55x34">Küçük Saha (55×34m)</option>
-            <option value="95x44" selected>Orta Saha (95×44m)</option>
-            <option value="145x54">Büyük Saha (145×54m)</option>
-          </select>
-          <select id="selConstrAngle">
-            <option value="0" selected>Yatay (Pist/TWY A)</option>
-            <option value="1.5708">Dikey (Bağlantı)</option>
-            <option value="0.7854">Çapraz (+45°)</option>
-            <option value="-0.7854">Çapraz (-45°)</option>
-          </select>
-        </div>
-        <div class="puddle-row">
-          <button type="button" class="puddle-btn" id="btnPlaceConstrMode" style="background:#7c2d12;border-color:#f97316;color:#ffedd5;">🚧 Haritadan Sahayı Kapat</button>
-        </div>
-        <div class="puddle-row">
-          <button type="button" class="secondary-btn" style="flex:1" id="btnUndoConstr">↶ Son İnşaatı Sil</button>
-          <button type="button" class="secondary-btn danger" style="flex:1" id="btnClearConstr">🗑 Tüm İnşaatları Sil</button>
-        </div>
-      </div>
-
       <div class="drawer-sub-title">💧 Pist / Taksi Yolu Su Birikintisi (Görsel)</div>
       <div class="puddle-box">
         <div class="puddle-row">
@@ -1459,6 +1436,30 @@ html, body {
         </div>
 
         <button type="button" class="primary-action-btn" id="btnApplyAtis">✓ ATIS BİLGİLERİNİ YAYINLA</button>
+
+      <div class="drawer-sub-title">🚧 İnşaat Sahası (Kapalı Manevra Alanı + İş Makineleri)</div>
+      <div class="puddle-box" style="margin-bottom:8px;">
+        <div class="puddle-row">
+          <select id="selConstrSize">
+            <option value="55x34">Küçük Saha (55×34m)</option>
+            <option value="95x44" selected>Orta Saha (95×44m)</option>
+            <option value="145x54">Büyük Saha (145×54m)</option>
+          </select>
+          <select id="selConstrAngle">
+            <option value="0" selected>Yatay (Pist/TWY A)</option>
+            <option value="1.5708">Dikey (Bağlantı)</option>
+            <option value="0.7854">Çapraz (+45°)</option>
+            <option value="-0.7854">Çapraz (-45°)</option>
+          </select>
+        </div>
+        <div class="puddle-row">
+          <button type="button" class="puddle-btn" id="btnPlaceConstrMode" style="background:#7c2d12;border-color:#f97316;color:#ffedd5;">🚧 Haritadan Sahayı Kapat</button>
+        </div>
+        <div class="puddle-row">
+          <button type="button" class="secondary-btn" style="flex:1" id="btnUndoConstr">↶ Son İnşaatı Sil</button>
+          <button type="button" class="secondary-btn danger" style="flex:1" id="btnClearConstr">🗑 Tüm İnşaatları Sil</button>
+        </div>
+      </div>
       </div>
     </aside>
 

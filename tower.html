@@ -5912,6 +5912,9 @@ html, body {
       g.beginPath(); g.arc(75, 75, 52, 0, Math.PI * 2); g.fillStyle = '#d7dbdf'; g.fill();
       g.fillStyle = '#111827'; g.font = 'bold 10px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
       for (let d = 30; d <= 360; d += 30) g.fillText(String(d), ...at(d, 63));
+      // Her 30 derecede küçük siyah çentik
+      g.strokeStyle = '#000'; g.lineWidth = 2;
+      for (let d = 30; d <= 360; d += 30) { g.beginPath(); g.moveTo(...at(d, 47)); g.lineTo(...at(d, 52)); g.stroke(); }
       g.beginPath(); g.moveTo(...at(213, 42)); g.lineTo(...at(33, 42)); g.strokeStyle = '#111827'; g.lineWidth = 4; g.stroke();
       // Rüzgar oku: tam derecenin üstünde ince gösterge
       g.beginPath(); g.moveTo(75, 75); g.lineTo(...at(windDeg, 46)); g.strokeStyle = '#16a34a'; g.lineWidth = 2; g.stroke();
@@ -8945,7 +8948,7 @@ html, body {
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    const rotSpd = 1.15 * dt * (cam.fovDeg / cam.baseFov);
+    const rotSpd = 2.3 * dt * (cam.fovDeg / cam.baseFov);
     let movedCam = false;
     if (cam.mode === 'birdseye') {
       const panSpd = Math.max(450, cam.birdsEyeElevM * 0.95) * dt;
