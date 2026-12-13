@@ -4,7 +4,7 @@
   <script src="kapi.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATC Kule & Ground Radar Simülatörü — Online Oda & Başlatıcı</title>
+  <title>BATURATC</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -225,13 +225,25 @@
       border: 1px solid #2d5578;
     }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap">
+<style>
+.online-header, .section-subtitle, .room-box small, #btnHostStrips, #btnJoinStrips, #btnCopyInvite { display: none !important; }
+.hub-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.hub-title { grid-column: 2; grid-row: 1; text-align: center; }
+.zulu-clock-pill { grid-column: 3; grid-row: 1; justify-self: end; }
+.hub-title h1.marka { font-family: 'Orbitron', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(30px, 6vw, 56px); letter-spacing: .16em; color: #fff; background: none; -webkit-text-fill-color: #fff; margin: 0; justify-content: center; }
+@media (max-width: 640px) {
+  .hub-top { grid-template-columns: 1fr; justify-items: center; gap: 8px; }
+  .hub-title, .zulu-clock-pill { grid-column: 1; justify-self: center; }
+  .zulu-clock-pill { grid-row: 2; }
+}
+</style>
 </head>
 <body>
   <div class="hub-shell">
     <div class="hub-top">
       <div class="hub-title">
-        <h1>🗼 ATC KULE & GROUND RADAR SİMÜLATÖRÜ</h1>
-        <p>Paralel Pist (03L/21R & 03R/21L) • Mobil, Masaüstü & GitHub Pages Uyumlu</p>
+        <h1 class="marka">BATURATC</h1>
       </div>
       <div class="zulu-clock-pill" id="hubZulu">ZULU: --:-- Z</div>
     </div>
