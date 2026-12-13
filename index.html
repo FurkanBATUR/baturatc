@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="kapi.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATC Kule & Ground Radar Simülatörü — Online Oda & Başlatıcı</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, #12283d 0%, #071019 72%);
+      color: #e2edf7;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .hub-shell {
+      max-width: 980px;
+      width: 100%;
+      background: rgba(11, 20, 30, 0.94);
+      border: 1px solid #26425b;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .hub-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid #1e354a;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .hub-title h1 {
+      font-size: 22px;
+      color: #f8fafc;
+    }
+    .hub-title p {
+      font-size: 13px;
+      color: #8ab0ce;
+      margin-top: 4px;
+    }
+    .zulu-clock-pill {
+      background: #071019;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-family: 'Consolas', monospace;
+      font-size: 13.5px;
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    /* ONLINE MULTIPLAYER ROOM SECTION */
+    .online-section {
+      background: linear-gradient(145deg, rgba(14, 34, 52, 0.92), rgba(9, 21, 33, 0.95));
+      border: 1.5px solid #2d597d;
+      border-radius: 13px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+    .online-header {
+      margin-bottom: 14px;
+    }
+    .online-header h2 {
+      font-size: 17px;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .online-header p {
+      font-size: 12.5px;
+      color: #9bb8d3;
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+    .online-boxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .room-box {
+      background: #08131d;
+      border: 1px solid #213c54;
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .room-box h3 {
+      font-size: 14px;
+      color: #e2f1ff;
+    }
+    .room-input-row {
+      display: flex;
+      gap: 7px;
+    }
+    .room-input-row input {
+      flex: 1;
+      background: #0d1d2c;
+      color: #fde047;
+      border: 1px solid #305270;
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-family: 'Consolas', monospace;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .room-input-row input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .mini-gen-btn {
+      background: #162f45;
+      color: #bae6fd;
+      border: 1px solid #2e5373;
+      border-radius: 6px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .room-btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .act-btn {
+      padding: 10px 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: center;
+      transition: filter 0.14s ease;
+    }
+    .act-btn:hover { filter: brightness(1.14); }
+    .act-radar {
+      background: #065f46;
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+    .act-tower {
+      background: #0369a1;
+      border-color: #38bdf8;
+      color: #f0f9ff;
+    }
+    .act-strips {
+      background: #7c2d12;
+      border-color: #fb923c;
+      color: #fff7ed;
+    }
+    .share-link-btn {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      border-radius: 6px;
+      padding: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* SOLO / LOCAL CARDS */
+    .section-subtitle {
+      font-size: 13px;
+      color: #88a8c4;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .role-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: #0c1824;
+      border: 1px solid #223a50;
+      border-radius: 11px;
+      padding: 18px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .role-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+    }
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 9px;
+    }
+    .b-cyan { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .b-green { background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .b-amber { background: rgba(251, 191, 36, 0.16); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .role-card h3 { font-size: 16px; margin-bottom: 6px; color: #f1f5f9; }
+    .role-card p { font-size: 12.5px; color: #94b2cc; line-height: 1.45; margin-bottom: 14px; }
+    .enter-btn {
+      display: inline-block;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      background: #163047;
+      color: #e0f2fe;
+      border: 1px solid #2d5578;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-shell">
+    <div class="hub-top">
+      <div class="hub-title">
+        <h1>🗼 ATC KULE & GROUND RADAR SİMÜLATÖRÜ</h1>
+        <p>Paralel Pist (03L/21R & 03R/21L) • Mobil, Masaüstü & GitHub Pages Uyumlu</p>
+      </div>
+      <div class="zulu-clock-pill" id="hubZulu">ZULU: --:-- Z</div>
+    </div>
+
+    <!-- ONLINE MULTIPLAYER WITH REMOTE FRIENDS (WebRTC Room Code — Zero PC / Backend Needed!) -->
+    <section class="online-section">
+      <div class="online-header">
+        <h2>🌐 Uzaktaki Arkadaşlarla Online Bağlantı (Mobil & GitHub Pages Uyumlu)</h2>
+        <p>Bilgisayar sunucusuna ihtiyaç duymadan telefon, tablet veya bilgisayardan bir <b>Oda Kodu</b> oluşturun; uzaktaki arkadaşınız aynı kodu girerek anında bağlansın.</p>
+      </div>
+
+      <div class="online-boxes">
+        <!-- CREATE ROOM -->
+        <div class="room-box">
+          <h3>1. Yeni Online Oda Kur (Kurucu)</h3>
+          <div class="room-input-row">
+            <input type="text" id="inpHostRoom" maxlength="16" placeholder="ODA KODU" />
+            <button type="button" class="mini-gen-btn" id="btnNewCode" title="Rastgele Kod Üret">🎲 Kod</button>
+          </div>
+          <div class="room-btn-group">
+            <button type="button" class="act-btn act-radar" id="btnHostRadar">📡 Radar Kur</button>
+            <button type="button" class="act-btn act-tower" id="btnHostTower">🗼 Kule Kur</button>
+            <button type="button" class="act-btn act-strips" id="btnHostStrips">📋 Strip Kur</button>
+          </div>
+          <button type="button" class="share-link-btn" id="btnCopyInvite">🔗 Arkadaşına Göndermek İçin Davet Linkini Kopyala</button>
+        </div>
+
+        <!-- JOIN FRIEND'S ROOM -->
+        <div class="room-box">
+          <h3>2. Arkadaşının Odasına Katıl</h3>
+          <div class="room-input-row">
+            <input type="text" id="inpJoinRoom" maxlength="16" placeholder="ARKADAŞININ ODA KODU" />
+          </div>
+          <div class="room-btn-group">
+            <button type="button" class="act-btn act-tower" id="btnJoinTower">🗼 Kule POV Katıl</button>
+            <button type="button" class="act-btn act-radar" id="btnJoinRadar">📡 Radar Katıl</button>
+            <button type="button" class="act-btn act-strips" id="btnJoinStrips">📋 Strip Olarak Katıl</button>
+          </div>
+          <small style="color:#88a8c4; font-size:11px; line-height:1.35;">Not: Önce kurucu odayı açmalı, ardından katılımcı aynı oda koduyla giriş yapmalıdır.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- SINGLE DEVICE / LOCAL NETWORK CARDS -->
+    <div class="section-subtitle">💻 Tek Cihaz / Yerel Ağ Modu (Odasız Hızlı Giriş)</div>
+    <div class="cards-grid">
+      <a href="./tower.html" class="role-card">
+        <div>
+          <span class="badge b-cyan">KONTROLÖR ROLÜ</span>
+          <h3>🗼 3D Kule POV Ekranı</h3>
+          <p>Kule bakış açısına ışınlanın; önünüzde görüşü kapatmayan ATIS göstergesiyle 360° tüm meydanı ve trafikleri izleyin.</p>
+        </div>
+        <span class="enter-btn">Kule POV Aç →</span>
+      </a>
+
+      <a href="./radar.html" class="role-card">
+        <div>
+          <span class="badge b-green">YÖNETİCİ / EĞİTMEN</span>
+          <h3>📡 Ground & Pattern Radar</h3>
+          <p>Uçaklara rota çizin; TAXI, FLY, IŞINLA, ORBIT, HOLD, KILL komutları verin ve ATIS değerlerini yönetin.</p>
+        </div>
+        <span class="enter-btn">Radar Panelini Aç →</span>
+      </a>
+
+      <a href="./strips.html" class="role-card">
+        <div>
+          <span class="badge b-amber">STRIP HOLDER</span>
+          <h3>📋 Dijital Strip Holder</h3>
+          <p>3 sütunlu siyah-kırmızı strip tutacağı; IFR/VFR Kalkış & İniş stripleri oluşturun, kalem/fare ile yazın, silin ve sürükleyin.</p>
+        </div>
+        <span class="enter-btn">Strip Holder Aç →</span>
+      </a>
+
+      <a href="./dual.html" class="role-card">
+        <div>
+          <span class="badge b-amber">TEK EKRANDA TEST</span>
+          <h3>🖥 Bölünmüş Çift Ekran</h3>
+          <p>Sol tarafta 3D Kule POV, sağ tarafta Yönetici Radar ekranını yan yana açarak tüm hareketleri anlık test edin.</p>
+        </div>
+        <span class="enter-btn">Çift Ekran Aç →</span>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function cleanCode(v) {
+      return String(v || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
+    }
+
+    function randomRoomCode() {
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return `LTAC-${num}`;
+    }
+
+    const inpHost = document.getElementById('inpHostRoom');
+    const inpJoin = document.getElementById('inpJoinRoom');
+    inpHost.value = randomRoomCode();
+
+    // Auto-fill join code if user opened a friend's invite link (?join=LTAC-1234)
+    const joinParam = cleanCode(new URLSearchParams(location.search).get('join'));
+    if (joinParam) {
+      inpJoin.value = joinParam;
+      inpJoin.focus();
+    }
+
+    document.getElementById('btnNewCode').addEventListener('click', () => {
+      inpHost.value = randomRoomCode();
+    });
+
+    document.getElementById('btnHostRadar').addEventListener('click', () => {
+      const code = cleanCode(inpHost.value) || randomRoomCode();
+      location.href = `./radar.html?room=${encodeURIComponent(code)}&host=1`;
+    });
+
+    document.getElementById('btnHostTower').addEventListener('click', () => {
+      const code = cleanCode(inpHost.value) || randomRoomCode();
+      location.href = `./tower.html?room=${encodeURIComponent(code)}&host=1`;
+    });
+
+    document.getElementById('btnHostStrips').addEventListener('click', () => {
+      const code = cleanCode(inpHost.value) || randomRoomCode();
+      location.href = `./strips.html?room=${encodeURIComponent(code)}&host=1`;
+    });
+
+    document.getElementById('btnCopyInvite').addEventListener('click', function () {
+      const code = cleanCode(inpHost.value) || randomRoomCode();
+      inpHost.value = code;
+      const inviteUrl = new URL('./index.html', location.href);
+      inviteUrl.searchParams.set('join', code);
+      navigator.clipboard.writeText(inviteUrl.toString()).then(() => {
+        this.textContent = `✓ Kopyalandı! (${code}) — Şimdi Yukarıdan Odayı Kurun`;
+      }).catch(() => {
+        prompt('Bu linki arkadaşına gönder:', inviteUrl.toString());
+      });
+    });
+
+    document.getElementById('btnJoinTower').addEventListener('click', () => {
+      const code = cleanCode(inpJoin.value);
+      if (!code) { alert('Lütfen arkadaşının paylaştığı Oda Kodunu gir!'); inpJoin.focus(); return; }
+      location.href = `./tower.html?room=${encodeURIComponent(code)}`;
+    });
+
+    document.getElementById('btnJoinRadar').addEventListener('click', () => {
+      const code = cleanCode(inpJoin.value);
+      if (!code) { alert('Lütfen arkadaşının paylaştığı Oda Kodunu gir!'); inpJoin.focus(); return; }
+      location.href = `./radar.html?room=${encodeURIComponent(code)}`;
+    });
+
+    document.getElementById('btnJoinStrips').addEventListener('click', () => {
+      const code = cleanCode(inpJoin.value);
+      if (!code) { alert('Lütfen arkadaşının paylaştığı Oda Kodunu gir!'); inpJoin.focus(); return; }
+      location.href = `./strips.html?room=${encodeURIComponent(code)}`;
+    });
+
+    function tickZulu() {
+      const now = new Date();
+      const zh = String((now.getHours() + 24 - 3) % 24).padStart(2, '0');
+      const zm = String(now.getMinutes()).padStart(2, '0');
+      const zs = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('hubZulu').textContent = `ZULU: ${zh}:${zm}:${zs} Z`;
+    }
+    tickZulu();
+    setInterval(tickZulu, 1000);
+  </script>
+</body>
+</html>

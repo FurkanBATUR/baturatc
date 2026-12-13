@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script src="kapi.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATC Simülatörü — Çift Ekran (Kule POV + Yönetici Radar)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #070e15; }
+    .split-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+      gap: 3px;
+      background: #22394e;
+    }
+    @media (max-width: 760px) {
+      .split-wrap {
+        grid-template-columns: 1fr;
+        grid-template-rows: 45% 55%;
+      }
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #091017;
+    }
+  </style>
+</head>
+<body>
+  <div class="split-wrap">
+    <iframe id="frameTower" src="./tower.html" title="3D Kule POV"></iframe>
+    <iframe id="frameRadar" src="./radar.html" title="Yönetici Ground Radar"></iframe>
+  </div>
+  <script>
+    const q = location.search;
+    if (q) {
+      document.getElementById('frameRadar').src = './radar.html' + q;
+      const p = new URLSearchParams(q);
+      p.delete('host');
+      document.getElementById('frameTower').src = './tower.html?' + p.toString();
+    }
+  </script>
+</body>
+</html>
