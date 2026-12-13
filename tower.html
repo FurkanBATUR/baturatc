@@ -373,6 +373,13 @@ html, body {
   .atis-lbl { font-size: 7.5px; }
 }
 
+.tower-top-hud a, #twrRoomPill, #btnBirdsEye, #btnTowerWet, #btnTowerRefl, #btnToggleTags, #twrWsDot,
+#controlsHint, #povElevDock, .atis-unit-bezel { display: none !important; }
+.awos { display: flex; gap: 6px; align-items: center; padding: 6px; border-radius: 8px; background: #f3f4f6; color: #111827; font: bold 14px Arial, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.awos canvas { width: 150px; height: 150px; }
+.awos table { border-collapse: collapse; min-width: 170px; background: #fff; }
+.awos td { padding: 10px; border-bottom: 1px solid #cbd5e1; }
+@media (max-width: 560px) { .awos canvas { width: 96px; height: 96px; } .awos table { min-width: 120px; font-size: 11px; } .awos td { padding: 4px; } }
 </style>
 </head>
 <body>
@@ -403,6 +410,7 @@ html, body {
     <span class="twr-room-pill hidden" id="twrRoomPill">ODA: ---</span>
     <button type="button" class="twr-mini-btn hidden" id="btnBirdsEye" title="Havadan Kuşbakışı / Kule POV Geçişi (B)">🦅 Kuşbakışı</button>
     <button type="button" class="twr-mini-btn" id="btnResetPov" title="Bakışı Pist Merkezine Sıfırla (R)">🎯 Merkez</button>
+<button type="button" class="twr-mini-btn" id="btnGoRadar">📡 Radar</button>
     <button type="button" class="twr-mini-btn" id="btnTowerWet" title="Zemini Islak / Kuru Yap">☀ Zemin: Kuru</button>
     <button type="button" class="twr-mini-btn active" id="btnTowerRefl" title="Islak Zemin Fiziksel Yansımalarını Aç/Kapat">✨ Yansıma: Açık</button>
     <button type="button" class="twr-mini-btn" id="btnToggleTags" title="Görsel Çağrı Adı Etiketlerini Aç/Kapat (L)">🏷 Etiket: Kapalı</button>
@@ -426,6 +434,9 @@ html, body {
 
   <!-- FRONT LOWER-DESK ATIS DISPLAY (Positioned neatly so Taxiway Alpha & Airfield are 100% visible!) -->
   <section class="atis-desk-unit" aria-label="Kule ATIS Ekranı">
+<div class="awos"><canvas id="roseL" width="300" height="300"></canvas>
+<table><tr><td>T</td><td id="awosT">-</td><td>°C</td></tr><tr><td>Td</td><td id="awosTd">-</td><td>°C</td></tr><tr><td>QNH</td><td id="awosQnh">-</td><td>hPa</td></tr></table>
+<canvas id="roseR" width="300" height="300"></canvas></div>
     <div class="atis-unit-bezel">
       <div class="atis-wind-module">
         <div class="module-caption">WIND • <span id="atisWindDegText">030°</span></div>
@@ -526,6 +537,7 @@ html, body {
   });
 
   function resolveAircraftLivery(liveryCode, callsign) {
+    return 'THY';
     const code = String(liveryCode || 'AUTO').trim().toUpperCase();
     if (code && code !== 'AUTO' && AIRLINE_LIVERY_MAP[code]) return code;
     const cs = String(callsign || '').trim().toUpperCase();
@@ -878,7 +890,7 @@ html, body {
       id: 'APRON_5',
       name: 'APRON 5',
       labelPos: [1120, -535],
-      taxilanePts: [[1245, -440], [1220, -490], [1100, -490], [980, -490]],
+      taxilanePts: [[1245, -440], [1220, -490], [1100, -490], [980, -490], [940, -490]],
       polygon: [[860, -565], [1310, -565], [1310, -475], [860, -475]]
     }
   ];
@@ -1218,9 +1230,10 @@ html, body {
   addGround('N5_3B', 'N3B', 1310, -415, 'taxi');
   addGround('N5_4', 'N4', 1242, -444, 'apron');
   [
-    ['501', 1220, -520],
-    ['502', 1100, -520],
-    ['503', 980, -520]
+    ['289', 940, -520],
+    ['285', 1033, -520],
+    ['P5', 1127, -520],
+    ['P3', 1220, -520]
   ].forEach(([num, x, y]) => {
     addStandAndPushback(num, x, y, x, -490, 'APRON_5');
   });
@@ -2608,31 +2621,13 @@ html, body {
         }
       }
 
-      if (rules === 'VFR') {
-        const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-        for (let attempt = 0; attempt < 600; attempt++) {
-          const c1 = letters[(nextAcSeq * 7 + attempt * 3) % letters.length];
-          const c2 = letters[(nextAcSeq * 13 + attempt * 5 + 4) % letters.length];
-          const c3 = letters[(nextAcSeq * 19 + attempt * 11 + 9) % letters.length];
-          const cand = `TC-${c1}${c2}${c3}`;
-          if (!activeSet.has(cand) && !usedCallsigns.has(cand)) {
-            usedCallsigns.add(cand);
-            return cand;
-          }
-        }
-      }
-
-      const airlines = ['THY', 'PGT', 'AJT', 'SXS'];
-      for (let attempt = 0; attempt < 900; attempt++) {
-        const al = airlines[(nextAcSeq + attempt) % airlines.length];
-        const num = 101 + ((nextAcSeq * 37 + attempt * 19) % 890);
-        const cand = `${al}${num}`;
-        if (!activeSet.has(cand) && !usedCallsigns.has(cand)) {
-          usedCallsigns.add(cand);
-          return cand;
-        }
-      }
-      return `TRK${Date.now() % 10000}`;
+      const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      let cand;
+      do {
+        cand = 'TC' + [0, 1, 2].map(() => AZ[Math.floor(Math.random() * 26)]).join('');
+      } while (activeSet.has(cand) || usedCallsigns.has(cand));
+      usedCallsigns.add(cand);
+      return cand;
     }
 
     function generateUniqueSquawk(rules, requestedSq, isVehicle) {
@@ -2774,7 +2769,7 @@ html, body {
         squawk,
         assignedLevel,
         star: cfg.star || (isVeh ? unitType : isAirSpawn ? (rules === 'VFR' ? 'VFR ARR' : 'ESB1A') : (rules === 'VFR' ? 'VFR DEP' : `SID-${depRwy}`)),
-        livery: isVeh ? 'DEFAULT' : (AIRPORT.AIRLINE_LIVERY_MAP && AIRPORT.AIRLINE_LIVERY_MAP[cfg.livery] ? cfg.livery : 'AUTO'),
+        livery: isVeh ? 'DEFAULT' : 'THY',
         departureRunway: depRwy,
         linedUpRunway: null,
         lineupTargetRunway: null,
@@ -4577,98 +4572,23 @@ html, body {
       usedCallsigns.clear();
       nextAcSeq = 10;
       lastCrashEvent = null;
-
-      createAircraft({
-        id: 'AC_1',
-        callsign: 'THY214',
-        rules: 'IFR',
-        aircraftType: 'B738',
-        origin: 'LTAC',
-        dest: 'LTFM',
-        gate: '104',
-        airway: 'UW71',
-        squawk: '4215',
-        assignedLevel: '8500 FT',
-        star: 'SID-03R',
-        departureRunway: '03R',
-        waypointId: 'S104'
+      const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
+      const DESTS = ['LTFM', 'LTAI', 'LTBJ', 'LTCG', 'LTFJ'];
+      const pick = (list) => list[Math.floor(Math.random() * list.length)];
+      const spawn = (cfg) => {
+        const aircraftType = pick(TYPES);
+        return createAircraft(Object.assign({ aircraftType, rules: aircraftType === 'C172' ? 'VFR' : 'IFR' }, cfg));
+      };
+      // Yerde 5 uçak: her apronda rastgele bir park yeri
+      for (let n = 1; n <= 5; n++) {
+        const wp = pick(AIRPORT.WAYPOINTS.filter((w) => w.category === 'stand' && w.apronId === `APRON_${n}`));
+        spawn({ origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
+      }
+      // Havada 4 uçak: 10 NM kuzey, güney, batı, doğu
+      [['N_10NM', Math.PI / 2], ['S_10NM', -Math.PI / 2], ['W_03R_10NM', 0], ['E_21L_10NM', Math.PI]].forEach(([waypointId, headingRad]) => {
+        assignCommand(spawn({ origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
       });
-
-      createAircraft({
-        id: 'AC_2',
-        callsign: 'PGT408',
-        rules: 'IFR',
-        aircraftType: 'A320',
-        origin: 'LTAC',
-        dest: 'LTCG',
-        gate: '2',
-        airway: 'UW73',
-        squawk: '4232',
-        assignedLevel: '7500 FT',
-        star: 'SID-03R',
-        departureRunway: '03R',
-        waypointId: 'S2'
-      });
-
-      createAircraft({
-        id: 'AC_3',
-        callsign: 'TC-HEL',
-        rules: 'VFR',
-        aircraftType: 'EC35',
-        origin: 'LTAC',
-        dest: 'LTAC',
-        gate: '15',
-        airway: 'VFR',
-        squawk: '1342',
-        assignedLevel: '30m HOVER',
-        star: 'HELI LOCAL',
-        departureRunway: '03R',
-        waypointId: 'S15'
-      });
-
-      const vfrAir = createAircraft({
-        id: 'AC_4',
-        callsign: 'TC-BKA',
-        rules: 'VFR',
-        aircraftType: 'BE20',
-        origin: 'LTBY',
-        dest: 'LTAC',
-        gate: '305',
-        airway: 'VFR',
-        squawk: '1526',
-        assignedLevel: '650 FT',
-        star: 'BATI-DW',
-        departureRunway: '03R',
-        waypointId: 'NDW_7',
-        headingRad: Math.PI
-      });
-      assignCommand(vfrAir, 'FLY', ['NDW_5', 'NDW_3', 'NDW_1', 'NP_W_MID', 'F03R_OUTER']);
-
-      const ifrArr = createAircraft({
-        id: 'AC_5',
-        callsign: 'AJT712',
-        rules: 'IFR',
-        aircraftType: 'B738',
-        origin: 'LTFC',
-        dest: 'LTAC',
-        gate: '408',
-        airway: 'UM860',
-        squawk: '4512',
-        assignedLevel: '1350 FT',
-        star: 'BAGLU1A',
-        departureRunway: '03R',
-        waypointId: 'W_03R_5NM',
-        headingRad: 0
-      });
-      assignCommand(ifrArr, 'ORBIT_R', []);
-
-      createAircraft({
-        id: 'AC_6',
-        unitType: 'FOLLOW_ME',
-        callsign: 'FLW-01',
-        waypointId: 'A_V',
-        headingRad: 0
-      });
+      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'A_V', headingRad: 0 });
     }
 
     function applyAction(msg) {
@@ -5912,7 +5832,7 @@ html, body {
     birdsEyeZ: 280,
     yaw: 0.08,
     pitch: -0.18,
-    fovDeg: 62,
+    fovDeg: 77.5,
     baseFov: 62
   };
 
@@ -5980,101 +5900,26 @@ html, body {
   }
 
   function drawTowerWindCircle(windDeg, windKt) {
-    const W = windCanvas.width;
-    const H = windCanvas.height;
-    const cx = W / 2;
-    const cy = H / 2;
-    const outerR = 41;
-    const innerHubR = 16;
-
-    const baseDir = atis.windDir || 360;
-    const isVrb = !!atis.windVariable;
-    const isGust = !!atis.windGustOn;
-    const spanDeg = isVrb ? Math.max(40, atis.windVarSpan || 15) : (atis.windVarSpan || 15);
-
-    wCtx.clearRect(0, 0, W, H);
-
-    wCtx.beginPath();
-    wCtx.arc(cx, cy, outerR, 0, Math.PI * 2);
-    wCtx.fillStyle = '#061019';
-    wCtx.fill();
-    wCtx.lineWidth = 1.8;
-    wCtx.strokeStyle = '#38bdf8';
-    wCtx.stroke();
-
-    // Shaded AWOS directional variability sector (+/-15 deg or wider VRB arc)
-    const aMin = ((baseDir - spanDeg - 90) * Math.PI) / 180;
-    const aMax = ((baseDir + spanDeg - 90) * Math.PI) / 180;
-    wCtx.beginPath();
-    wCtx.moveTo(cx, cy);
-    wCtx.arc(cx, cy, outerR - 1.5, aMin, aMax);
-    wCtx.closePath();
-    wCtx.fillStyle = isVrb ? 'rgba(250, 204, 21, 0.16)' : 'rgba(74, 222, 128, 0.15)';
-    wCtx.fill();
-    wCtx.beginPath();
-    wCtx.arc(cx, cy, outerR - 1.5, aMin, aMax);
-    wCtx.strokeStyle = isVrb ? 'rgba(250, 204, 21, 0.72)' : 'rgba(74, 222, 128, 0.58)';
-    wCtx.lineWidth = 2.0;
-    wCtx.stroke();
-
-    for (let deg = 0; deg < 360; deg += 10) {
-      const rad = ((deg - 90) * Math.PI) / 180;
-      const isMajor = deg % 30 === 0;
-      const r1 = outerR - (isMajor ? 5.5 : 2.8);
-      wCtx.beginPath();
-      wCtx.moveTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1);
-      wCtx.lineTo(cx + Math.cos(rad) * outerR, cy + Math.sin(rad) * outerR);
-      wCtx.strokeStyle = isMajor ? '#93c5fd' : 'rgba(148, 163, 184, 0.45)';
-      wCtx.lineWidth = isMajor ? 1.4 : 0.9;
-      wCtx.stroke();
-    }
-
-    wCtx.fillStyle = '#cbd5e1';
-    wCtx.font = 'bold 8px Consolas, monospace';
-    wCtx.textAlign = 'center';
-    wCtx.textBaseline = 'middle';
-    wCtx.fillText('360', cx, cy - outerR - 7);
-    wCtx.fillText('090', cx + outerR + 8, cy);
-    wCtx.fillText('180', cx, cy + outerR + 7);
-    wCtx.fillText('270', cx - outerR - 8, cy);
-
-    const wRad = ((windDeg - 90) * Math.PI) / 180;
-    const startX = cx + Math.cos(wRad) * (innerHubR + 1);
-    const startY = cy + Math.sin(wRad) * (innerHubR + 1);
-    const tipX = cx + Math.cos(wRad) * (outerR - 4.5);
-    const tipY = cy + Math.sin(wRad) * (outerR - 4.5);
-
-    const needleCol = isGust ? '#fbbf24' : '#4ade80';
-    wCtx.beginPath();
-    wCtx.moveTo(startX, startY);
-    wCtx.lineTo(tipX, tipY);
-    wCtx.strokeStyle = needleCol;
-    wCtx.lineWidth = 2.6;
-    wCtx.stroke();
-
-    const headLen = 7.5;
-    wCtx.beginPath();
-    wCtx.moveTo(tipX, tipY);
-    wCtx.lineTo(tipX - headLen * Math.cos(wRad - 0.44), tipY - headLen * Math.sin(wRad - 0.44));
-    wCtx.lineTo(tipX - headLen * Math.cos(wRad + 0.44), tipY - headLen * Math.sin(wRad + 0.44));
-    wCtx.closePath();
-    wCtx.fillStyle = needleCol;
-    wCtx.fill();
-
-    wCtx.beginPath();
-    wCtx.arc(cx, cy, innerHubR, 0, Math.PI * 2);
-    wCtx.fillStyle = '#0d2134';
-    wCtx.fill();
-    wCtx.lineWidth = 1.4;
-    wCtx.strokeStyle = isVrb ? '#facc15' : '#38bdf8';
-    wCtx.stroke();
-
-    wCtx.fillStyle = '#ffffff';
-    wCtx.font = 'bold 10.5px Consolas, monospace';
-    wCtx.fillText(`${Math.round(windKt)}`, cx, cy - 3.5);
-    wCtx.fillStyle = isGust ? '#fde047' : '#7dd3fc';
-    wCtx.font = 'bold 7px Consolas, monospace';
-    wCtx.fillText(isGust ? `G${atis.windGustSpeed || (atis.windSpeed + 10)}` : isVrb ? 'VRB' : 'KT', cx, cy + 6.5);
+    document.getElementById('awosT').textContent = Number(atis.temp).toFixed(1);
+    document.getElementById('awosTd').textContent = Number(atis.dewPoint).toFixed(1);
+    document.getElementById('awosQnh').textContent = Number(atis.qnh).toFixed(2);
+    const rad = (d) => ((d - 90) * Math.PI) / 180;
+    const at = (d, r) => [75 + Math.cos(rad(d)) * r, 75 + Math.sin(rad(d)) * r];
+    ['roseL', 'roseR'].forEach((id) => {
+      const g = document.getElementById(id).getContext('2d');
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      g.clearRect(0, 0, 150, 150);
+      g.beginPath(); g.arc(75, 75, 52, 0, Math.PI * 2); g.fillStyle = '#d7dbdf'; g.fill();
+      g.fillStyle = '#111827'; g.font = 'bold 10px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      for (let d = 30; d <= 360; d += 30) g.fillText(String(d), ...at(d, 63));
+      g.beginPath(); g.moveTo(...at(213, 42)); g.lineTo(...at(33, 42)); g.strokeStyle = '#111827'; g.lineWidth = 4; g.stroke();
+      // Rüzgar oku: tam derecenin üstünde ince gösterge
+      g.beginPath(); g.moveTo(75, 75); g.lineTo(...at(windDeg, 46)); g.strokeStyle = '#16a34a'; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.moveTo(...at(windDeg, 52)); g.lineTo(...at(windDeg - 5, 42)); g.lineTo(...at(windDeg + 5, 42)); g.closePath(); g.fillStyle = '#16a34a'; g.fill();
+      const gust = atis.windGustOn ? ` G${atis.windGustSpeed}` : '';
+      g.fillStyle = '#fff'; g.fillRect(50, 66, 50, 18);
+      g.fillStyle = '#111827'; g.fillText(`${Math.round(windKt)}${gust} kt`, 75, 75);
+    });
   }
 
   function computeLocalFallbackZulu() {
@@ -6270,7 +6115,7 @@ html, body {
         e.touches[1].clientX - e.touches[0].clientX,
         e.touches[1].clientY - e.touches[0].clientY
       ));
-      cam.fovDeg = Math.max(6.2, Math.min(75, pinchFov0 * (pinchDist0 / dist)));
+      cam.fovDeg = Math.max(6.2, Math.min(77.5, pinchFov0 * (pinchDist0 / dist)));
       updateTopHud();
     }
   }, { passive: false });
@@ -6285,7 +6130,7 @@ html, body {
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const factor = e.deltaY > 0 ? 1.13 : 1 / 1.13;
-    cam.fovDeg = Math.max(6.2, Math.min(75, cam.fovDeg * factor));
+    cam.fovDeg = Math.max(6.2, Math.min(77.5, cam.fovDeg * factor));
     updateTopHud();
   }, { passive: false });
 
@@ -6381,7 +6226,7 @@ html, body {
       cam.targetZ = AIRPORT.TOWER.y;
       cam.yaw = 0.08;
       cam.pitch = -0.18;
-      cam.fovDeg = 62;
+      cam.fovDeg = 77.5;
     }
     syncPovElevationDock();
     updateTopHud();
@@ -6418,6 +6263,12 @@ html, body {
 
   window.addEventListener('keydown', (e) => {
     keysDown.add(e.code);
+    if (!e.repeat && (e.code === 'KeyG' || e.code === 'KeyF')) {
+      const z = Math.round((cam.baseFov / cam.fovDeg) * 10) / 10;
+      cam.fovDeg = cam.baseFov / (e.code === 'KeyG' ? Math.min(10, z + 1) : Math.max(0.8, z - 2));
+      updateTopHud();
+    }
+    if (e.code === 'KeyV') document.getElementById('btnResetPov').click();
     if (e.code === 'KeyR') {
       if (cam.mode === 'birdseye') {
         cam.birdsEyeX = 0;
@@ -7749,8 +7600,8 @@ html, body {
     const gb = new MeshBuilder();
     const white = [0.97, 0.98, 1.0, 1];
     const belly = [0.85, 0.89, 0.93, 1];
-    const stripe = isG5 ? [0.72, 0.12, 0.24, 1] : [0.10, 0.30, 0.66, 1];
-    const gold = [0.90, 0.74, 0.22, 1];
+    const stripe = [0.85, 0.09, 0.13, 1];
+    const gold = [0.97, 0.98, 1.0, 1];
     const glass = [0.08, 0.15, 0.24, 1];
     const nacCol = [0.94, 0.96, 1.0, 1];
 
@@ -7806,8 +7657,8 @@ html, body {
     const gb = new MeshBuilder();
     const white = [0.97, 0.98, 1.0, 1];
     const belly = [0.85, 0.88, 0.92, 1];
-    const navy = [0.12, 0.34, 0.68, 1];
-    const gold = [0.90, 0.70, 0.16, 1];
+    const navy = [0.85, 0.09, 0.13, 1];
+    const gold = [0.97, 0.98, 1.0, 1];
     const glass = [0.09, 0.18, 0.27, 1];
 
     const cy = 1.72;
@@ -7857,7 +7708,7 @@ html, body {
     const gb = new MeshBuilder();
     const white = [0.97, 0.98, 1.0, 1];
     const belly = [0.85, 0.88, 0.92, 1];
-    const accent = [0.08, 0.52, 0.78, 1];
+    const accent = [0.85, 0.09, 0.13, 1];
     const glass = [0.09, 0.17, 0.26, 1];
 
     const cy = 1.68;
@@ -7901,7 +7752,7 @@ html, body {
     const gb = new MeshBuilder();
     const white = [0.96, 0.98, 1.0, 1];
     const belly = [0.84, 0.88, 0.92, 1];
-    const teal = [0.06, 0.58, 0.56, 1];
+    const teal = [0.85, 0.09, 0.13, 1];
     const glass = [0.09, 0.18, 0.28, 1];
 
     const cy = 2.15;
@@ -7950,7 +7801,7 @@ html, body {
     const gb = new MeshBuilder();
     const white = [0.97, 0.99, 1.0, 1];
     const belly = [0.86, 0.90, 0.94, 1];
-    const trim = [0.12, 0.66, 0.42, 1];
+    const trim = [0.85, 0.09, 0.13, 1];
     const glass = [0.10, 0.21, 0.31, 1];
 
     // Sculpted Cabin + Tapered Lycoming Engine Cowling + Empennage Tailcone
@@ -8522,6 +8373,27 @@ html, body {
     };
   }
 
+  // THY kaplaması: küçük uçaklara gövde yazısı ve kuyruk dokusu
+  function addThyPanels(entry, xF, xR, cy, rY, rZ, fin) {
+    const tail = new MeshBuilder();
+    const side = new MeshBuilder();
+    for (let s = -1; s <= 1; s += 2) {
+      for (let k = 0; k < 4; k++) {
+        const a1 = 0.9 - (k / 4) * 1.62, a2 = 0.9 - ((k + 1) / 4) * 1.62;
+        const y1 = cy + Math.sin(a1) * (rY + 0.045), z1 = s * Math.cos(a1) * (rZ + 0.045);
+        const y2 = cy + Math.sin(a2) * (rY + 0.045), z2 = s * Math.cos(a2) * (rZ + 0.045);
+        const v1 = k / 4, v2 = (k + 1) / 4, n = [0, Math.sin((a1 + a2) / 2), s * Math.cos((a1 + a2) / 2)];
+        if (s > 0) side.addQuad([xF, y1, z1], [xR, y1, z1], [xR, y2, z2], [xF, y2, z2], n, [1, 1, 1, 1], [[0, v1], [1, v1], [1, v2], [0, v2]]);
+        else side.addQuad([xR, y1, z1], [xF, y1, z1], [xF, y2, z2], [xR, y2, z2], n, [1, 1, 1, 1], [[1, v1], [0, v1], [0, v2], [1, v2]]);
+      }
+    }
+    const [bF, bR, by, tF, tR, ty, t] = fin;
+    const z = t + 0.04;
+    tail.addQuad([bF, by, z], [bR, by, z], [tR, ty, z], [tF, ty, z], [0, 0, 1], [1, 1, 1, 1], [[0.06, 0.98], [0.96, 0.98], [0.96, 0.04], [0.16, 0.04]]);
+    tail.addQuad([bR, by, -z], [bF, by, -z], [tF, ty, -z], [tR, ty, -z], [0, 0, -1], [1, 1, 1, 1], [[0.96, 0.98], [0.06, 0.98], [0.16, 0.04], [0.96, 0.04]]);
+    Object.assign(entry, { tailMesh: tail.upload(), sideMesh: side.upload(), isLiveryAirliner: true });
+  }
+
   const fleetModels = {
     GLF4: buildGulfstreamMesh(false),
     GLF5: buildGulfstreamMesh(true),
@@ -8536,6 +8408,13 @@ html, body {
     A109: buildHelicopterMesh('A109'),
     B412: buildHelicopterMesh('B412')
   };
+
+  addThyPanels(fleetModels.GLF4, 8.4, -8.6, 2.05, 1.24, 1.18, [-8.2, -13.3, 3.0, -12.4, -15.4, 7.2, 0.22]);
+  addThyPanels(fleetModels.GLF5, 9.8, -10.0, 2.05, 1.24, 1.18, [-8.2, -13.3, 3.0, -12.4, -15.4, 7.9, 0.22]);
+  addThyPanels(fleetModels.BE20, 4.6, -4.7, 1.72, 0.98, 0.92, [-4.5, -7.2, 2.44, -6.2, -8.2, 5.45, 0.16]);
+  addThyPanels(fleetModels.BE40, 5.2, -5.3, 1.68, 0.96, 0.92, [-4.9, -7.8, 2.4, -6.8, -8.8, 5.25, 0.16]);
+  addThyPanels(fleetModels.DH8D, 12.2, -11.8, 2.15, 1.36, 1.32, [-10.8, -15.6, 3.2, -13.6, -16.8, 8.45, 0.24]);
+  addThyPanels(fleetModels.C172, 2.3, -1.8, 1.48, 0.86, 0.8, [-5.3, -7.4, 1.62, -6.6, -7.8, 3.85, 0.12]);
 
   function selectAircraftModelEntry(ac) {
     const t = ac.aircraftType || (ac.rules === 'VFR' ? 'GLF4' : 'B738');
@@ -9646,5 +9525,24 @@ html, body {
 })();
 
 </script>
+  <script>
+  (function () {
+    const btn = document.getElementById('btnGoRadar');
+    const room = new URLSearchParams(location.search).get('room');
+    let frame = null;
+    function show(on) {
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.src = './radar.html?embed=1' + (room ? '&room=' + encodeURIComponent(room) : '');
+        frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#07131f';
+        document.body.appendChild(frame);
+      }
+      frame.style.visibility = on ? 'visible' : 'hidden';
+      if (on) frame.focus(); else window.focus();
+    }
+    btn.addEventListener('click', () => { btn.blur(); show(true); });
+    window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'atc-kule') show(false); });
+  })();
+  </script>
 </body>
 </html>

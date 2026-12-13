@@ -1078,6 +1078,11 @@ html, body {
   .topbar-right { margin-left: auto; justify-content: flex-end; }
   .radar-stage { flex: 1 1 0; min-height: 0; height: auto; }
 }
+#btnToggleStrips, #btnPermPovHeight, #btnPermBirdsEye, .radar-topbar a[href*="strips.html"],
+.atis-mini-strip span:has(> #miniWx), .atis-mini-strip span:has(> #miniVis),
+.field-item:has(> #inpAirway), .field-item:has(> #inpStar), #liveryFieldWrap, #lblSpLiveryWrap { display: none !important; }
+#spWaypointSelect { display: none !important; }
+.spawn-point-row .pick-map-btn { flex: 1; }
 </style>
 </head>
 <body>
@@ -1103,6 +1108,7 @@ html, body {
 
     <div class="topbar-center">
       <button class="cam-preset-btn" data-preset="area10">10 NM SAHA</button>
+      <button class="cam-preset-btn" data-preset="area5">5 NM SAHA</button>
       <button class="cam-preset-btn active" data-preset="pattern">PATERN</button>
       <button class="cam-preset-btn" data-preset="ground">MEYDAN</button>
       <button class="cam-preset-btn" data-preset="thr03">03 EŞİĞİ</button>
@@ -1606,6 +1612,7 @@ html, body {
   });
 
   function resolveAircraftLivery(liveryCode, callsign) {
+    return 'THY';
     const code = String(liveryCode || 'AUTO').trim().toUpperCase();
     if (code && code !== 'AUTO' && AIRLINE_LIVERY_MAP[code]) return code;
     const cs = String(callsign || '').trim().toUpperCase();
@@ -1958,7 +1965,7 @@ html, body {
       id: 'APRON_5',
       name: 'APRON 5',
       labelPos: [1120, -535],
-      taxilanePts: [[1245, -440], [1220, -490], [1100, -490], [980, -490]],
+      taxilanePts: [[1245, -440], [1220, -490], [1100, -490], [980, -490], [940, -490]],
       polygon: [[860, -565], [1310, -565], [1310, -475], [860, -475]]
     }
   ];
@@ -2298,9 +2305,10 @@ html, body {
   addGround('N5_3B', 'N3B', 1310, -415, 'taxi');
   addGround('N5_4', 'N4', 1242, -444, 'apron');
   [
-    ['501', 1220, -520],
-    ['502', 1100, -520],
-    ['503', 980, -520]
+    ['289', 940, -520],
+    ['285', 1033, -520],
+    ['P5', 1127, -520],
+    ['P3', 1220, -520]
   ].forEach(([num, x, y]) => {
     addStandAndPushback(num, x, y, x, -490, 'APRON_5');
   });
@@ -3688,31 +3696,13 @@ html, body {
         }
       }
 
-      if (rules === 'VFR') {
-        const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-        for (let attempt = 0; attempt < 600; attempt++) {
-          const c1 = letters[(nextAcSeq * 7 + attempt * 3) % letters.length];
-          const c2 = letters[(nextAcSeq * 13 + attempt * 5 + 4) % letters.length];
-          const c3 = letters[(nextAcSeq * 19 + attempt * 11 + 9) % letters.length];
-          const cand = `TC-${c1}${c2}${c3}`;
-          if (!activeSet.has(cand) && !usedCallsigns.has(cand)) {
-            usedCallsigns.add(cand);
-            return cand;
-          }
-        }
-      }
-
-      const airlines = ['THY', 'PGT', 'AJT', 'SXS'];
-      for (let attempt = 0; attempt < 900; attempt++) {
-        const al = airlines[(nextAcSeq + attempt) % airlines.length];
-        const num = 101 + ((nextAcSeq * 37 + attempt * 19) % 890);
-        const cand = `${al}${num}`;
-        if (!activeSet.has(cand) && !usedCallsigns.has(cand)) {
-          usedCallsigns.add(cand);
-          return cand;
-        }
-      }
-      return `TRK${Date.now() % 10000}`;
+      const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      let cand;
+      do {
+        cand = 'TC' + [0, 1, 2].map(() => AZ[Math.floor(Math.random() * 26)]).join('');
+      } while (activeSet.has(cand) || usedCallsigns.has(cand));
+      usedCallsigns.add(cand);
+      return cand;
     }
 
     function generateUniqueSquawk(rules, requestedSq, isVehicle) {
@@ -3854,7 +3844,7 @@ html, body {
         squawk,
         assignedLevel,
         star: cfg.star || (isVeh ? unitType : isAirSpawn ? (rules === 'VFR' ? 'VFR ARR' : 'ESB1A') : (rules === 'VFR' ? 'VFR DEP' : `SID-${depRwy}`)),
-        livery: isVeh ? 'DEFAULT' : (AIRPORT.AIRLINE_LIVERY_MAP && AIRPORT.AIRLINE_LIVERY_MAP[cfg.livery] ? cfg.livery : 'AUTO'),
+        livery: isVeh ? 'DEFAULT' : 'THY',
         departureRunway: depRwy,
         linedUpRunway: null,
         lineupTargetRunway: null,
@@ -5657,98 +5647,23 @@ html, body {
       usedCallsigns.clear();
       nextAcSeq = 10;
       lastCrashEvent = null;
-
-      createAircraft({
-        id: 'AC_1',
-        callsign: 'THY214',
-        rules: 'IFR',
-        aircraftType: 'B738',
-        origin: 'LTAC',
-        dest: 'LTFM',
-        gate: '104',
-        airway: 'UW71',
-        squawk: '4215',
-        assignedLevel: '8500 FT',
-        star: 'SID-03R',
-        departureRunway: '03R',
-        waypointId: 'S104'
+      const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
+      const DESTS = ['LTFM', 'LTAI', 'LTBJ', 'LTCG', 'LTFJ'];
+      const pick = (list) => list[Math.floor(Math.random() * list.length)];
+      const spawn = (cfg) => {
+        const aircraftType = pick(TYPES);
+        return createAircraft(Object.assign({ aircraftType, rules: aircraftType === 'C172' ? 'VFR' : 'IFR' }, cfg));
+      };
+      // Yerde 5 uçak: her apronda rastgele bir park yeri
+      for (let n = 1; n <= 5; n++) {
+        const wp = pick(AIRPORT.WAYPOINTS.filter((w) => w.category === 'stand' && w.apronId === `APRON_${n}`));
+        spawn({ origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
+      }
+      // Havada 4 uçak: 10 NM kuzey, güney, batı, doğu
+      [['N_10NM', Math.PI / 2], ['S_10NM', -Math.PI / 2], ['W_03R_10NM', 0], ['E_21L_10NM', Math.PI]].forEach(([waypointId, headingRad]) => {
+        assignCommand(spawn({ origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
       });
-
-      createAircraft({
-        id: 'AC_2',
-        callsign: 'PGT408',
-        rules: 'IFR',
-        aircraftType: 'A320',
-        origin: 'LTAC',
-        dest: 'LTCG',
-        gate: '2',
-        airway: 'UW73',
-        squawk: '4232',
-        assignedLevel: '7500 FT',
-        star: 'SID-03R',
-        departureRunway: '03R',
-        waypointId: 'S2'
-      });
-
-      createAircraft({
-        id: 'AC_3',
-        callsign: 'TC-HEL',
-        rules: 'VFR',
-        aircraftType: 'EC35',
-        origin: 'LTAC',
-        dest: 'LTAC',
-        gate: '15',
-        airway: 'VFR',
-        squawk: '1342',
-        assignedLevel: '30m HOVER',
-        star: 'HELI LOCAL',
-        departureRunway: '03R',
-        waypointId: 'S15'
-      });
-
-      const vfrAir = createAircraft({
-        id: 'AC_4',
-        callsign: 'TC-BKA',
-        rules: 'VFR',
-        aircraftType: 'BE20',
-        origin: 'LTBY',
-        dest: 'LTAC',
-        gate: '305',
-        airway: 'VFR',
-        squawk: '1526',
-        assignedLevel: '650 FT',
-        star: 'BATI-DW',
-        departureRunway: '03R',
-        waypointId: 'NDW_7',
-        headingRad: Math.PI
-      });
-      assignCommand(vfrAir, 'FLY', ['NDW_5', 'NDW_3', 'NDW_1', 'NP_W_MID', 'F03R_OUTER']);
-
-      const ifrArr = createAircraft({
-        id: 'AC_5',
-        callsign: 'AJT712',
-        rules: 'IFR',
-        aircraftType: 'B738',
-        origin: 'LTFC',
-        dest: 'LTAC',
-        gate: '408',
-        airway: 'UM860',
-        squawk: '4512',
-        assignedLevel: '1350 FT',
-        star: 'BAGLU1A',
-        departureRunway: '03R',
-        waypointId: 'W_03R_5NM',
-        headingRad: 0
-      });
-      assignCommand(ifrArr, 'ORBIT_R', []);
-
-      createAircraft({
-        id: 'AC_6',
-        unitType: 'FOLLOW_ME',
-        callsign: 'FLW-01',
-        waypointId: 'A_V',
-        headingRad: 0
-      });
+      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'A_V', headingRad: 0 });
     }
 
     function applyAction(msg) {
@@ -8022,6 +7937,10 @@ html, body {
       camera.x = 0;
       camera.y = -105;
       camera.scale = Math.max(camera.minScale, Math.min(w / 43500, h / 39500));
+    } else if (preset === 'area5') {
+      camera.x = 0;
+      camera.y = -105;
+      camera.scale = Math.max(camera.minScale, Math.min(w / 22000, h / 20000));
     } else if (preset === 'pattern') {
       camera.x = 0;
       camera.y = 20;
@@ -8712,6 +8631,13 @@ html, body {
   let selectedSpawnMode = 'IFR';
 
   function generateClientUniqueCallsign(mode) {
+    if (!SIM.isGroundVehicleUnit(mode)) {
+      const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const used = new Set([...renderAcMap.values()].map((a) => a.callsign));
+      let c;
+      do { c = 'TC' + [0, 1, 2].map(() => AZ[Math.floor(Math.random() * 26)]).join(''); } while (used.has(c));
+      return c;
+    }
     const taken = new Set();
     for (const a of renderAcMap.values()) taken.add(a.callsign);
 
@@ -8773,6 +8699,7 @@ html, body {
       spSelect.value = 'A_V';
       wp = AIRPORT.WAYPOINT_MAP['A_V'];
     }
+    document.getElementById('btnPickSpawnOnMap').textContent = `📍 Haritadan Seç: ${wp ? wp.label : '-'}`;
 
     document.getElementById('spCallsign').value = generateClientUniqueCallsign(selectedSpawnMode);
     document.getElementById('spSquawk').value = generateClientUniqueSquawk(selectedSpawnMode);
@@ -9919,6 +9846,12 @@ html, body {
   <script>
     // Üst bar iki satıra geçince radar tuvalini yeniden boyutlandır
     if (window.ResizeObserver) new ResizeObserver(function () { window.dispatchEvent(new Event('resize')); }).observe(document.querySelector('.radar-stage'));
+  </script>
+  <script>
+    if (new URLSearchParams(location.search).has('embed')) document.getElementById('linkOpenTower').addEventListener('click', function (e) {
+      e.preventDefault();
+      parent.postMessage('atc-kule', location.origin);
+    });
   </script>
 </body>
 </html>
