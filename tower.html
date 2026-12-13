@@ -380,6 +380,7 @@ html, body {
 .awos table { border-collapse: collapse; min-width: 170px; background: #fff; }
 .awos td { padding: 10px; border-bottom: 1px solid #cbd5e1; }
 @media (max-width: 560px) { .awos canvas { width: 96px; height: 96px; } .awos table { min-width: 120px; font-size: 11px; } .awos td { padding: 4px; } }
+.tower-corner-controls a { display: none !important; }
 </style>
 </head>
 <body>
@@ -5818,6 +5819,10 @@ html, body {
     return;
   }
 
+  // Dürbün: 1x–14x = 62°/x, 1x altı geniş açı (0.2x = 110°)
+  const fovOfZoom = (z) => (z >= 1 ? 62 / z : 62 + ((1 - z) / 0.8) * 48);
+  const zoomOfFov = (f) => (f <= 62 ? 62 / f : 1 - ((f - 62) / 48) * 0.8);
+
   const cam = {
     mode: 'tower', // 'tower' | 'birdseye'
     x: AIRPORT.TOWER.x,
@@ -5832,7 +5837,7 @@ html, body {
     birdsEyeZ: 280,
     yaw: 0.08,
     pitch: -0.18,
-    fovDeg: 77.5,
+    fovDeg: 110,
     baseFov: 62
   };
 
@@ -6118,7 +6123,7 @@ html, body {
         e.touches[1].clientX - e.touches[0].clientX,
         e.touches[1].clientY - e.touches[0].clientY
       ));
-      cam.fovDeg = Math.max(6.2, Math.min(77.5, pinchFov0 * (pinchDist0 / dist)));
+      cam.fovDeg = Math.max(62 / 14, Math.min(110, pinchFov0 * (pinchDist0 / dist)));
       updateTopHud();
     }
   }, { passive: false });
@@ -6133,7 +6138,7 @@ html, body {
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     const factor = e.deltaY > 0 ? 1.13 : 1 / 1.13;
-    cam.fovDeg = Math.max(6.2, Math.min(77.5, cam.fovDeg * factor));
+    cam.fovDeg = Math.max(62 / 14, Math.min(110, cam.fovDeg * factor));
     updateTopHud();
   }, { passive: false });
 
@@ -6229,7 +6234,7 @@ html, body {
       cam.targetZ = AIRPORT.TOWER.y;
       cam.yaw = 0.08;
       cam.pitch = -0.18;
-      cam.fovDeg = 77.5;
+      cam.fovDeg = 110;
     }
     syncPovElevationDock();
     updateTopHud();
@@ -6267,8 +6272,8 @@ html, body {
   window.addEventListener('keydown', (e) => {
     keysDown.add(e.code);
     if (!e.repeat && (e.code === 'KeyG' || e.code === 'KeyF')) {
-      const z = Math.round((cam.baseFov / cam.fovDeg) * 10) / 10;
-      cam.fovDeg = cam.baseFov / (e.code === 'KeyG' ? Math.min(10, z + 1) : Math.max(0.8, z - 2));
+      const z = Math.round(zoomOfFov(cam.fovDeg) * 10) / 10;
+      cam.fovDeg = fovOfZoom(e.code === 'KeyG' ? Math.min(14, z + 1.5) : Math.max(0.2, z - 2));
       updateTopHud();
     }
     if (e.code === 'KeyV') document.getElementById('btnResetPov').click();
@@ -6341,7 +6346,7 @@ html, body {
 
     const modeTag = cam.mode === 'birdseye' ? `🦅 KUŞBAKIŞI ${Math.round(cam.y)}m` : `${magStr}° (${sector}) • ${Math.round(cam.y)}m`;
     document.getElementById('towerHdgReadout').textContent = modeTag;
-    const zoom = (cam.baseFov / cam.fovDeg).toFixed(1);
+    const zoom = zoomOfFov(cam.fovDeg).toFixed(1);
     document.getElementById('towerZoomReadout').textContent = `DÜRBÜN ${zoom}x`;
   }
   updateTopHud();
@@ -8948,7 +8953,7 @@ html, body {
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
 
-    const rotSpd = 2.3 * dt * (cam.fovDeg / cam.baseFov);
+    const rotSpd = 4.6 * dt * Math.min(1.25, cam.fovDeg / cam.baseFov);
     let movedCam = false;
     if (cam.mode === 'birdseye') {
       const panSpd = Math.max(450, cam.birdsEyeElevM * 0.95) * dt;
