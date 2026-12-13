@@ -1068,6 +1068,16 @@ html, body {
   .unit-type-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+
+/* Üst bar: kaldırılan yazılar ve ekrana sığdırma */
+.radar-brand strong, #netModeBadge, #btnCopyRoomInvite { display: none !important; }
+@media (min-width: 741px) {
+  body { display: flex; flex-direction: column; }
+  .radar-topbar { flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-start; overflow: visible; row-gap: 5px; }
+  .topbar-left, .topbar-center, .topbar-right { flex-wrap: wrap; flex-shrink: 1; }
+  .topbar-right { margin-left: auto; justify-content: flex-end; }
+  .radar-stage { flex: 1 1 0; min-height: 0; height: auto; }
+}
 </style>
 </head>
 <body>
@@ -7168,7 +7178,7 @@ html, body {
   // ============================================================================
   // STATE SYNC & UI UPDATES
   // ============================================================================
-  let atisInputsFocused = false;
+  const atisLast = {};
   let draggingSpeedSlider = false;
   let initialSpawnFilled = false;
 
@@ -7240,19 +7250,26 @@ html, body {
       b.classList.toggle('active', !msg.simPaused && Number(b.dataset.speed) === msg.simSpeed);
     });
 
-    if (!atisInputsFocused) {
-      document.getElementById('atisWindDir').value = a.windDir;
-      document.getElementById('atisWindSpeed').value = a.windSpeed;
-      document.getElementById('atisInfoCode').value = a.infoCode || 'A';
-      document.getElementById('atisWindVariable').checked = !!a.windVariable;
-      document.getElementById('atisWindVarSpan').value = a.windVarSpan || 15;
-      document.getElementById('atisWindGustOn').checked = !!a.windGustOn;
-      document.getElementById('atisWindGustSpeed').value = a.windGustSpeed || (a.windSpeed + 10);
-      document.getElementById('atisTemp').value = a.temp;
-      document.getElementById('atisDew').value = a.dewPoint;
-      document.getElementById('atisQnh').value = a.qnh;
-      document.getElementById('atisVis').value = a.visibility;
-    }
+    // Kutu yalnızca simülasyondaki değer değiştiğinde ve o an kullanılmıyorken güncellenir
+    Object.entries({
+      atisWindDir: a.windDir,
+      atisWindSpeed: a.windSpeed,
+      atisInfoCode: a.infoCode || 'A',
+      atisWindVariable: !!a.windVariable,
+      atisWindVarSpan: a.windVarSpan || 15,
+      atisWindGustOn: !!a.windGustOn,
+      atisWindGustSpeed: a.windGustSpeed || (a.windSpeed + 10),
+      atisTemp: a.temp,
+      atisDew: a.dewPoint,
+      atisQnh: a.qnh,
+      atisVis: a.visibility
+    }).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el === document.activeElement || atisLast[id] === val) return;
+      atisLast[id] = val;
+      if (el.type === 'checkbox') el.checked = val;
+      else el.value = val;
+    });
 
     if (msg.lastCrashEvent && msg.lastCrashEvent.id > seenCrashEventId) {
       seenCrashEventId = msg.lastCrashEvent.id;
@@ -8538,8 +8555,6 @@ html, body {
 
   document.getElementById('btnCancelPick').addEventListener('click', exitSpecialPickModes);
 
-  atisDrawer.addEventListener('focusin', () => (atisInputsFocused = true));
-  atisDrawer.addEventListener('focusout', () => setTimeout(() => (atisInputsFocused = false), 200));
 
   function publishAtisFromInputs() {
     sendNet({
@@ -8561,7 +8576,6 @@ html, body {
   }
 
   document.getElementById('btnApplyAtis').addEventListener('click', () => {
-    atisInputsFocused = false;
     publishAtisFromInputs();
     showToast('ATIS & Rüzgar verileri güncellendi.');
   });
@@ -9902,5 +9916,9 @@ html, body {
 })();
 
 </script>
+  <script>
+    // Üst bar iki satıra geçince radar tuvalini yeniden boyutlandır
+    if (window.ResizeObserver) new ResizeObserver(function () { window.dispatchEvent(new Event('resize')); }).observe(document.querySelector('.radar-stage'));
+  </script>
 </body>
 </html>
