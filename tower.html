@@ -381,7 +381,8 @@ html, body {
 .awos td { padding: 10px; border-bottom: 1px solid #cbd5e1; }
 @media (max-width: 560px) { .awos canvas { width: 96px; height: 96px; } .awos table { min-width: 120px; font-size: 11px; } .awos td { padding: 4px; } }
 .tower-corner-controls a { display: none !important; }
-.ac-beacon { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #ff1f1f; box-shadow: 0 0 8px 3px rgba(255, 30, 30, .85); pointer-events: none; animation: acBeacon 1s steps(1) infinite; }
+.ac-beacon { position: absolute; width: 5.25px; height: 5.25px; margin: -2.625px 0 0 -2.625px; border-radius: 50%; background: #ff1f1f; box-shadow: 0 0 6px 2.25px rgba(255, 30, 30, .85); pointer-events: none; animation: acBeacon 1s steps(1) infinite; }
+.ac-beacon.air { background: #ffe11a; box-shadow: 0 0 6px 2.25px rgba(255, 220, 0, .85); }
 @keyframes acBeacon { 50% { opacity: 0; } }
 </style>
 </head>
@@ -9518,6 +9519,7 @@ html, body {
         }
         const [len, top] = TAIL[ac.aircraftType] || [14, 8];
         const p = projectWorldToScreen(ac.rx - Math.cos(ac.rHeading) * len * visualScale, ac.rz + top * visualScale, ac.ry - Math.sin(ac.rHeading) * len * visualScale, viewProj);
+        ac._beacon.classList.toggle('air', ac.rz > 4);
         ac._beacon.style.display = p ? 'block' : 'none';
         if (p) { ac._beacon.style.left = `${p.sx}px`; ac._beacon.style.top = `${p.sy}px`; }
       }
