@@ -3125,12 +3125,26 @@ html, body {
     return bestId;
   }
 
+  // Radar ekranında çizilmeyen / tıklanamayan gereksiz hava noktaları.
+  // Noktalar motorda durur (trafik rotaları bozulmaz); sadece ekranda gizlenir.
+  const HIDDEN_AIR_IDS = new Set([
+    'NP_E_MID1', 'NP_E_MID2', 'SP_E_MID1', 'SP_E_MID2',
+    'F03L_OUTER'
+  ]);
+  function isHiddenAirDot(wp) {
+    if (wp.type !== 'air') return false;
+    if (HIDDEN_AIR_IDS.has(wp.id)) return true;
+    // Pist/pattern çerçevesinin içinde kalan ara (küçük) noktalar
+    return !!wp.isSubNode && Math.abs(wp.x) <= 2750 && Math.abs(wp.y) <= 1180;
+  }
+
   function findHitWaypoint(mx, my, isTouch) {
     let bestWp = null;
     let bestDist = isTouch ? 26 : 17;
     for (const wp of AIRPORT.WAYPOINTS) {
       if (wp.type === 'ground' && !layers.groundNodes) continue;
       if (wp.type === 'air' && !layers.airNodes) continue;
+      if (isHiddenAirDot(wp)) continue;
       const p = worldToScreen(wp.x, wp.y);
       const d = Math.hypot(mx - p.sx, my - p.sy);
       if (d < bestDist) {
@@ -4250,6 +4264,7 @@ html, body {
       const isHovered = hoveredWaypoint && hoveredWaypoint.id === wp.id;
       const inDraftIdx = draftRoute.indexOf(wp.id);
 
+      if (isHiddenAirDot(wp) && inDraftIdx < 0) return;
       if (wp.type === 'ground' && camera.scale < 0.055 && !isHovered && inDraftIdx < 0) return;
       if (wp.type === 'ground' && wp.isSubNode && camera.scale < 0.105 && !isHovered && inDraftIdx < 0) return;
       if ((wp.category === 'stand' || wp.category === 'pushback') && camera.scale < 0.13 && !isHovered && inDraftIdx < 0) return;
