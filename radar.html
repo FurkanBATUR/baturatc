@@ -1136,7 +1136,7 @@ html, body {
       <button type="button" class="perm-toggle-btn" id="btnPermBirdsEye" title="Kule ekranında Kuşbakışı (Bird's-Eye) görüş butonuna izin ver / kapat">🔒 Kuşbakışı</button>
       <button class="drawer-toggle-btn" id="btnToggleAtis">🌧 ATIS & HAVA</button>
       <button class="drawer-toggle-btn accent" id="btnToggleSpawn">+ TRAFİK / ARAÇ</button>
-      <a href="./strips.html" id="linkOpenStrips" target="_blank" class="open-tower-link" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.45);" title="Dijital Strip Holder Ekranını Aç">📋 STRİP ↗</a>
+      <a href="./strips.html" id="linkOpenStrips" target="_blank" rel="opener" class="open-tower-link" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.45);" title="Dijital Strip Holder Ekranını Aç">📋 STRİP ↗</a>
       <a href="./tower.html" id="linkOpenTower" target="_blank" class="open-tower-link" title="Kule POV Ekranını Aç">🗼 KULE ↗</a>
     </div>
   </header>
@@ -1355,30 +1355,6 @@ html, body {
         <button type="button" class="wx-btn" data-wx="SNOW">❄ Kar Yağışı</button>
       </div>
 
-      <div class="drawer-sub-title">🪞 Islak Zemin & Fiziksel Yansıma (Kule 3D)</div>
-      <div class="puddle-box" style="margin-bottom:8px;">
-        <div class="puddle-row">
-          <button type="button" class="wx-btn" style="flex:1" id="btnToggleWetGround">☀ Yer Islak: Kapalı</button>
-          <button type="button" class="wx-btn active" style="flex:1" id="btnToggleReflections">✨ Yansıma: AÇIK</button>
-        </div>
-      </div>
-
-      <div class="drawer-sub-title">💧 Pist / Taksi Yolu Su Birikintisi (Görsel)</div>
-      <div class="puddle-box">
-        <div class="puddle-row">
-          <select id="selPuddleRadius">
-            <option value="18">Küçük Birikinti (18m)</option>
-            <option value="32" selected>Orta Birikinti (32m)</option>
-            <option value="52">Büyük Birikinti (52m)</option>
-          </select>
-          <button type="button" class="puddle-btn" id="btnPlacePuddleMode">💧 Haritaya Ekle</button>
-        </div>
-        <div class="puddle-row">
-          <button type="button" class="secondary-btn" style="flex:1" id="btnUndoPuddle">↶ Sonuncuyu Sil</button>
-          <button type="button" class="secondary-btn danger" style="flex:1" id="btnClearPuddles">🗑 Tümünü Sil</button>
-        </div>
-      </div>
-
       <div class="drawer-sub-title">📡 ATIS Değerleri</div>
       <div class="atis-editor-grid">
         <div class="atis-wind-preview-wrap">
@@ -1421,7 +1397,7 @@ html, body {
             <input type="number" id="atisDew" min="-45" max="45" value="8" />
           </label>
           <label>QNH Basınç (mb)
-            <input type="number" id="atisQnh" min="950" max="1050" value="1016" />
+            <input type="number" id="atisQnh" min="950" max="1120" value="1016" />
           </label>
           <label>Visibility / Görüş (m)
             <input type="number" id="atisVis" min="150" max="9999" step="100" value="9999" />
@@ -1437,6 +1413,30 @@ html, body {
         </div>
 
         <button type="button" class="primary-action-btn" id="btnApplyAtis">✓ ATIS BİLGİLERİNİ YAYINLA</button>
+
+      <div class="drawer-sub-title">🪞 Islak Zemin & Fiziksel Yansıma (Kule 3D)</div>
+      <div class="puddle-box" style="margin-bottom:8px;">
+        <div class="puddle-row">
+          <button type="button" class="wx-btn" style="flex:1" id="btnToggleWetGround">☀ Yer Islak: Kapalı</button>
+          <button type="button" class="wx-btn active" style="flex:1" id="btnToggleReflections">✨ Yansıma: AÇIK</button>
+        </div>
+      </div>
+
+      <div class="drawer-sub-title">💧 Pist / Taksi Yolu Su Birikintisi (Görsel)</div>
+      <div class="puddle-box">
+        <div class="puddle-row">
+          <select id="selPuddleRadius">
+            <option value="18">Küçük Birikinti (18m)</option>
+            <option value="32" selected>Orta Birikinti (32m)</option>
+            <option value="52">Büyük Birikinti (52m)</option>
+          </select>
+          <button type="button" class="puddle-btn" id="btnPlacePuddleMode">💧 Haritaya Ekle</button>
+        </div>
+        <div class="puddle-row">
+          <button type="button" class="secondary-btn" style="flex:1" id="btnUndoPuddle">↶ Sonuncuyu Sil</button>
+          <button type="button" class="secondary-btn danger" style="flex:1" id="btnClearPuddles">🗑 Tümünü Sil</button>
+        </div>
+      </div>
 
       <div class="drawer-sub-title">🚧 İnşaat Sahası (Kapalı Manevra Alanı + İş Makineleri)</div>
       <div class="puddle-box" style="margin-bottom:8px;">
@@ -2178,6 +2178,7 @@ html, body {
   addGround('A_D1', 'A-D1', -890, 210, 'taxi');
   addGround('A_W2', 'A-W2', -675, 210, 'taxi');
   addGround('A_V', 'A-V', -460, 210, 'taxi');
+  addGround('FM_BASE', 'FOLLOW ME', -310, 108, 'taxi');
   addGround('A_C1', 'A-C1', -80, 210, 'taxi');
   addGround('A_K2', 'A-K2', 320, 210, 'taxi');
   addGround('A_MID', 'A-MID', 460, 210, 'taxi');
@@ -2582,7 +2583,7 @@ html, body {
     YELLOW_TAXI_ARCS,
     HOLD_SHORT_BARS,
     APRONS,
-    JETBRIDGES,
+    JETBRIDGES: [],
     FLOODLIGHTS,
     SERVICE_ROADS,
     BUILDINGS,
@@ -5649,6 +5650,14 @@ html, body {
       usedCallsigns.clear();
       nextAcSeq = 10;
       lastCrashEvent = null;
+      // Rastgele ATIS
+      const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      atis.windDir = atis.liveWindDir = rnd(1, 36) * 10;
+      atis.windSpeed = atis.liveWindSpeed = rnd(0, 30);
+      atis.windGustSpeed = atis.windSpeed + 10;
+      atis.temp = rnd(0, 30);
+      atis.dewPoint = rnd(0, atis.temp);
+      atis.qnh = rnd(990, 1120);
       const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
       const DESTS = ['LTFM', 'LTAI', 'LTBJ', 'LTCG', 'LTFJ'];
       const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -5659,13 +5668,13 @@ html, body {
       // Yerde 5 uçak: her apronda rastgele bir park yeri
       for (let n = 1; n <= 5; n++) {
         const wp = pick(AIRPORT.WAYPOINTS.filter((w) => w.category === 'stand' && w.apronId === `APRON_${n}`));
-        spawn({ origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
+        spawn({ rules: 'VFR', origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
       }
       // Havada 4 uçak: 10 NM kuzey, güney, batı, doğu
       [['N_10NM', Math.PI / 2], ['S_10NM', -Math.PI / 2], ['W_03R_10NM', 0], ['E_21L_10NM', Math.PI]].forEach(([waypointId, headingRad]) => {
-        assignCommand(spawn({ origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
+        assignCommand(spawn({ rules: 'IFR', origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
       });
-      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'A_V', headingRad: 0 });
+      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'FM_BASE', headingRad: 0 });
     }
 
     function applyAction(msg) {
@@ -5689,7 +5698,7 @@ html, body {
             atis.dewPoint = Math.max(-50, Math.min(50, Math.round(Number(d.dewPoint))));
           }
           if (d.qnh !== undefined && !Number.isNaN(Number(d.qnh))) {
-            atis.qnh = Math.max(940, Math.min(1060, Math.round(Number(d.qnh))));
+            atis.qnh = Math.max(940, Math.min(1120, Math.round(Number(d.qnh))));
           }
           if (d.visibility !== undefined && !Number.isNaN(Number(d.visibility))) {
             atis.visibility = Math.max(100, Math.min(9999, Math.round(Number(d.visibility))));
@@ -8778,6 +8787,7 @@ html, body {
       } else if (selectedSpawnMode === 'IFR' && !['B738', 'A320', 'A333', 'DH8D', 'GLF5'].includes(spAcType.value)) {
         spAcType.value = 'B738';
       }
+      if (selectedSpawnMode === 'FOLLOW_ME') spSelect.value = 'FM_BASE';
       refreshSpawnAutoFields();
     });
   });

@@ -32,7 +32,7 @@ document.getElementById('f').addEventListener('submit', async function (e) {
     inp.value = '';
     return;
   }
-  localStorage.setItem('atc_giris', hex);
+  sessionStorage.setItem('atc_giris', hex);
   const git = new URLSearchParams(location.search).get('git') || '';
   location.replace(/^(index|radar|tower|strips|dual)\.html(\?|$)/.test(git) ? git : 'index.html');
 });

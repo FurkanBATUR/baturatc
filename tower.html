@@ -381,6 +381,8 @@ html, body {
 .awos td { padding: 10px; border-bottom: 1px solid #cbd5e1; }
 @media (max-width: 560px) { .awos canvas { width: 96px; height: 96px; } .awos table { min-width: 120px; font-size: 11px; } .awos td { padding: 4px; } }
 .tower-corner-controls a { display: none !important; }
+.ac-beacon { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #ff1f1f; box-shadow: 0 0 8px 3px rgba(255, 30, 30, .85); pointer-events: none; animation: acBeacon 1s steps(1) infinite; }
+@keyframes acBeacon { 50% { opacity: 0; } }
 </style>
 </head>
 <body>
@@ -436,7 +438,7 @@ html, body {
   <!-- FRONT LOWER-DESK ATIS DISPLAY (Positioned neatly so Taxiway Alpha & Airfield are 100% visible!) -->
   <section class="atis-desk-unit" aria-label="Kule ATIS Ekranı">
 <div class="awos"><canvas id="roseL" width="300" height="300"></canvas>
-<table><tr><td>T</td><td id="awosT">-</td><td>°C</td></tr><tr><td>Td</td><td id="awosTd">-</td><td>°C</td></tr><tr><td>QNH</td><td id="awosQnh">-</td><td>hPa</td></tr></table>
+<table><tr><td>T</td><td id="awosT">-</td><td>°C</td></tr><tr><td>Td</td><td id="awosTd">-</td><td>°C</td></tr><tr><td>QNH</td><td id="awosQnh">-</td><td>hPa</td></tr><tr><td>Z</td><td id="awosZ" colspan="2"></td></tr></table>
 <canvas id="roseR" width="300" height="300"></canvas></div>
     <div class="atis-unit-bezel">
       <div class="atis-wind-module">
@@ -1102,6 +1104,7 @@ html, body {
   addGround('A_D1', 'A-D1', -890, 210, 'taxi');
   addGround('A_W2', 'A-W2', -675, 210, 'taxi');
   addGround('A_V', 'A-V', -460, 210, 'taxi');
+  addGround('FM_BASE', 'FOLLOW ME', -310, 108, 'taxi');
   addGround('A_C1', 'A-C1', -80, 210, 'taxi');
   addGround('A_K2', 'A-K2', 320, 210, 'taxi');
   addGround('A_MID', 'A-MID', 460, 210, 'taxi');
@@ -1506,7 +1509,7 @@ html, body {
     YELLOW_TAXI_ARCS,
     HOLD_SHORT_BARS,
     APRONS,
-    JETBRIDGES,
+    JETBRIDGES: [],
     FLOODLIGHTS,
     SERVICE_ROADS,
     BUILDINGS,
@@ -4573,6 +4576,14 @@ html, body {
       usedCallsigns.clear();
       nextAcSeq = 10;
       lastCrashEvent = null;
+      // Rastgele ATIS
+      const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      atis.windDir = atis.liveWindDir = rnd(1, 36) * 10;
+      atis.windSpeed = atis.liveWindSpeed = rnd(0, 30);
+      atis.windGustSpeed = atis.windSpeed + 10;
+      atis.temp = rnd(0, 30);
+      atis.dewPoint = rnd(0, atis.temp);
+      atis.qnh = rnd(990, 1120);
       const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
       const DESTS = ['LTFM', 'LTAI', 'LTBJ', 'LTCG', 'LTFJ'];
       const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -4583,13 +4594,13 @@ html, body {
       // Yerde 5 uçak: her apronda rastgele bir park yeri
       for (let n = 1; n <= 5; n++) {
         const wp = pick(AIRPORT.WAYPOINTS.filter((w) => w.category === 'stand' && w.apronId === `APRON_${n}`));
-        spawn({ origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
+        spawn({ rules: 'VFR', origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
       }
       // Havada 4 uçak: 10 NM kuzey, güney, batı, doğu
       [['N_10NM', Math.PI / 2], ['S_10NM', -Math.PI / 2], ['W_03R_10NM', 0], ['E_21L_10NM', Math.PI]].forEach(([waypointId, headingRad]) => {
-        assignCommand(spawn({ origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
+        assignCommand(spawn({ rules: 'IFR', origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
       });
-      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'A_V', headingRad: 0 });
+      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'FM_BASE', headingRad: 0 });
     }
 
     function applyAction(msg) {
@@ -4613,7 +4624,7 @@ html, body {
             atis.dewPoint = Math.max(-50, Math.min(50, Math.round(Number(d.dewPoint))));
           }
           if (d.qnh !== undefined && !Number.isNaN(Number(d.qnh))) {
-            atis.qnh = Math.max(940, Math.min(1060, Math.round(Number(d.qnh))));
+            atis.qnh = Math.max(940, Math.min(1120, Math.round(Number(d.qnh))));
           }
           if (d.visibility !== undefined && !Number.isNaN(Number(d.visibility))) {
             atis.visibility = Math.max(100, Math.min(9999, Math.round(Number(d.visibility))));
@@ -6034,6 +6045,7 @@ html, body {
         if (!seen.has(id)) {
           const stale = acRenderMap.get(id);
           if (stale && stale._domEl) stale._domEl.remove();
+          if (stale && stale._beacon) stale._beacon.remove();
           acRenderMap.delete(id);
         }
       }
@@ -7212,7 +7224,7 @@ html, body {
     worldMarkingsBuilder.addPolylineRibbon(gseBox, 0.35, 0.075, whiteLine);
 
     // If stand has jetbridge, draw red jetbridge wheel safety box on port-front side
-    if (st.hasJetbridge) {
+    if (st.hasJetbridge && AIRPORT.JETBRIDGES.length) {
       const jbZone = [pt(6.5, -15.5), pt(18.0, -15.5), pt(18.0, -6.0), pt(6.5, -6.0), pt(6.5, -15.5)];
       worldMarkingsBuilder.addPolylineRibbon(jbZone, 0.38, 0.075, redLine);
       worldMarkingsBuilder.addPolylineRibbon([pt(6.5, -15.5), pt(18.0, -6.0)], 0.28, 0.075, redLine);
@@ -9494,8 +9506,21 @@ html, body {
     renderAll3DEntities(false);
 
     // Update optional 3D Callsign Labels
+    // [gövde arkasına uzaklık, kuyruk yüksekliği]
+    const TAIL = { GLF4: [13.5, 7.4], GLF5: [13.5, 8.1], BE20: [7.2, 5.7], BE40: [7.8, 5.5], DH8D: [15.5, 8.7], C172: [7, 4.1] };
     for (let i = 0; i < acSnapshots.length; i++) {
       const { ac, isVeh, visualScale } = acSnapshots[i];
+      if (!isVeh) {
+        if (!ac._beacon) {
+          ac._beacon = document.createElement('div');
+          ac._beacon.className = 'ac-beacon';
+          labelsLayer.appendChild(ac._beacon);
+        }
+        const [len, top] = TAIL[ac.aircraftType] || [14, 8];
+        const p = projectWorldToScreen(ac.rx - Math.cos(ac.rHeading) * len * visualScale, ac.rz + top * visualScale, ac.ry - Math.sin(ac.rHeading) * len * visualScale, viewProj);
+        ac._beacon.style.display = p ? 'block' : 'none';
+        if (p) { ac._beacon.style.left = `${p.sx}px`; ac._beacon.style.top = `${p.sy}px`; }
+      }
       if (showCallsignTags) {
         if (!ac._domEl) {
           const el = document.createElement('div');
@@ -9550,6 +9575,13 @@ html, body {
     }
     btn.addEventListener('click', () => { btn.blur(); show(true); });
     window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data === 'atc-kule') show(false); });
+  })();
+  </script>
+  <script>
+  (function () {
+    const tick = () => { document.getElementById('awosZ').textContent = new Date().toISOString().slice(11, 19) + ' Z'; };
+    tick();
+    setInterval(tick, 500);
   })();
   </script>
 </body>

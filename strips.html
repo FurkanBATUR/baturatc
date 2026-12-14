@@ -1324,6 +1324,7 @@ html, body {
   addGround('A_D1', 'A-D1', -890, 210, 'taxi');
   addGround('A_W2', 'A-W2', -675, 210, 'taxi');
   addGround('A_V', 'A-V', -460, 210, 'taxi');
+  addGround('FM_BASE', 'FOLLOW ME', -310, 108, 'taxi');
   addGround('A_C1', 'A-C1', -80, 210, 'taxi');
   addGround('A_K2', 'A-K2', 320, 210, 'taxi');
   addGround('A_MID', 'A-MID', 460, 210, 'taxi');
@@ -1728,7 +1729,7 @@ html, body {
     YELLOW_TAXI_ARCS,
     HOLD_SHORT_BARS,
     APRONS,
-    JETBRIDGES,
+    JETBRIDGES: [],
     FLOODLIGHTS,
     SERVICE_ROADS,
     BUILDINGS,
@@ -4795,6 +4796,14 @@ html, body {
       usedCallsigns.clear();
       nextAcSeq = 10;
       lastCrashEvent = null;
+      // Rastgele ATIS
+      const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+      atis.windDir = atis.liveWindDir = rnd(1, 36) * 10;
+      atis.windSpeed = atis.liveWindSpeed = rnd(0, 30);
+      atis.windGustSpeed = atis.windSpeed + 10;
+      atis.temp = rnd(0, 30);
+      atis.dewPoint = rnd(0, atis.temp);
+      atis.qnh = rnd(990, 1120);
       const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
       const DESTS = ['LTFM', 'LTAI', 'LTBJ', 'LTCG', 'LTFJ'];
       const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -4805,13 +4814,13 @@ html, body {
       // Yerde 5 uçak: her apronda rastgele bir park yeri
       for (let n = 1; n <= 5; n++) {
         const wp = pick(AIRPORT.WAYPOINTS.filter((w) => w.category === 'stand' && w.apronId === `APRON_${n}`));
-        spawn({ origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
+        spawn({ rules: 'VFR', origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
       }
       // Havada 4 uçak: 10 NM kuzey, güney, batı, doğu
       [['N_10NM', Math.PI / 2], ['S_10NM', -Math.PI / 2], ['W_03R_10NM', 0], ['E_21L_10NM', Math.PI]].forEach(([waypointId, headingRad]) => {
-        assignCommand(spawn({ origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
+        assignCommand(spawn({ rules: 'IFR', origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
       });
-      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'A_V', headingRad: 0 });
+      createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'FM_BASE', headingRad: 0 });
     }
 
     function applyAction(msg) {
@@ -4835,7 +4844,7 @@ html, body {
             atis.dewPoint = Math.max(-50, Math.min(50, Math.round(Number(d.dewPoint))));
           }
           if (d.qnh !== undefined && !Number.isNaN(Number(d.qnh))) {
-            atis.qnh = Math.max(940, Math.min(1060, Math.round(Number(d.qnh))));
+            atis.qnh = Math.max(940, Math.min(1120, Math.round(Number(d.qnh))));
           }
           if (d.visibility !== undefined && !Number.isNaN(Number(d.visibility))) {
             atis.visibility = Math.max(100, Math.min(9999, Math.round(Number(d.visibility))));
