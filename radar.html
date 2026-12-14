@@ -1084,6 +1084,7 @@ html, body {
 .spawn-point-row .pick-map-btn { flex: 1; }
 .strip-cat-assign-box { display: none !important; }
 #btnBackHub, #hoverNodeBadge { display: none !important; }
+#topAtisSummary { display: none !important; }
 </style>
 </head>
 <body>
@@ -7008,6 +7009,29 @@ html, body {
  */
 (function () {
   const AIRPORT = window.AIRPORT_DATA;
+
+  // Meydan kodu yanına küçük harfli şehir/meydan adı (LTAC hariç): "LTCD erzincan"
+  const ICAO_CITY_NAMES = {
+    LTAB: 'ankara güvercinlik', LTAD: 'ankara etimesgut', LTAE: 'ankara akıncı', LTAF: 'adana',
+    LTAG: 'incirlik', LTAH: 'afyon', LTAI: 'antalya', LTAJ: 'gaziantep', LTAL: 'kastamonu',
+    LTAN: 'konya', LTAP: 'merzifon', LTAR: 'sivas', LTAS: 'zonguldak', LTAT: 'malatya',
+    LTAU: 'kayseri', LTAV: 'çorum', LTAW: 'tokat', LTAY: 'denizli', LTAZ: 'nevşehir',
+    LTBF: 'balıkesir', LTBG: 'bandırma', LTBH: 'çanakkale', LTBI: 'eskişehir', LTBJ: 'izmir',
+    LTBL: 'izmir çiğli', LTBO: 'uşak', LTBQ: 'kocaeli', LTBR: 'bursa', LTBS: 'dalaman',
+    LTBU: 'tekirdağ', LTBV: 'bodrum', LTBX: 'istanbul hezarfen', LTBY: 'eskişehir polatkan',
+    LTBZ: 'kütahya', LTCA: 'elazığ', LTCB: 'ordu-giresun', LTCC: 'diyarbakır', LTCD: 'erzincan',
+    LTCE: 'erzurum', LTCF: 'kars', LTCG: 'trabzon', LTCH: 'ığdır', LTCI: 'van', LTCJ: 'batman',
+    LTCK: 'muş', LTCL: 'siirt', LTCM: 'sinop', LTCN: 'kahramanmaraş', LTCO: 'ağrı', LTCP: 'adıyaman',
+    LTCR: 'mardin', LTCS: 'şanlıurfa', LTCU: 'bingöl', LTCV: 'şırnak', LTCW: 'hakkari',
+    LTDA: 'hatay', LTDB: 'çukurova', LTFC: 'isparta', LTFD: 'edremit', LTFE: 'milas-bodrum',
+    LTFG: 'gazipaşa-alanya', LTFH: 'samsun', LTFJ: 'sabiha gökçen', LTFK: 'gökçeada',
+    LTFM: 'istanbul', LTFO: 'rize-artvin'
+  };
+  function icaoTxt(code) {
+    const c = String(code || 'LTAC').trim().toUpperCase();
+    const name = ICAO_CITY_NAMES[c];
+    return name && c !== 'LTAC' ? `${c} ${name}` : c;
+  }
   const SIM = window.SIM_ENGINE;
   const canvas = document.getElementById('radarCanvas');
   const ctx = canvas.getContext('2d');
@@ -7657,7 +7681,7 @@ html, body {
 
       card.querySelector('.fstrip-route').textContent = isVeh
         ? `MEYDAN İÇİ YER UNSURU`
-        : `${ac.origin || 'LTAC'} ➔ ${ac.dest || 'LTAC'} • G:${ac.gate || '-'} • RWY:${ac.departureRunway || '03R'}`;
+        : `${icaoTxt(ac.origin)} ➔ ${icaoTxt(ac.dest)} • G:${ac.gate || '-'} • RWY:${ac.departureRunway || '03R'}`;
       card.querySelector('.fstrip-lvl').textContent = ac.assignedLevel || 'GND';
 
       card.querySelector('.fstrip-proc').textContent = isVeh
@@ -7846,7 +7870,7 @@ html, body {
       } else if (ac.linedUpRunway) {
         routeWaypointsChain.textContent = `✓ ${ac.linedUpRunway} pistinde hizalı! Tek tıkla FLY (düz kalkış) veya rota çizip FLY verebilirsiniz.`;
       } else {
-        routeWaypointsChain.textContent = `${ac.origin || 'LTAC'} ➔ ${ac.dest || 'LTAC'} | RWY: ${ac.departureRunway || '03R'} | Gate: ${ac.gate || '-'} | Tip: ${ac.aircraftType}`;
+        routeWaypointsChain.textContent = `${icaoTxt(ac.origin)} ➔ ${icaoTxt(ac.dest)} | RWY: ${ac.departureRunway || '03R'} | Gate: ${ac.gate || '-'} | Tip: ${ac.aircraftType}`;
       }
     }
   }
@@ -8133,6 +8157,24 @@ html, body {
 
   function windWidgetCenter() { return { cx: canvas.width - 83, cy: canvas.height - 83 }; }
 
+  // Sağ alt köşe: yağmur kısayolu (rüzgar gülünün sağ üstü), QNH ve saat kutuları (sol alt)
+  function cornerLayout() {
+    const { cx, cy } = windWidgetCenter();
+    return {
+      rain: { x: cx + 75 - 30, y: cy - 75 - 36, w: 30, h: 30 },
+      qnh: { x: cx - 75 - 8 - 92, y: cy + 75 - 54, w: 92, h: 24 },
+      time: { x: cx - 75 - 8 - 92, y: cy + 75 - 24, w: 92, h: 24 }
+    };
+  }
+  function inRect(r, mx, my) { return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h; }
+
+  function toggleRainShortcut() {
+    const raining = !!(serverState.weather && serverState.weather.precip === 'RAIN');
+    const next = raining ? 'NONE' : 'RAIN';
+    sendNet({ type: 'SET_WEATHER', precip: next });
+    showToast(next === 'RAIN' ? '🌧 Yağmur başlatıldı.' : '☀ Yağış durduruldu.');
+  }
+
   function windWidgetHit(mx, my) {
     const { cx, cy } = windWidgetCenter();
     const dx = mx - cx, dy = my - cy;
@@ -8231,6 +8273,18 @@ html, body {
     const my = e.clientY - rect.top;
 
     if (e.button === 0 && !e.altKey && !placingPuddleMode && !placingConstrMode && !pickingSpawnPoint) {
+      const lay = cornerLayout();
+      if (inRect(lay.rain, mx, my)) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleRainShortcut();
+        return;
+      }
+      if (inRect(lay.qnh, mx, my) || inRect(lay.time, mx, my)) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       const hit = windWidgetHit(mx, my);
       if (hit === 'speed') {
         e.preventDefault();
@@ -8513,7 +8567,7 @@ html, body {
       const ac = renderAcMap.get(hoveredAircraftId);
       const onTag = !!findHitTagBox(mx, my);
       canvas.style.cursor = onTag ? 'move' : 'pointer';
-      hoverNodeBadge.textContent = `${ac.callsign} [${ac.aircraftType}] • ${ac.origin || 'LTAC'}➔${ac.dest || 'LTAC'} • ${ac.speedKt} KT${onTag ? ' (Etiketi sürükle / Çift tıkla sıfırla)' : ''}`;
+      hoverNodeBadge.textContent = `${ac.callsign} [${ac.aircraftType}] • ${icaoTxt(ac.origin)}➔${icaoTxt(ac.dest)} • ${ac.speedKt} KT${onTag ? ' (Etiketi sürükle / Çift tıkla sıfırla)' : ''}`;
     } else if (hoveredWaypoint) {
       canvas.style.cursor = 'pointer';
       const tName = hoveredWaypoint.type === 'air' ? `HAVA (${hoveredWaypoint.altFt} FT)` : 'YER (0 FT)';
@@ -9719,6 +9773,7 @@ html, body {
     }
 
     drawCornerWindRose(W - 83, H - 83, serverState.atis || {});
+    drawCornerExtras(serverState.atis || {});
     requestAnimationFrame(renderRadar);
   }
 
@@ -9743,7 +9798,7 @@ html, body {
       ? `⏸ ÖNDE TRAFİK (${ac.yieldToCallsign || ''})`
       : ac.linedUpRunway
       ? `✓ ${ac.linedUpRunway} LINE-UP • G:${ac.gate || '-'}`
-      : `${ac.origin || 'LTAC'}➔${ac.dest || 'LTAC'} ${ac.departureRunway || '03R'} G:${ac.gate || '-'}`;
+      : `${icaoTxt(ac.origin)}➔${icaoTxt(ac.dest)} ${ac.departureRunway || '03R'} G:${ac.gate || '-'}`;
 
     ctx.font = isVeh ? 'bold 8px Consolas, monospace' : 'bold 10px Consolas, monospace';
     const w = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width, ctx.measureText(line3).width) + (isVeh ? 7 : 10);
@@ -10144,6 +10199,40 @@ html, body {
     const gust = a.windGustOn ? ` G${a.windGustSpeed}` : '';
     ctx.fillStyle = '#fff'; ctx.fillRect(-25, -9, 50, 18);
     ctx.fillStyle = '#111827'; ctx.fillText(`${Math.round(kt)}${gust} kt`, 0, 0);
+    ctx.restore();
+  }
+
+  function drawCornerExtras(a) {
+    const lay = cornerLayout();
+    const raining = !!(serverState.weather && serverState.weather.precip === 'RAIN');
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Yağmur kısayolu: basılı (yağmur yağıyor) iken mavi ve çerçeveli
+    const r = lay.rain;
+    ctx.fillStyle = raining ? '#0ea5e9' : '#f3f4f6';
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.lineWidth = raining ? 2.5 : 1;
+    ctx.strokeStyle = raining ? '#075985' : '#9ca3af';
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.font = '16px Arial, "Segoe UI Emoji", sans-serif';
+    ctx.fillStyle = '#111827';
+    ctx.fillText('🌧', r.x + r.w / 2, r.y + r.h / 2 + 1);
+
+    // QNH ve saat kutuları
+    const q = lay.qnh, t = lay.time;
+    [[q, `QNH ${a.qnh ?? '----'}`], [t, `${(serverState.zTime && serverState.zTime.hhmmss) || '--:--:--'}Z`]].forEach(([b, txt]) => {
+      ctx.fillStyle = '#f3f4f6';
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#9ca3af';
+      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 12px Arial';
+      ctx.fillText(txt, b.x + b.w / 2, b.y + b.h / 2 + 0.5);
+    });
     ctx.restore();
   }
 
