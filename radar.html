@@ -3125,6 +3125,28 @@ html, body {
     return bestId;
   }
 
+  // Pist uzantı eksenlerinde (±1875..±2750, y=0) düz turuncu çizgi yerine kesikli çizgi çizer.
+  // engine.js güncel olsa da eski kalsa da aynı sonucu verir.
+  let _patternLinesDraw = null;
+  function getPatternLinesForDraw() {
+    if (_patternLinesDraw) return _patternLinesDraw;
+    const src = AIRPORT.PATTERN_LINES || [];
+    const out = [];
+    src.forEach((l) => {
+      if ((l.id === 'NORTH_PATTERN' || l.id === 'SOUTH_PATTERN') && l.points.length === 6) {
+        out.push({ ...l, points: l.points.slice(1, 5) });
+      } else {
+        out.push(l);
+      }
+    });
+    if (!src.some((l) => l.id === 'RWY_03R_EXT')) {
+      out.push({ id: 'RWY_03R_EXT', dashed: true, points: [[-2750, 0], [-1875, 0]] });
+      out.push({ id: 'RWY_21L_EXT', dashed: true, points: [[1875, 0], [2750, 0]] });
+    }
+    _patternLinesDraw = out;
+    return out;
+  }
+
   // BATURATC-GIZLI: Radar ekranında çizilmeyen / tıklanamayan gereksiz hava noktaları.
   // Noktalar motorda durur (trafik rotaları bozulmaz); sadece ekranda gizlenir.
   const HIDDEN_AIR_IDS = new Set([
@@ -3834,7 +3856,7 @@ html, body {
     ctx.restore();
 
     ctx.save();
-    AIRPORT.PATTERN_LINES.forEach((pline) => {
+    getPatternLinesForDraw().forEach((pline) => {
       ctx.beginPath();
       pline.points.forEach(([wx, wy], i) => {
         const p = worldToScreen(wx, wy);
