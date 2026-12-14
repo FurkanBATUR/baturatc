@@ -384,6 +384,7 @@ html, body {
 .ac-beacon { position: absolute; width: 5.25px; height: 5.25px; margin: -2.625px 0 0 -2.625px; border-radius: 50%; background: #ff1f1f; box-shadow: 0 0 6px 2.25px rgba(255, 30, 30, .85); pointer-events: none; animation: acBeacon 1s steps(1) infinite; }
 .ac-beacon.air { background: #ffe11a; box-shadow: 0 0 6px 2.25px rgba(255, 220, 0, .85); }
 @keyframes acBeacon { 50% { opacity: 0; } }
+.atis-desk-unit { left: 0; top: 0; bottom: auto; max-width: none; width: max-content; transform-origin: 0 0; visibility: hidden; padding: 12px; background: #15191f; border: 2px solid #343c46; border-radius: 10px; }
 </style>
 </head>
 <body>
@@ -6346,6 +6347,41 @@ html, body {
   }
   syncTowerSurfaceButtons();
 
+  // ATIS monitörü dünyada sabit durur: Merkez bakışında alt ortada, başka yöne dönünce görüş dışında kalır
+  function placeAtisMonitor() {
+    const el = document.querySelector('.atis-desk-unit');
+    const basis = (yaw, pitch) => {
+      const f = [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
+      const r = [Math.cos(yaw), 0, -Math.sin(yaw)];
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      return [r, u, f];
+    };
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const [r0, u0, f0] = basis(0.08, -0.18);
+    const [r, u, f] = basis(cam.yaw, cam.pitch);
+    const W = el.offsetWidth, H = el.offsetHeight;
+    const hw = 1.15, hh = hw * H / W, tilt = 0.37;
+    const k = window.innerHeight / 2 / Math.tan((cam.fovDeg * Math.PI) / 360);
+    // köşeler: sol üst, sağ üst, sağ alt, sol alt
+    const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([s, v]) => {
+      const a = s * hw, b = -0.82 + v * hh * Math.cos(tilt), c = 1 + v * hh * Math.sin(tilt);
+      const P = [0, 1, 2].map((i) => r0[i] * a + u0[i] * b + f0[i] * c);
+      const z = dot(P, f);
+      return z > 0.05 ? [window.innerWidth / 2 + (dot(P, r) / z) * k, window.innerHeight / 2 - (dot(P, u) / z) * k] : null;
+    });
+    if (cam.mode !== 'tower' || pts.includes(null)) { el.style.visibility = 'hidden'; return; }
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = pts;
+    const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3;
+    const dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3;
+    const den = dx1 * dy2 - dx2 * dy1;
+    const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+    const m = [(x1 - x0 + g * x1) / W, (y1 - y0 + g * y1) / W, 0, g / W,
+      (x3 - x0 + h * x3) / H, (y3 - y0 + h * y3) / H, 0, h / H,
+      0, 0, 1, 0, x0, y0, 0, 1];
+    el.style.transform = `matrix3d(${m.join(',')})`;
+    el.style.visibility = 'visible';
+  }
+
   function updateTopHud() {
     const fx = -Math.sin(cam.yaw);
     const fy = -Math.cos(cam.yaw);
@@ -9022,6 +9058,7 @@ html, body {
     const proj = mat4Perspective((cam.fovDeg * Math.PI) / 180, aspect, 2.0, 42000.0);
     const view = mat4LookDirection(cam.x, cam.y, cam.z, cam.yaw, cam.pitch);
     const viewProj = mat4Multiply(proj, view);
+    placeAtisMonitor();
 
     gl.useProgram(prog);
     gl.uniformMatrix4fv(loc.uViewProj, false, viewProj);
