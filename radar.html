@@ -5656,7 +5656,62 @@ html, body {
       atis.dewPoint = rnd(0, atis.temp);
       atis.qnh = rnd(990, 1120);
       const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
-      const DESTS = ['LTFM', 'LTAI', 'LTBJ', 'LTCG', 'LTFJ'];
+      // Meydan planı: kalkışlar hep farklı yere, gelenler hep farklı yerden, 10 NM konumları coğrafyaya uygun
+      const AIRPORT_TABLE = {
+        LTAF: [36.98, 35.28], LTAH: [38.73, 30.60], LTAI: [36.90, 30.80], LTAJ: [36.95, 37.48],
+        LTAL: [41.31, 33.80], LTAN: [37.98, 32.56], LTAP: [40.83, 35.52], LTAR: [39.81, 36.90],
+        LTAS: [41.51, 32.09], LTAT: [38.43, 38.09], LTAU: [38.77, 35.50], LTAV: [40.49, 34.99],
+        LTAW: [40.31, 36.37], LTAY: [37.79, 29.70], LTAZ: [38.77, 34.53], LTBF: [39.62, 27.93],
+        LTBG: [40.32, 27.98], LTBH: [40.14, 26.43], LTBI: [39.78, 30.58], LTBJ: [38.29, 27.16],
+        LTBO: [38.68, 29.47], LTBQ: [40.74, 30.08], LTBR: [40.26, 29.56], LTBS: [36.71, 28.79],
+        LTBU: [41.14, 27.92], LTBV: [37.14, 27.67], LTBZ: [39.11, 30.13], LTCA: [38.61, 39.29],
+        LTCB: [40.97, 38.08], LTCC: [37.89, 40.20], LTCD: [39.71, 39.52], LTCE: [39.96, 41.17],
+        LTCF: [40.56, 43.12], LTCG: [40.99, 39.79], LTCH: [39.98, 43.88], LTCI: [38.46, 43.33],
+        LTCJ: [37.93, 41.12], LTCK: [38.75, 41.66], LTCL: [37.97, 41.84], LTCM: [42.02, 35.07],
+        LTCN: [37.54, 36.95], LTCO: [39.65, 43.03], LTCP: [37.73, 38.47], LTCR: [37.22, 40.63],
+        LTCS: [37.45, 38.90], LTCU: [38.86, 40.59], LTCV: [37.36, 42.06], LTDA: [36.36, 36.28],
+        LTFC: [37.86, 30.37], LTFD: [39.55, 27.00], LTFE: [37.25, 27.66], LTFG: [36.30, 32.30],
+        LTFH: [41.25, 36.57], LTFJ: [40.90, 29.31], LTFM: [41.26, 28.74], LTFO: [40.90, 40.86]
+      };
+      const LONG_APPROACH = ['LTFE', 'LTFC', 'LTAI', 'LTCM', 'LTCG', 'LTBS', 'LTAS', 'LTAL', 'LTAH', 'LTAN', 'LTAY'];
+      const shuffle = (list) => {
+        const a = list.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+      // LTAC'tan gerçek yön (derece); pist ekseni 33° olduğu için 10 NM noktaları: E_21L=33, S=123, W_03R=213, N=303
+      const bearingFromLTAC = (icao) => {
+        const p = AIRPORT_TABLE[icao];
+        const toRad = (d) => (d * Math.PI) / 180;
+        const lat1 = toRad(40.128), lat2 = toRad(p[0]), dLon = toRad(p[1] - 32.995);
+        const y = Math.sin(dLon) * Math.cos(lat2);
+        const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+        return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+      };
+      const angDiff = (a, b) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
+      const usedIcao = new Set();
+      const pickFor = (spawnBearing, pool, maxDiff) => {
+        const free = shuffle(pool.filter((c) => AIRPORT_TABLE[c] && !usedIcao.has(c)));
+        let best = free.filter((c) => angDiff(bearingFromLTAC(c), spawnBearing) <= maxDiff)[0];
+        if (!best) {
+          best = free.slice().sort((a, b) => angDiff(bearingFromLTAC(a), spawnBearing) - angDiff(bearingFromLTAC(b), spawnBearing))[0];
+        }
+        usedIcao.add(best);
+        return best;
+      };
+      const ALL_ICAO = Object.keys(AIRPORT_TABLE);
+      const arrivalOrigin = {};
+      // Kuzey ve güney: uzun yaklaşma uçakları (uzak meydanlar), yine de aynı yarım düzlemden gelir
+      arrivalOrigin.N_10NM = pickFor(303, LONG_APPROACH, 90);
+      arrivalOrigin.S_10NM = pickFor(123, LONG_APPROACH, 90);
+      // Batı (03R) ve doğu (21L) düz yaklaşmalar: tüm meydanlardan, yönü uyanlar
+      arrivalOrigin.W_03R_10NM = pickFor(213, ALL_ICAO, 55);
+      arrivalOrigin.E_21L_10NM = pickFor(33, ALL_ICAO, 55);
+      // Yerdeki 5 kalkış: hepsi farklı, gelenlerle de çakışmaz
+      const departureDests = shuffle(ALL_ICAO.filter((c) => !usedIcao.has(c))).slice(0, 5);
       const pick = (list) => list[Math.floor(Math.random() * list.length)];
       const spawn = (cfg) => {
         const aircraftType = pick(TYPES);
@@ -5665,11 +5720,11 @@ html, body {
       // Yerde 5 uçak: her apronda rastgele bir park yeri
       for (let n = 1; n <= 5; n++) {
         const wp = pick(AIRPORT.WAYPOINTS.filter((w) => w.category === 'stand' && w.apronId === `APRON_${n}`));
-        spawn({ rules: 'VFR', origin: 'LTAC', dest: pick(DESTS), gate: wp.standNum, waypointId: wp.id });
+        spawn({ rules: 'VFR', origin: 'LTAC', dest: departureDests[n - 1], gate: wp.standNum, waypointId: wp.id });
       }
       // Havada 4 uçak: 10 NM kuzey, güney, batı, doğu
       [['N_10NM', Math.PI / 2], ['S_10NM', -Math.PI / 2], ['W_03R_10NM', 0], ['E_21L_10NM', Math.PI]].forEach(([waypointId, headingRad]) => {
-        assignCommand(spawn({ rules: 'IFR', origin: pick(DESTS), dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
+        assignCommand(spawn({ rules: 'IFR', origin: arrivalOrigin[waypointId], dest: 'LTAC', waypointId, headingRad }), 'ORBIT_R', []);
       });
       createAircraft({ id: 'AC_FLW', unitType: 'FOLLOW_ME', callsign: 'FLW-01', waypointId: 'FM_BASE', headingRad: 0 });
     }
@@ -8068,10 +8123,132 @@ html, body {
     camera.y += before.wy - after.wy;
   }, { passive: false });
 
+  // ============================================================================
+  // SAĞ ALT RÜZGAR GÖSTERGESİ: hız yazısına tıkla -> yaz, oka basılı tut -> yön değiştir
+  // ============================================================================
+  let windDragDeg = null;
+  let windDragging = false;
+  let windDragLastSend = 0;
+  let windSpeedInput = null;
+
+  function windWidgetCenter() { return { cx: canvas.width - 83, cy: canvas.height - 83 }; }
+
+  function windWidgetHit(mx, my) {
+    const { cx, cy } = windWidgetCenter();
+    const dx = mx - cx, dy = my - cy;
+    if (Math.abs(dx) <= 25 && Math.abs(dy) <= 9) return 'speed';
+    if (Math.hypot(dx, dy) <= 68) return 'dial';
+    return null;
+  }
+
+  function windDegFromMouse(mx, my) {
+    const { cx, cy } = windWidgetCenter();
+    let deg = ((Math.atan2(my - cy, mx - cx) * 180) / Math.PI + 90 + 360) % 360;
+    deg = Math.round(deg / 5) * 5;
+    if (deg <= 0) deg = 360;
+    if (deg > 360) deg = 5;
+    return deg;
+  }
+
+  function closeWindSpeedInput() {
+    if (windSpeedInput) { windSpeedInput.remove(); windSpeedInput = null; }
+  }
+
+  function openWindSpeedInput() {
+    closeWindSpeedInput();
+    const rect = canvas.getBoundingClientRect();
+    const { cx, cy } = windWidgetCenter();
+    const a = serverState.atis || {};
+    const cur = Math.round(a.windSpeed ?? 12);
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.min = '0';
+    inp.max = '99';
+    inp.step = '1';
+    inp.value = String(cur);
+    inp.style.cssText = 'position:fixed;z-index:99999;width:50px;height:20px;box-sizing:border-box;text-align:center;font:bold 11px Arial;color:#111827;background:#fff;border:2px solid #16a34a;border-radius:3px;padding:0;outline:none;';
+    inp.style.left = (rect.left + cx - 25) + 'px';
+    inp.style.top = (rect.top + cy - 10) + 'px';
+    let done = false;
+    const finish = (apply) => {
+      if (done) return;
+      done = true;
+      const v = Number(inp.value);
+      closeWindSpeedInput();
+      if (apply && inp.value !== '' && Number.isFinite(v)) {
+        const spd = Math.max(0, Math.min(99, Math.round(v)));
+        document.getElementById('atisWindSpeed').value = spd;
+        publishAtisFromInputs();
+        showToast('Rüzgar şiddeti ' + spd + ' KT olarak güncellendi.');
+      }
+    };
+    inp.addEventListener('keydown', (ev) => {
+      ev.stopPropagation();
+      if (ev.key === 'Enter') finish(true);
+      else if (ev.key === 'Escape') finish(false);
+    });
+    inp.addEventListener('blur', () => finish(true));
+    document.body.appendChild(inp);
+    windSpeedInput = inp;
+    inp.focus();
+    inp.select();
+  }
+
+  function sendWindDir(deg) {
+    document.getElementById('atisWindDir').value = deg;
+    publishAtisFromInputs();
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    if (!windDragging) return;
+    const rect = canvas.getBoundingClientRect();
+    windDragDeg = windDragFromEvent(e, rect);
+    const now = performance.now();
+    if (now - windDragLastSend > 120) {
+      windDragLastSend = now;
+      sendWindDir(windDragDeg);
+    }
+  });
+
+  function windDragFromEvent(e, rect) {
+    return windDegFromMouse(e.clientX - rect.left, e.clientY - rect.top);
+  }
+
+  window.addEventListener('mouseup', () => {
+    if (!windDragging) return;
+    windDragging = false;
+    if (windDragDeg !== null) {
+      sendWindDir(windDragDeg);
+      showToast('Rüzgar yönü ' + String(windDragDeg).padStart(3, '0') + '° olarak güncellendi.');
+    }
+    setTimeout(() => { windDragDeg = null; }, 600);
+    canvas.style.cursor = 'crosshair';
+  });
+
   canvas.addEventListener('mousedown', (e) => {
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
+
+    if (e.button === 0 && !e.altKey && !placingPuddleMode && !placingConstrMode && !pickingSpawnPoint) {
+      const hit = windWidgetHit(mx, my);
+      if (hit === 'speed') {
+        e.preventDefault();
+        e.stopPropagation();
+        setTimeout(openWindSpeedInput, 0);
+        return;
+      }
+      if (hit === 'dial') {
+        e.preventDefault();
+        e.stopPropagation();
+        windDragging = true;
+        windDragDeg = windDegFromMouse(mx, my);
+        windDragLastSend = performance.now();
+        sendWindDir(windDragDeg);
+        canvas.style.cursor = 'grabbing';
+        return;
+      }
+    }
 
     if (e.button === 1 || e.button === 2 || (e.button === 0 && e.altKey)) {
       isPanning = true;
@@ -9949,7 +10126,7 @@ html, body {
 
   // Sağ alt: kuledekiyle aynı rüzgar gülü
   function drawCornerWindRose(cx, cy, a) {
-    const deg = a.liveWindDir ?? a.windDir ?? 30;
+    const deg = (windDragDeg !== null) ? windDragDeg : (a.liveWindDir ?? a.windDir ?? 30);
     const kt = a.liveWindSpeed ?? a.windSpeed ?? 12;
     const rad = (d) => ((d - 90) * Math.PI) / 180;
     const at = (d, r) => [Math.cos(rad(d)) * r, Math.sin(rad(d)) * r];
