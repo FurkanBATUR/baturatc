@@ -439,7 +439,7 @@ html, body {
   <!-- FRONT LOWER-DESK ATIS DISPLAY (Positioned neatly so Taxiway Alpha & Airfield are 100% visible!) -->
   <section class="atis-desk-unit" aria-label="Kule ATIS Ekranı">
 <div class="awos"><canvas id="roseL" width="300" height="300"></canvas>
-<table><tr><td>T</td><td id="awosT">-</td><td>°C</td></tr><tr><td>Td</td><td id="awosTd">-</td><td>°C</td></tr><tr><td>QNH</td><td id="awosQnh">-</td><td>hPa</td></tr><tr><td>Z</td><td id="awosZ" colspan="2"></td></tr></table>
+<table><tr><td>T</td><td id="awosT">-</td><td>°C</td></tr><tr><td>Td</td><td id="awosTd">-</td><td>°C</td></tr><tr><td>QNH</td><td id="awosQnh">-</td><td>hPa</td></tr><tr><td id="awosZ" colspan="3" style="text-align:center"></td></tr></table>
 <canvas id="roseR" width="300" height="300"></canvas></div>
     <div class="atis-unit-bezel">
       <div class="atis-wind-module">
@@ -2572,7 +2572,7 @@ html, body {
       const baseDir = atis.windDir || 360;
       const baseSpd = Math.max(0, atis.windSpeed || 0);
       const userSpan = Math.max(5, Math.min(90, Number(atis.windVarSpan) || 15));
-      const effSpan = atis.windVariable ? Math.max(40, userSpan) : userSpan;
+      const effSpan = atis.windVariable ? Math.max(40, userSpan) : userSpan / 3;
 
       // Smooth organic AWOS wind oscillation (+/-15 deg default; wider when Variable VRB active)
       const dirWave =
@@ -9509,9 +9509,17 @@ html, body {
     // Update optional 3D Callsign Labels
     // [gövde arkasına uzaklık, kuyruk yüksekliği]
     const TAIL = { GLF4: [13.5, 7.4], GLF5: [13.5, 8.1], BE20: [7.2, 5.7], BE40: [7.8, 5.5], DH8D: [15.5, 8.7], C172: [7, 4.1] };
+    const dwX = Math.max(...AIRPORT.WAYPOINTS.filter((w) => /^[NS]DW_/.test(w.id)).map((w) => Math.abs(w.x))) + 400;
     for (let i = 0; i < acSnapshots.length; i++) {
       const { ac, isVeh, visualScale } = acSnapshots[i];
       if (!isVeh) {
+        // Havadaki ışık downwind'e gelince başlar (düz finalden gelenlerde finalde)
+        if (ac.rz <= 4) { ac._wasGround = true; ac._dw = false; }
+        else if (!ac._dw) {
+          const onDownwind = Math.abs(Math.abs(ac.ry) - 1180) < 350 && Math.abs(ac.rx) < dwX;
+          const straightFinal = !ac._wasGround && Math.abs(ac.ry) < 500 && Math.abs(ac.rx) < 4000;
+          ac._dw = onDownwind || straightFinal;
+        }
         if (!ac._beacon) {
           ac._beacon = document.createElement('div');
           ac._beacon.className = 'ac-beacon';
@@ -9520,7 +9528,7 @@ html, body {
         const [len, top] = TAIL[ac.aircraftType] || [14, 8];
         const p = projectWorldToScreen(ac.rx - Math.cos(ac.rHeading) * len * visualScale, ac.rz + top * visualScale, ac.ry - Math.sin(ac.rHeading) * len * visualScale, viewProj);
         ac._beacon.classList.toggle('air', ac.rz > 4);
-        ac._beacon.style.display = p ? 'block' : 'none';
+        ac._beacon.style.display = p && (ac.rz <= 4 || ac._dw) ? 'block' : 'none';
         if (p) { ac._beacon.style.left = `${p.sx}px`; ac._beacon.style.top = `${p.sy}px`; }
       }
       if (showCallsignTags) {
@@ -9581,7 +9589,7 @@ html, body {
   </script>
   <script>
   (function () {
-    const tick = () => { document.getElementById('awosZ').textContent = new Date().toISOString().slice(11, 19) + ' Z'; };
+    const tick = () => { document.getElementById('awosZ').textContent = new Date().toISOString().slice(11, 19); };
     tick();
     setInterval(tick, 500);
   })();

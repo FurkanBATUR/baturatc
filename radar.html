@@ -3645,7 +3645,7 @@ html, body {
       const baseDir = atis.windDir || 360;
       const baseSpd = Math.max(0, atis.windSpeed || 0);
       const userSpan = Math.max(5, Math.min(90, Number(atis.windVarSpan) || 15));
-      const effSpan = atis.windVariable ? Math.max(40, userSpan) : userSpan;
+      const effSpan = atis.windVariable ? Math.max(40, userSpan) : userSpan / 3;
 
       // Smooth organic AWOS wind oscillation (+/-15 deg default; wider when Variable VRB active)
       const dirWave =
@@ -9801,14 +9801,16 @@ html, body {
     ctx.lineWidth = isSelected || ac.fireOn ? 1.5 : 1;
     ctx.strokeRect(tagX, tagY, boxW, boxH);
 
-    ctx.fillStyle = color;
+    // Yerden 4 metreden yüksekteki uçakların etiketi açık pembe
+    const pink = !SIM.isGroundVehicleUnit(ac.unitType) && ac.z > 4 ? '#ffb6d9' : null;
+    ctx.fillStyle = pink || color;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(line1, tagX + 5, tagY + 3);
     ctx.font = '9.5px Consolas, monospace';
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = pink || '#e2e8f0';
     ctx.fillText(line2, tagX + 5, tagY + 14);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = pink || '#94a3b8';
     ctx.font = '9px Consolas, monospace';
     ctx.fillText(line3, tagX + 5, tagY + 25);
     ctx.restore();

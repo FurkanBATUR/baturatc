@@ -2791,7 +2791,7 @@ html, body {
       const baseDir = atis.windDir || 360;
       const baseSpd = Math.max(0, atis.windSpeed || 0);
       const userSpan = Math.max(5, Math.min(90, Number(atis.windVarSpan) || 15));
-      const effSpan = atis.windVariable ? Math.max(40, userSpan) : userSpan;
+      const effSpan = atis.windVariable ? Math.max(40, userSpan) : userSpan / 3;
 
       // Smooth organic AWOS wind oscillation (+/-15 deg default; wider when Variable VRB active)
       const dirWave =
