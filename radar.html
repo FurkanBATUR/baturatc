@@ -1307,12 +1307,12 @@ html, body {
         <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">🚜 PUSHBACK</button>
         <button type="button" class="cmd-btn cmd-lineup" data-cmd="LINEUP" title="Seçili kalkış pistine gir ve pist merkez hattına hizalan">LINE UP</button>
         <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY</button>
-        <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
+        <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
         <button type="button" class="cmd-btn cmd-tp-resume" data-cmd="TELEPORT_RESUME" title="Hedef noktaya ışınla ve ışınlama öncesi yaptığı rota/manevraya devam et">⚡ IŞINLA+DEVAM</button>
         <button type="button" class="cmd-btn cmd-orbit-l" data-cmd="ORBIT_L" title="Sola (Saat yönü tersine) 360° Orbit">↺ SOL ORB</button>
         <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
         <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD</button>
-        <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" style="grid-column: span 3;">✕ KILL (SİMÜLASYONDAN KALDIR)</button>
+        <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" title="Kısayol: DEL" style="grid-column: span 3;">✕ KILL (SİMÜLASYONDAN KALDIR)</button>
       </div>
     </section>
 
@@ -8061,21 +8061,21 @@ html, body {
   // ============================================================================
   function worldToScreen(wx, wy) {
     return {
-      sx: canvas.width * 0.5 + (wx - camera.x) * camera.scale,
-      sy: canvas.height * 0.5 + (wy - camera.y) * camera.scale
+      sx: cssW * 0.5 + (wx - camera.x) * camera.scale,
+      sy: cssH * 0.5 + (wy - camera.y) * camera.scale
     };
   }
 
   function screenToWorld(sx, sy) {
     return {
-      wx: camera.x + (sx - canvas.width * 0.5) / camera.scale,
-      wy: camera.y + (sy - canvas.height * 0.5) / camera.scale
+      wx: camera.x + (sx - cssW * 0.5) / camera.scale,
+      wy: camera.y + (sy - cssH * 0.5) / camera.scale
     };
   }
 
   function applyCameraPreset(preset) {
-    const w = canvas.width || window.innerWidth;
-    const h = canvas.height || window.innerHeight - 46;
+    const w = cssW || window.innerWidth;
+    const h = cssH || window.innerHeight - 46;
     if (preset === 'area10') {
       camera.x = 0;
       camera.y = -105;
@@ -8106,11 +8106,17 @@ html, body {
     });
   }
 
+  let canvasDpr = 1;
+  let cssW = 0;
+  let cssH = 0;
   function resizeCanvas() {
     const rect = canvas.parentElement.getBoundingClientRect();
     const firstInit = canvas.width === 0;
-    canvas.width = Math.max(280, Math.floor(rect.width));
-    canvas.height = Math.max(220, Math.floor(rect.height));
+    canvasDpr = Math.max(1, window.devicePixelRatio || 1);
+    cssW = Math.max(280, Math.floor(rect.width));
+    cssH = Math.max(220, Math.floor(rect.height));
+    canvas.width = Math.round(cssW * canvasDpr);
+    canvas.height = Math.round(cssH * canvasDpr);
     if (firstInit) {
       applyCameraPreset('pattern');
     }
@@ -8155,7 +8161,7 @@ html, body {
   let windDragLastSend = 0;
   let windSpeedInput = null;
 
-  function windWidgetCenter() { return { cx: canvas.width - 83, cy: canvas.height - 83 }; }
+  function windWidgetCenter() { return { cx: cssW - 83, cy: cssH - 83 }; }
 
   // Sağ alt köşe: yağmur kısayolu (rüzgar gülünün sağ üstü), QNH ve saat kutuları (sol alt)
   function cornerLayout() {
@@ -8549,7 +8555,7 @@ html, body {
   }
 
   function updateHoverTarget(mx, my) {
-    if (mx < 0 || my < 0 || mx > canvas.width || my > canvas.height) return;
+    if (mx < 0 || my < 0 || mx > cssW || my > cssH) return;
     if (placingConstrMode) {
       canvas.style.cursor = 'copy';
       hoverNodeBadge.textContent = '🚧 İnşaat Sahası Modu: Kapatmak istediğiniz pist/taksiyolu/apron bölgesine tıklayın';
@@ -8670,7 +8676,13 @@ html, body {
       }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && selectedAircraftId) {
       // Komut kısayolları: T = TAXI, F = FLY, H = HOLD
-      const keyCmd = { KeyT: 'TAXI', KeyF: 'FLY', KeyH: 'HOLD' }[e.code];
+      if (e.code === 'Delete') {
+        // DEL: seçili uçağı simülasyondan kaldır (KILL)
+        e.preventDefault();
+        document.getElementById('btnKillAc').click();
+        return;
+      }
+      const keyCmd = { KeyT: 'TAXI', KeyF: 'FLY', KeyH: 'HOLD', KeyG: 'TELEPORT' }[e.code];
       if (keyCmd) {
         const btn = document.querySelector('.cmd-btn[data-cmd="' + keyCmd + '"]');
         if (btn && !btn.disabled && btn.offsetParent !== null) {
@@ -9174,8 +9186,9 @@ html, body {
   }
 
   function renderRadar(nowMs) {
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = cssW;
+    const H = cssH;
+    ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
     ctx.fillStyle = '#091017';
     ctx.fillRect(0, 0, W, H);
 
@@ -9658,19 +9671,13 @@ html, body {
         }
       } else {
         const isOuterNm = wp.category === 'outer_nm';
-        const baseR = wp.isSubNode ? 4.6 : isOuterNm ? 7.6 : 6.3;
-        const r = isHovered ? 9.5 : inDraftIdx >= 0 ? 8.5 : baseR;
-        if (!wp.isSubNode || isHovered || inDraftIdx >= 0) {
-          ctx.beginPath();
-          ctx.arc(p.sx, p.sy, r + 3.2, 0, Math.PI * 2);
-          ctx.fillStyle = isOuterNm ? 'rgba(56, 189, 248, 0.25)' : 'rgba(14, 165, 233, 0.18)';
-          ctx.fill();
-        }
+        const baseR = wp.isSubNode ? 2.8 : isOuterNm ? 4.6 : 4;
+        const r = isHovered ? 6.2 : inDraftIdx >= 0 ? 5.6 : baseR;
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-        ctx.fillStyle = isHovered ? '#bae6fd' : wp.isSubNode ? 'rgba(56, 189, 248, 0.78)' : isOuterNm ? '#38bdf8' : '#0ea5e9';
+        ctx.fillStyle = isHovered ? '#bae6fd' : wp.isSubNode ? '#38bdf8' : isOuterNm ? '#38bdf8' : '#0ea5e9';
         ctx.fill();
-        ctx.lineWidth = wp.isSubNode ? 1.0 : 1.5;
+        ctx.lineWidth = 1;
         ctx.strokeStyle = inDraftIdx >= 0 ? '#fde047' : '#e0f2fe';
         ctx.stroke();
       }
@@ -9772,6 +9779,8 @@ html, body {
       });
     }
 
+    updateRunwayIncursions(nowMs || performance.now());
+    drawIncursionAlerts(W, nowMs || performance.now());
     drawCornerWindRose(W - 83, H - 83, serverState.atis || {});
     drawCornerExtras(serverState.atis || {});
     requestAnimationFrame(renderRadar);
@@ -9789,7 +9798,7 @@ html, body {
       : `${ac.callsign} [${ac.aircraftType}] ${ac.rules}${fxBadge}`;
     const line2 = isVeh
       ? `${ac.crashed ? 'KAZA' : ac.taxiYielding ? '⏸BEKLE' : 'GND'} ${String(ac.speedKt).padStart(2, '0')}KT`
-      : `${ac.crashed ? '💥KAZA' : altText} ${String(ac.speedKt).padStart(3, '0')}KT ${ac.squawk}`;
+      : `${ac.crashed ? '💥KAZA ' : ''}${ac.squawk}`;
     const line3 = isVeh
       ? `${ac.activeCommand}`
       : ac.crashed
@@ -9798,10 +9807,12 @@ html, body {
       ? `⏸ ÖNDE TRAFİK (${ac.yieldToCallsign || ''})`
       : ac.linedUpRunway
       ? `✓ ${ac.linedUpRunway} LINE-UP • G:${ac.gate || '-'}`
-      : `${icaoTxt(ac.origin)}➔${icaoTxt(ac.dest)} ${ac.departureRunway || '03R'} G:${ac.gate || '-'}`;
+      : `${icaoTxt(ac.origin)}➔${icaoTxt(ac.dest)} G:${ac.gate || '-'}`;
 
-    ctx.font = isVeh ? 'bold 8px Consolas, monospace' : 'bold 10px Consolas, monospace';
-    const w = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width, ctx.measureText(line3).width) + (isVeh ? 7 : 10);
+    ctx.font = isVeh ? '8.5px Consolas, monospace' : '11px Consolas, monospace';
+    const w1 = ctx.measureText(line1).width;
+    ctx.font = isVeh ? '8px Consolas, monospace' : '10px Consolas, monospace';
+    const w = Math.max(w1, ctx.measureText(line2).width, ctx.measureText(line3).width) + (isVeh ? 7 : 10);
     return { line1, line2, line3, w, h: isVeh ? 29 : 37, small: isVeh };
   }
 
@@ -10137,7 +10148,7 @@ html, body {
 
     const VEH_RED = '#ff1a1a';
     ctx.save();
-    ctx.font = isVeh ? 'bold 8px Consolas, monospace' : 'bold 10px Consolas, monospace';
+    ctx.font = isVeh ? '8.5px Consolas, monospace' : '11px Consolas, monospace';
 
     // Connect leader line cleanly from aircraft symbol to nearest point on tag box!
     const nearX = Math.max(tagX, Math.min(tagX + boxW, p.sx));
@@ -10168,12 +10179,12 @@ html, body {
     ctx.textBaseline = 'top';
     const tX = isVeh ? 4 : 5;
     ctx.fillText(line1, tagX + tX, tagY + (isVeh ? 2 : 3));
-    ctx.font = isVeh ? '7.5px Consolas, monospace' : '9.5px Consolas, monospace';
+    ctx.font = isVeh ? '8px Consolas, monospace' : '10px Consolas, monospace';
     ctx.fillStyle = pink || '#e2e8f0';
-    ctx.fillText(line2, tagX + tX, tagY + (isVeh ? 11 : 14));
+    ctx.fillText(line2, tagX + tX, tagY + (isVeh ? 11 : 15));
     ctx.fillStyle = pink || '#94a3b8';
-    ctx.font = isVeh ? '7px Consolas, monospace' : '9px Consolas, monospace';
-    ctx.fillText(line3, tagX + tX, tagY + (isVeh ? 20 : 25));
+    ctx.font = isVeh ? '8px Consolas, monospace' : '10px Consolas, monospace';
+    ctx.fillText(line3, tagX + tX, tagY + (isVeh ? 20 : 27));
     ctx.restore();
 
     ac._tagBox = { x: tagX, y: tagY, w: boxW, h: boxH };
@@ -10199,6 +10210,122 @@ html, body {
     const gust = a.windGustOn ? ` G${a.windGustSpeed}` : '';
     ctx.fillStyle = '#fff'; ctx.fillRect(-25, -9, 50, 18);
     ctx.fillStyle = '#111827'; ctx.fillText(`${Math.round(kt)}${gust} kt`, 0, 0);
+    ctx.restore();
+  }
+
+  // ============================================================================
+  // PİST İHLALİ (RUNWAY INCURSION) UYARISI
+  // Pist doluyken (üzerinde uçak/araç var) başka biri piste girerse ya da
+  // 2 NM içinde, pistle hizalı, alçak inişe gelirse uyarı çıkar.
+  // ============================================================================
+  const RWY_MARGIN_M = 6;
+  const RWY_FINAL_ZONE_M = 2 * 1852;
+  const rwyHolder = {};
+  let activeIncursions = [];
+  const reportedIncursions = new Set();
+  let lastIncursionCheck = 0;
+
+  function updateRunwayIncursions(nowMs) {
+    if (nowMs - lastIncursionCheck < 200) return;
+    lastIncursionCheck = nowMs;
+    const found = [];
+    const aircraftList = Array.from(renderAcMap.values()).filter((ac) => ac && !ac.crashed);
+
+    for (const rwy of AIRPORT.RUNWAYS) {
+      const half = rwy.width / 2 + RWY_MARGIN_M;
+      const on = [];
+      const finals = [];
+      for (const ac of aircraftList) {
+        const latOff = Math.abs(ac.y - rwy.y);
+        if (latOff <= half && ac.x >= rwy.xStart && ac.x <= rwy.xEnd && ac.z <= 15) {
+          on.push(ac);
+          continue;
+        }
+        const isVeh = SIM.isGroundVehicleUnit(ac.unitType);
+        if (isVeh || ac.z <= 2.5 || (ac.altFt || 0) > 1800) continue;
+        const hx = Math.cos(ac.headingRad);
+        const hy = Math.sin(ac.headingRad);
+        if (Math.abs(hy) > 0.42 || latOff > 150) continue;
+        const approaching = hx > 0
+          ? (ac.x < rwy.xStart && ac.x >= rwy.xStart - RWY_FINAL_ZONE_M)
+          : (ac.x > rwy.xEnd && ac.x <= rwy.xEnd + RWY_FINAL_ZONE_M);
+        if (approaching) finals.push(ac);
+      }
+
+      // Pisti ilk kullanan (holder) korunur; ayrılınca sıradaki devralır
+      let holder = on.find((ac) => ac.id === rwyHolder[rwy.id]) || on[0] || null;
+      rwyHolder[rwy.id] = holder ? holder.id : null;
+      if (!holder) continue;
+
+      const rwyName = `${rwy.thr03.name}/${rwy.thr21.name}`;
+      for (const ac of on) {
+        if (ac.id === holder.id) continue;
+        found.push({
+          key: `${rwy.id}|${ac.id}|ENTER`,
+          offenderId: ac.id,
+          text: `${rwyName}: ${ac.callsign} piste girdi — pist ${holder.callsign} tarafından dolu!`
+        });
+      }
+      for (const ac of finals) {
+        found.push({
+          key: `${rwy.id}|${ac.id}|FINAL`,
+          offenderId: ac.id,
+          text: `${rwyName}: ${ac.callsign} inişe geldi — pist ${holder.callsign} tarafından dolu!`
+        });
+      }
+    }
+
+    activeIncursions = found;
+    const activeKeys = new Set(found.map((f) => f.key));
+    for (const f of found) {
+      if (!reportedIncursions.has(f.key)) {
+        reportedIncursions.add(f.key);
+        showToast(`⚠ PİST İHLALİ — ${f.text}`, true);
+      }
+    }
+    for (const k of Array.from(reportedIncursions)) {
+      if (!activeKeys.has(k)) reportedIncursions.delete(k);
+    }
+  }
+
+  function drawIncursionAlerts(W, nowMs) {
+    if (!activeIncursions.length) return;
+    const blink = Math.floor(nowMs / 450) % 2 === 0;
+    ctx.save();
+    ctx.setLineDash([]);
+
+    // İhlal eden uçağın etrafına kırmızı halka
+    for (const inc of activeIncursions) {
+      const ac = renderAcMap.get(inc.offenderId);
+      if (!ac) continue;
+      const p = worldToScreen(ac.rx, ac.ry);
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, 18, 0, Math.PI * 2);
+      ctx.strokeStyle = blink ? '#ef4444' : '#fca5a5';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // Üst orta uyarı bandı
+    const lines = activeIncursions.slice(0, 3).map((i) => i.text);
+    ctx.font = 'bold 13px Arial';
+    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width), ctx.measureText('⚠ PİST İHLALİ').width);
+    const boxW = Math.min(W - 20, textW + 36);
+    const boxH = 30 + lines.length * 18;
+    const bx = W / 2 - boxW / 2;
+    const by = 10;
+    ctx.fillStyle = blink ? 'rgba(185, 28, 28, 0.95)' : 'rgba(127, 29, 29, 0.95)';
+    ctx.fillRect(bx, by, boxW, boxH);
+    ctx.strokeStyle = '#fecaca';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, boxW, boxH);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 15px Arial';
+    ctx.fillText('⚠ PİST İHLALİ', W / 2, by + 16);
+    ctx.font = 'bold 13px Arial';
+    lines.forEach((l, i) => ctx.fillText(l, W / 2, by + 36 + i * 18));
     ctx.restore();
   }
 
