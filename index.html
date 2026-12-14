@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  BATURATC-GIZLI KURALI:
+  Ekranda gizlenen (silinmeyen) her kod bloğunun yanında "BATURATC-GIZLI" etiketi bırakılır.
+  Gizli kodları bulmak için tüm repoda bu etiketi ara:  grep -rn "BATURATC-GIZLI" .
+  Gizlenen bölümü tekrar açmak için ilgili öğeden `hidden` özelliğini kaldırmak yeterlidir.
+-->
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -39,6 +45,7 @@
       --font-mono: 'JetBrains Mono', ui-monospace, 'Consolas', monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
     html { background: var(--bg); }
     body {
       min-height: 100vh;
@@ -101,8 +108,8 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
-      margin-bottom: 28px;
     }
+    .online-boxes + .cards-grid { margin-top: 28px; }
     .room-box {
       background: var(--panel-2);
       border: 1px solid var(--line);
@@ -254,8 +261,10 @@
         <div class="room-btn-group">
           <button type="button" class="act-btn act-radar" id="btnHostRadar">Radar Kur</button>
           <button type="button" class="act-btn act-tower" id="btnHostTower">Kule Kur</button>
+          <!-- BATURATC-GIZLI: Strip Kur butonu -->
           <button type="button" class="act-btn act-strips" id="btnHostStrips" hidden>Strip Kur</button>
         </div>
+        <!-- BATURATC-GIZLI: Davet linkini kopyala butonu -->
         <button type="button" id="btnCopyInvite" hidden>Davet Linkini Kopyala</button>
       </div>
 
@@ -267,13 +276,14 @@
         <div class="room-btn-group">
           <button type="button" class="act-btn act-tower" id="btnJoinTower">Kule POV Katıl</button>
           <button type="button" class="act-btn act-radar" id="btnJoinRadar">Radar Katıl</button>
+          <!-- BATURATC-GIZLI: Strip Olarak Katıl butonu -->
           <button type="button" class="act-btn act-strips" id="btnJoinStrips" hidden>Strip Olarak Katıl</button>
         </div>
       </div>
     </section>
 
-    <!-- Tek cihaz / yerel mod -->
-    <div class="cards-grid">
+    <!-- BATURATC-GIZLI: Tek cihaz / yerel mod kartları (Kule POV, Radar, Strip Holder, Çift Ekran). Açmak için alttaki div'den `hidden` özelliğini kaldır. -->
+    <div class="cards-grid" hidden>
       <a href="./tower.html" class="role-card">
         <div>
           <span class="badge b-blue">KONTROLÖR ROLÜ</span>
