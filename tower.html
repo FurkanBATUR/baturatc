@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <script src="kapi.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ATC Kule POV — Görsel Meydan Kontrol Simülatörü</title>
@@ -5171,6 +5170,7 @@ html, body {
 
     function tick(realDt) {
       stepLiveWind(realDt);
+      persistMaybe();
 
       if (replayMode) {
         if (replayPlaying && historyFrames.length > 1) {
@@ -5353,8 +5353,74 @@ html, body {
       };
     }
 
+    // ---- Oturum kalıcılığı: sayfa yenilenince simülasyon sıfırlanmaz ----
+    const PERSIST_KEY = 'atc_world_v1:' + ((typeof location !== 'undefined' && new URLSearchParams(location.search).get('room')) || 'local').toLowerCase();
+    const PERSIST_MAX_AGE_MS = 90 * 1000; // yenileme = saniyeler; saatler sonra gelince varsayılan senaryo
+    let lastPersistWall = 0;
+
+    function persistSave() {
+      try {
+        if (replayMode) return;
+        const st = {
+          v: 1,
+          savedAt: Date.now(),
+          keyframe: captureWorldKeyframe(),
+          usedCallsigns: Array.from(usedCallsigns),
+          simSpeed, simPaused, autoTaxiYield,
+          towerPermissions: { ...towerPermissions },
+          digitalStrips: deepClone(digitalStrips),
+          digitalStripsVersion, nextDigitalStripSeq, nextPuddleSeq, nextConstrSeq, windClock
+        };
+        localStorage.setItem(PERSIST_KEY, JSON.stringify(st));
+      } catch (_e) {}
+    }
+
+    function persistRestore() {
+      try {
+        const raw = localStorage.getItem(PERSIST_KEY);
+        if (!raw) return false;
+        const st = JSON.parse(raw);
+        if (!st || st.v !== 1 || !st.keyframe || Date.now() - st.savedAt > PERSIST_MAX_AGE_MS) {
+          localStorage.removeItem(PERSIST_KEY);
+          return false;
+        }
+        restoreWorldKeyframe(st.keyframe, false);
+        usedCallsigns.clear();
+        (st.usedCallsigns || []).forEach((c) => usedCallsigns.add(c));
+        simSpeed = st.simSpeed || 1.0;
+        simPaused = !!st.simPaused;
+        autoTaxiYield = !!st.autoTaxiYield;
+        Object.assign(towerPermissions, st.towerPermissions || {});
+        digitalStrips = Array.isArray(st.digitalStrips) ? st.digitalStrips : digitalStrips;
+        digitalStripsVersion = st.digitalStripsVersion || digitalStripsVersion;
+        nextDigitalStripSeq = st.nextDigitalStripSeq || nextDigitalStripSeq;
+        nextPuddleSeq = st.nextPuddleSeq || nextPuddleSeq;
+        nextConstrSeq = st.nextConstrSeq || nextConstrSeq;
+        windClock = st.windClock || windClock;
+        historyFrames = [];
+        lastRecordedSimSec = -999;
+        recordKeyframe(true);
+        return true;
+      } catch (_e) {
+        try { localStorage.removeItem(PERSIST_KEY); } catch (_e2) {}
+        return false;
+      }
+    }
+
+    function persistMaybe() {
+      const now = Date.now();
+      if (now - lastPersistWall < 1500) return;
+      lastPersistWall = now;
+      persistSave();
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('pagehide', persistSave);
+      window.addEventListener('beforeunload', persistSave);
+    }
+
     loadDefaultScenario();
     resetHistoryTimeline();
+    persistRestore();
 
     return {
       atis,
@@ -5848,7 +5914,7 @@ html, body {
     birdsEyeElevM: 1280,
     birdsEyeX: 0,
     birdsEyeZ: 280,
-    yaw: 0.08,
+    yaw: 0,
     pitch: -0.18,
     fovDeg: 110,
     baseFov: 62
@@ -6246,7 +6312,7 @@ html, body {
       cam.targetX = AIRPORT.TOWER.x;
       cam.targetY = cam.towerElevM;
       cam.targetZ = AIRPORT.TOWER.y;
-      cam.yaw = 0.08;
+      cam.yaw = 0;
       cam.pitch = -0.18;
       cam.fovDeg = 110;
     }
@@ -6357,14 +6423,15 @@ html, body {
       return [r, u, f];
     };
     const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    const [r0, u0, f0] = basis(0.08, -0.18);
-    const [r, u, f] = basis(cam.yaw, cam.pitch);
+    // ATIS ekranı ekrana sabit: kamera nereye dönerse dönsün (ve zoom ne olursa olsun) aynı yerde, pistin altında kalır
+    const [r0, u0, f0] = basis(0, -0.18);
+    const [r, u, f] = [r0, u0, f0];
     const W = el.offsetWidth, H = el.offsetHeight;
-    const hw = 1.15, hh = hw * H / W, tilt = 0.37;
-    const k = window.innerHeight / 2 / Math.tan((cam.fovDeg * Math.PI) / 360);
+    const hw = 0.85, hh = hw * H / W, tilt = 0.37;
+    const k = window.innerHeight / 2 / Math.tan((110 * Math.PI) / 360);
     // köşeler: sol üst, sağ üst, sağ alt, sol alt
     const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([s, v]) => {
-      const a = s * hw, b = -0.82 + v * hh * Math.cos(tilt), c = 1 + v * hh * Math.sin(tilt);
+      const a = s * hw, b = -1.05 + v * hh * Math.cos(tilt), c = 1 + v * hh * Math.sin(tilt);
       const P = [0, 1, 2].map((i) => r0[i] * a + u0[i] * b + f0[i] * c);
       const z = dot(P, f);
       return z > 0.05 ? [window.innerWidth / 2 + (dot(P, r) / z) * k, window.innerHeight / 2 - (dot(P, u) / z) * k] : null;

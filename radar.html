@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <script src="kapi.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ATC Yönetici Paneli — Ground & Area Radar (SMR + 10 NM)</title>
@@ -1116,11 +1115,7 @@ html, body {
       <button class="cam-preset-btn" data-preset="thr03">03 EŞİĞİ</button>
       <button class="cam-preset-btn" data-preset="thr21">21 EŞİĞİ</button>
       <div class="divider-v"></div>
-      <label class="layer-toggle"><input type="checkbox" id="chkShowLabels" checked /> İsimler</label>
-      <label class="layer-toggle"><input type="checkbox" id="chkShowGround" checked /> Yer</label>
-      <label class="layer-toggle"><input type="checkbox" id="chkShowAir" checked /> Hava</label>
-      <div class="divider-v"></div>
-      <button type="button" class="drawer-toggle-btn active" id="btnToggleOverlap" title="Trafik etiketlerinin üst üste binmesini otomatik engelle (Etiketleri sürükleyip taşıyabilirsiniz)">🏷 Çakışma Önle</button>
+      <button type="button" class="drawer-toggle-btn" id="btnQuickDefault" title="Varsayılan senaryoya dön">↺ VARSAYILAN</button>
     </div>
 
     <div class="topbar-right">
@@ -1307,15 +1302,15 @@ html, body {
 
       <!-- Action Buttons: TAXI, PUSHBACK, LINE UP, FLY, IŞINLA, IŞINLA+DEVAM, ↺ SOL ORB, ↻ SAĞ ORB, HOLD, KILL -->
       <div class="command-buttons-row">
-        <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI">TAXI</button>
+        <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI</button>
         <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">🚜 PUSHBACK</button>
         <button type="button" class="cmd-btn cmd-lineup" data-cmd="LINEUP" title="Seçili kalkış pistine gir ve pist merkez hattına hizalan">LINE UP</button>
-        <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY">FLY</button>
+        <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY</button>
         <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
         <button type="button" class="cmd-btn cmd-tp-resume" data-cmd="TELEPORT_RESUME" title="Hedef noktaya ışınla ve ışınlama öncesi yaptığı rota/manevraya devam et">⚡ IŞINLA+DEVAM</button>
         <button type="button" class="cmd-btn cmd-orbit-l" data-cmd="ORBIT_L" title="Sola (Saat yönü tersine) 360° Orbit">↺ SOL ORB</button>
         <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
-        <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD">HOLD</button>
+        <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD</button>
         <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" style="grid-column: span 3;">✕ KILL (SİMÜLASYONDAN KALDIR)</button>
       </div>
     </section>
@@ -6243,6 +6238,7 @@ html, body {
 
     function tick(realDt) {
       stepLiveWind(realDt);
+      persistMaybe();
 
       if (replayMode) {
         if (replayPlaying && historyFrames.length > 1) {
@@ -6425,8 +6421,74 @@ html, body {
       };
     }
 
+    // ---- Oturum kalıcılığı: sayfa yenilenince simülasyon sıfırlanmaz ----
+    const PERSIST_KEY = 'atc_world_v1:' + ((typeof location !== 'undefined' && new URLSearchParams(location.search).get('room')) || 'local').toLowerCase();
+    const PERSIST_MAX_AGE_MS = 90 * 1000; // yenileme = saniyeler; saatler sonra gelince varsayılan senaryo
+    let lastPersistWall = 0;
+
+    function persistSave() {
+      try {
+        if (replayMode) return;
+        const st = {
+          v: 1,
+          savedAt: Date.now(),
+          keyframe: captureWorldKeyframe(),
+          usedCallsigns: Array.from(usedCallsigns),
+          simSpeed, simPaused, autoTaxiYield,
+          towerPermissions: { ...towerPermissions },
+          digitalStrips: deepClone(digitalStrips),
+          digitalStripsVersion, nextDigitalStripSeq, nextPuddleSeq, nextConstrSeq, windClock
+        };
+        localStorage.setItem(PERSIST_KEY, JSON.stringify(st));
+      } catch (_e) {}
+    }
+
+    function persistRestore() {
+      try {
+        const raw = localStorage.getItem(PERSIST_KEY);
+        if (!raw) return false;
+        const st = JSON.parse(raw);
+        if (!st || st.v !== 1 || !st.keyframe || Date.now() - st.savedAt > PERSIST_MAX_AGE_MS) {
+          localStorage.removeItem(PERSIST_KEY);
+          return false;
+        }
+        restoreWorldKeyframe(st.keyframe, false);
+        usedCallsigns.clear();
+        (st.usedCallsigns || []).forEach((c) => usedCallsigns.add(c));
+        simSpeed = st.simSpeed || 1.0;
+        simPaused = !!st.simPaused;
+        autoTaxiYield = !!st.autoTaxiYield;
+        Object.assign(towerPermissions, st.towerPermissions || {});
+        digitalStrips = Array.isArray(st.digitalStrips) ? st.digitalStrips : digitalStrips;
+        digitalStripsVersion = st.digitalStripsVersion || digitalStripsVersion;
+        nextDigitalStripSeq = st.nextDigitalStripSeq || nextDigitalStripSeq;
+        nextPuddleSeq = st.nextPuddleSeq || nextPuddleSeq;
+        nextConstrSeq = st.nextConstrSeq || nextConstrSeq;
+        windClock = st.windClock || windClock;
+        historyFrames = [];
+        lastRecordedSimSec = -999;
+        recordKeyframe(true);
+        return true;
+      } catch (_e) {
+        try { localStorage.removeItem(PERSIST_KEY); } catch (_e2) {}
+        return false;
+      }
+    }
+
+    function persistMaybe() {
+      const now = Date.now();
+      if (now - lastPersistWall < 1500) return;
+      lastPersistWall = now;
+      persistSave();
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('pagehide', persistSave);
+      window.addEventListener('beforeunload', persistSave);
+    }
+
     loadDefaultScenario();
     resetHistoryTimeline();
+    persistRestore();
 
     return {
       atis,
@@ -6926,7 +6988,7 @@ html, body {
   let stripFolded = window.innerWidth < 680;
 
   const layers = {
-    labels: true,
+    labels: false,
     groundNodes: true,
     airNodes: true
   };
@@ -7329,17 +7391,6 @@ html, body {
     lblReplayTime.textContent = `${formatMMSS(t)} / ${formatMMSS(Number(inpReplayScrub.max) || 0)}`;
     sendNet({ type: 'REPLAY_CONTROL', action: 'SEEK', timeSec: t });
   });
-
-  // Overlap Prevention Button Toggle
-  const btnToggleOverlap = document.getElementById('btnToggleOverlap');
-  if (btnToggleOverlap) {
-    btnToggleOverlap.addEventListener('click', () => {
-      overlapPrevention = !overlapPrevention;
-      btnToggleOverlap.classList.toggle('active', overlapPrevention);
-      btnToggleOverlap.textContent = overlapPrevention ? '🏷 Çakışma Önle' : '🏷 Çakışma: Kapalı';
-      showToast(overlapPrevention ? 'Etiket çakışma önleme (Overlap Prevention) AÇIK.' : 'Etiket çakışma önleme KAPALI.');
-    });
-  }
 
   // ============================================================================
   // ATC FLIGHT PROGRESS STRIP BAY (DEPARTURE / ARRIVAL / GND / LOCAL)
@@ -7989,9 +8040,6 @@ html, body {
     btn.addEventListener('click', () => applyCameraPreset(btn.dataset.preset));
   });
 
-  document.getElementById('chkShowLabels').addEventListener('change', (e) => (layers.labels = e.target.checked));
-  document.getElementById('chkShowGround').addEventListener('change', (e) => (layers.groundNodes = e.target.checked));
-  document.getElementById('chkShowAir').addEventListener('change', (e) => (layers.airNodes = e.target.checked));
 
   // ============================================================================
   // MOUSE + MOBILE TOUCH INTERACTION
@@ -8253,7 +8301,7 @@ html, body {
 
   function findHitWaypoint(mx, my, isTouch) {
     let bestWp = null;
-    let bestDist = isTouch ? 24 : 15;
+    let bestDist = isTouch ? 26 : 17;
     for (const wp of AIRPORT.WAYPOINTS) {
       if (wp.type === 'ground' && !layers.groundNodes) continue;
       if (wp.type === 'air' && !layers.airNodes) continue;
@@ -8365,7 +8413,7 @@ html, body {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
     if (e.key === 'Escape') {
       if (placingPuddleMode || placingConstrMode || pickingSpawnPoint) {
         exitSpecialPickModes();
@@ -8376,6 +8424,27 @@ html, body {
       e.preventDefault();
       draftRoute.pop();
       syncSelectedAircraftPanel(true);
+    } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
+      // CTRL+Z: tek tek geri al (özel mod -> son nokta -> uçak seçimi)
+      e.preventDefault();
+      if (placingPuddleMode || placingConstrMode || pickingSpawnPoint) {
+        exitSpecialPickModes();
+      } else if (selectedAircraftId && draftRoute.length > 0) {
+        draftRoute.pop();
+        syncSelectedAircraftPanel(true);
+      } else if (selectedAircraftId) {
+        deselectAircraft();
+      }
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && selectedAircraftId) {
+      // Komut kısayolları: T = TAXI, F = FLY, H = HOLD
+      const keyCmd = { KeyT: 'TAXI', KeyF: 'FLY', KeyH: 'HOLD' }[e.code];
+      if (keyCmd) {
+        const btn = document.querySelector('.cmd-btn[data-cmd="' + keyCmd + '"]');
+        if (btn && !btn.disabled && btn.offsetParent !== null) {
+          e.preventDefault();
+          btn.click();
+        }
+      }
     }
   });
 
@@ -8836,6 +8905,11 @@ html, body {
     deselectAircraft();
     sendNet({ type: 'SIM_CONTROL', action: 'RESET_SCENARIO' });
     showToast('Varsayılan senaryo yüklendi.');
+  });
+  document.getElementById('btnQuickDefault').addEventListener('click', () => {
+    if (window.confirm('Simülasyon varsayılan senaryoya döndürülsün mü? Mevcut trafik silinecek.')) {
+      document.getElementById('btnResetScenario').click();
+    }
   });
   document.getElementById('btnClearAllTraffic').addEventListener('click', () => {
     deselectAircraft();
@@ -9351,8 +9425,8 @@ html, body {
         }
       } else {
         const isOuterNm = wp.category === 'outer_nm';
-        const baseR = wp.isSubNode ? 3.5 : isOuterNm ? 6.2 : 5.0;
-        const r = isHovered ? 8 : inDraftIdx >= 0 ? 7 : baseR;
+        const baseR = wp.isSubNode ? 4.6 : isOuterNm ? 7.6 : 6.3;
+        const r = isHovered ? 9.5 : inDraftIdx >= 0 ? 8.5 : baseR;
         if (!wp.isSubNode || isHovered || inDraftIdx >= 0) {
           ctx.beginPath();
           ctx.arc(p.sx, p.sy, r + 3.2, 0, Math.PI * 2);
@@ -9623,7 +9697,7 @@ html, body {
       TRUCK: '#a3e635'
     };
     const color = isSelected
-      ? '#fde047'
+      ? '#2dd4bf'
       : isVeh
       ? (unitColors[ac.unitType] || '#facc15')
       : ac.isHeli
@@ -9697,7 +9771,7 @@ html, body {
     if (isSelected || isHovered) {
       ctx.beginPath();
       ctx.arc(p.sx, p.sy, isSelected ? 15 : 12, 0, Math.PI * 2);
-      ctx.strokeStyle = isSelected ? 'rgba(253, 224, 71, 0.88)' : 'rgba(125, 211, 252, 0.55)';
+      ctx.strokeStyle = isSelected ? 'rgba(45, 212, 191, 0.92)' : 'rgba(125, 211, 252, 0.55)';
       ctx.lineWidth = 1.8;
       ctx.stroke();
     }
@@ -9744,7 +9818,7 @@ html, body {
       ctx.fillRect(-10.2, -3.0, 1.8, 6.0);
       const rotorAng = (nowMs * 0.018) % (Math.PI * 2);
       ctx.rotate(rotorAng);
-      ctx.strokeStyle = isSelected ? '#fde047' : '#fca5a5';
+      ctx.strokeStyle = isSelected ? '#2dd4bf' : '#fca5a5';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(-9.5, 0); ctx.lineTo(9.5, 0);
@@ -9797,7 +9871,7 @@ html, body {
       ? 'rgba(28, 38, 22, 0.92)'
       : 'rgba(9, 17, 26, 0.86)';
     ctx.fillRect(tagX, tagY, boxW, boxH);
-    ctx.strokeStyle = ac.fireOn ? '#f97316' : isSelected ? '#fde047' : 'rgba(56, 189, 248, 0.32)';
+    ctx.strokeStyle = ac.fireOn ? '#f97316' : isSelected ? '#2dd4bf' : 'rgba(56, 189, 248, 0.32)';
     ctx.lineWidth = isSelected || ac.fireOn ? 1.5 : 1;
     ctx.strokeRect(tagX, tagY, boxW, boxH);
 
