@@ -585,13 +585,15 @@
     {
       id: 'NORTH_PATTERN',
       name: 'NORTH TRAFFIC PATTERN',
-      points: [[-1875, 0], [-2750, 0], [-2750, -1180], [2750, -1180], [2750, 0], [1875, 0]]
+      points: [[-2750, 0], [-2750, -1180], [2750, -1180], [2750, 0]]
     },
     {
       id: 'SOUTH_PATTERN',
       name: 'SOUTH TRAFFIC PATTERN',
-      points: [[-1875, 0], [-2750, 0], [-2750, 1180], [2750, 1180], [2750, 0], [1875, 0]]
+      points: [[-2750, 0], [-2750, 1180], [2750, 1180], [2750, 0]]
     },
+    { id: 'RWY_03R_EXT', dashed: true, points: [[-2750, 0], [-1875, 0]] },
+    { id: 'RWY_21L_EXT', dashed: true, points: [[1875, 0], [2750, 0]] },
     { id: 'RWY_03L_21R_EXT', dashed: true, points: [[-2750, -210], [-1875, -210]] },
     { id: 'RWY_21R_EXT', dashed: true, points: [[1875, -210], [2750, -210]] },
     { id: 'AX_03L_10NM', dashed: true, longRange: true, points: [[-D_10NM - 1875, -210], [-2750, -210]] },
