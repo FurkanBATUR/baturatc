@@ -1758,20 +1758,20 @@ html, body {
     { id: 'C', label: 'C', width: 24, points: [[120, -210], [-30, -135], [-230, 0]], labelPositions: [[-65, -108]] },
     { id: 'C1', label: 'C1', width: 24, points: [[-230, 0], [-80, 210], [225, 565]], labelPositions: [[-155, 105]] },
     { id: 'AP1_2_LANE', label: '', width: 22, points: [[225, 565], [-330, 995]], labelPositions: [] },
-    { id: 'K2', label: 'K2', width: 22, points: [[320, 210], [320, 330]], labelPositions: [[320, 270]] },
-    { id: 'B2', label: 'B2', width: 20, points: [[320, 265], [65, 378]], labelPositions: [[195, 318]] },
-    { id: 'K1', label: 'K1', width: 22, points: [[600, 210], [600, 330]], labelPositions: [[600, 270]] },
-    { id: 'AP3_E', label: '', width: 22, points: [[880, 210], [810, 330]], labelPositions: [] },
+    { id: 'K2', label: 'AR', width: 22, points: [[320, 210], [320, 330]], labelPositions: [[320, 270]] },
+    { id: 'B2', label: 'AC', width: 20, points: [[320, 265], [65, 378]], labelPositions: [[195, 318]] },
+    { id: 'K1', label: 'AA', width: 22, points: [[600, 210], [600, 330]], labelPositions: [[600, 270]] },
+    { id: 'AP3_E', label: 'B2', width: 22, points: [[880, 210], [810, 330]], labelPositions: [[845, 270]] },
     { id: 'B', label: 'B', width: 24, points: [[520, -210], [670, -140], [940, 0]], labelPositions: [[730, -105]] },
     { id: 'B1', label: 'B1', width: 24, points: [[940, 0], [1005, 65], [1012, 125], [965, 175], [880, 210]], labelPositions: [[1008, 105]] },
     { id: 'F', label: 'F', width: 24, points: [[980, -210], [1120, -145], [1360, 0]], labelPositions: [[1175, -105]] },
     { id: 'A1', label: 'A1', width: 24, points: [[1800, 0], [1800, -210]], labelPositions: [[1800, -105]] },
     {
       id: 'N5',
-      label: 'N',
+      label: 'G',
       width: 20,
       points: [[1800, -210], [1800, -340], [1765, -388], [1695, -405], [1310, -415], [1235, -445], [1220, -495]],
-      labelPositions: [[1540, -410]]
+      labelPositions: [[1540, -410], [1800, -318]]
     }
   ];
 
@@ -2173,11 +2173,11 @@ html, body {
   addGround('A_D1', 'A-D1', -890, 210, 'taxi');
   addGround('A_W2', 'A-W2', -675, 210, 'taxi');
   addGround('A_V', 'A-V', -460, 210, 'taxi');
-  addGround('FM_BASE', 'FOLLOW ME', -310, 108, 'taxi');
+  addGround('FM_BASE', 'FOLLOW ME', 430, 105, 'taxi');
   addGround('A_C1', 'A-C1', -80, 210, 'taxi');
-  addGround('A_K2', 'A-K2', 320, 210, 'taxi');
+  addGround('A_K2', 'A-AR', 320, 210, 'taxi');
   addGround('A_MID', 'A-MID', 460, 210, 'taxi');
-  addGround('A_K1', 'A-K1', 600, 210, 'taxi');
+  addGround('A_K1', 'A-AA', 600, 210, 'taxi');
   addGround('A_B1', 'A-B1', 880, 210, 'taxi');
   addGround('A_E_1', 'A-E1', 1260, 210, 'taxi');
   addGround('A_E_2', 'A-E2', 1640, 210, 'taxi');
@@ -2286,22 +2286,23 @@ html, body {
   });
 
   // --- APRON 3: STANDS 22..15 + PUSHBACK POINTS (Shifted East x=320..810, Zero Overlap with Apron 1/2!) ---
-  addGround('K2_MID', 'K2', 320, 270, 'apron');
-  addGround('B2_MID', 'B2', 195, 318, 'apron');
-  addGround('K1_MID', 'K1', 600, 270, 'apron');
+  addGround('K2_MID', 'AR', 320, 270, 'apron');
+  addGround('B2_MID', 'AC', 195, 318, 'apron');
+  addGround('K1_MID', 'AA', 600, 270, 'apron');
+  addGround('B2R_MID', 'B2', 845, 270, 'apron');
   const ap3Labels = ['22', '21', '20', '19', '18', '17', '16', '15'];
   ap3Labels.forEach((lbl, idx) => {
     const x = 320 + idx * 70;
     addStandAndPushback(lbl, x, 398, x, 330, 'APRON_3');
   });
 
-  addGround('N5_1', 'N1', 1800, -320, 'taxi');
-  addGround('N5_1B', 'N1B', 1768, -385, 'taxi');
-  addGround('N5_2', 'N2', 1705, -404, 'taxi');
-  addGround('N5_2B', 'N2B', 1600, -408, 'taxi');
-  addGround('N5_3', 'N3', 1480, -411, 'taxi');
-  addGround('N5_3B', 'N3B', 1310, -415, 'taxi');
-  addGround('N5_4', 'N4', 1242, -444, 'apron');
+  addGround('N5_1', 'G1', 1800, -320, 'taxi');
+  addGround('N5_1B', 'G1B', 1768, -385, 'taxi');
+  addGround('N5_2', 'G2', 1705, -404, 'taxi');
+  addGround('N5_2B', 'G2B', 1600, -408, 'taxi');
+  addGround('N5_3', 'G3', 1480, -411, 'taxi');
+  addGround('N5_3B', 'G3B', 1310, -415, 'taxi');
+  addGround('N5_4', 'G4', 1242, -444, 'apron');
   [
     ['289', 940, -520],
     ['285', 1033, -520],
@@ -2509,6 +2510,7 @@ html, body {
   addSubNodesAlongChain(['A_K2', 'K2_MID', 'PB22'], 'apron', false);
   addSubNodesAlongChain(['K2_MID', 'B2_MID', 'PB2'], 'apron', false);
   addSubNodesAlongChain(['A_K1', 'K1_MID', 'PB18'], 'apron', false);
+  addSubNodesAlongChain(['A_B1', 'B2R_MID', 'PB15'], 'apron', false);
 
   // 5. Air Final / Approach & Downwind Separation Points (2 equal-interval points per leg!)
   addSubNodesAlongChain(['W_03R_10NM', 'W_03R_5NM', 'IFR_03R_3NM', 'F03R_OUTER', 'F03R_SHORT'], 'ifr', false);
@@ -9266,7 +9268,7 @@ html, body {
       ctx.restore();
     }
 
-    if (camera.scale > 0.14) {
+    if (camera.scale > 0.14 && !layers.groundNodes) {
       ctx.save();
       ctx.font = `bold ${Math.max(9, Math.min(12, camera.scale * 34))}px Consolas, monospace`;
       ctx.textAlign = 'center';
@@ -9456,6 +9458,55 @@ html, body {
       }
     });
 
+
+    // Yer noktaları açıkken taxiway isimleri noktaların altında kalmasın: yola yan tarafa, noktaların ÜSTÜNE çiz
+    if (layers.groundNodes && camera.scale > 0.14) {
+      ctx.save();
+      ctx.font = `bold ${Math.max(9, Math.min(12, camera.scale * 34))}px Consolas, monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      AIRPORT.TAXIWAYS.forEach((twy) => {
+        if (!twy.label) return;
+        const pts = twy.points || [];
+        (twy.labelPositions || []).forEach(([lx, ly]) => {
+          let seg = null;
+          let bestD = Infinity;
+          for (let i = 0; i < pts.length - 1; i++) {
+            const x0 = pts[i][0], y0 = pts[i][1], x1 = pts[i + 1][0], y1 = pts[i + 1][1];
+            const sdx = x1 - x0, sdy = y1 - y0;
+            const l2 = sdx * sdx + sdy * sdy || 1;
+            const t = Math.max(0, Math.min(1, ((lx - x0) * sdx + (ly - y0) * sdy) / l2));
+            const d = Math.hypot(lx - (x0 + t * sdx), ly - (y0 + t * sdy));
+            if (d < bestD) { bestD = d; seg = [sdx, sdy]; }
+          }
+          let nx = 0, ny = -1;
+          if (seg) {
+            const len = Math.hypot(seg[0], seg[1]) || 1;
+            nx = -seg[1] / len;
+            ny = seg[0] / len;
+            if (Math.abs(seg[1]) > Math.abs(seg[0]) * 1.5) {
+              if (nx < 0) { nx = -nx; ny = -ny; }
+            } else if (ny > 0) {
+              nx = -nx; ny = -ny;
+            }
+          }
+          const p = worldToScreen(lx, ly);
+          const dist = ((twy.width || 24) / 2) * camera.scale + 13;
+          const cx = p.sx + nx * dist;
+          const cy = p.sy + ny * dist;
+          const tw = ctx.measureText(twy.label).width + 8;
+          ctx.fillStyle = 'rgba(10, 18, 26, 0.94)';
+          ctx.fillRect(cx - tw / 2, cy - 7.5, tw, 15);
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.6)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx - tw / 2, cy - 7.5, tw, 15);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(twy.label, cx, cy);
+        });
+      });
+      ctx.restore();
+    }
+
     // Interpolate aircraft positions & prepare label layout pass (Req #6: Overlap Prevention + Draggable Labels)
     const unitList = [];
     for (const ac of renderAcMap.values()) {
@@ -9517,9 +9568,9 @@ html, body {
       ? `✓ ${ac.linedUpRunway} LINE-UP • G:${ac.gate || '-'}`
       : `${ac.origin || 'LTAC'}➔${ac.dest || 'LTAC'} ${ac.departureRunway || '03R'} G:${ac.gate || '-'}`;
 
-    ctx.font = 'bold 10px Consolas, monospace';
-    const w = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width, ctx.measureText(line3).width) + 10;
-    return { line1, line2, line3, w, h: 37 };
+    ctx.font = isVeh ? 'bold 8px Consolas, monospace' : 'bold 10px Consolas, monospace';
+    const w = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width, ctx.measureText(line3).width) + (isVeh ? 7 : 10);
+    return { line1, line2, line3, w, h: isVeh ? 29 : 37, small: isVeh };
   }
 
   function computeLabelLayout(units, W, H) {
@@ -9720,14 +9771,14 @@ html, body {
       ctx.translate(tp.sx, tp.sy);
       ctx.rotate(ac.tugPos.headingRad);
       ctx.fillStyle = '#fb923c';
-      ctx.fillRect(-5.5, -3.2, 11, 6.4);
+      ctx.fillRect(-3.6, -2.1, 7.2, 4.2);
       ctx.strokeStyle = '#091017';
       ctx.lineWidth = 1;
-      ctx.strokeRect(-5.5, -3.2, 11, 6.4);
+      ctx.strokeRect(-3.6, -2.1, 7.2, 4.2);
       if (Math.floor(nowMs / 180) % 2 === 0) {
         ctx.fillStyle = '#fde047';
         ctx.beginPath();
-        ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+        ctx.arc(0, 0, 1.4, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -9745,7 +9796,7 @@ html, body {
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.beginPath();
-        ctx.arc(wp.sx, wp.sy, 3.6, 0, Math.PI * 2);
+        ctx.arc(wp.sx, wp.sy, 2.3, 0, Math.PI * 2);
         ctx.fillStyle = '#bef264';
         ctx.fill();
         ctx.strokeStyle = '#1a2e05';
@@ -9770,7 +9821,7 @@ html, body {
 
     if (isSelected || isHovered) {
       ctx.beginPath();
-      ctx.arc(p.sx, p.sy, isSelected ? 15 : 12, 0, Math.PI * 2);
+      ctx.arc(p.sx, p.sy, isVeh ? (isSelected ? 9 : 7) : (isSelected ? 15 : 12), 0, Math.PI * 2);
       ctx.strokeStyle = isSelected ? 'rgba(45, 212, 191, 0.92)' : 'rgba(125, 211, 252, 0.55)';
       ctx.lineWidth = 1.8;
       ctx.stroke();
@@ -9792,11 +9843,11 @@ html, body {
 
     if (ac.unitType === 'PERSON') {
       ctx.beginPath();
-      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
       ctx.fill();
     } else if (isVeh) {
-      const halfL = ac.unitType === 'TRUCK' ? 8.5 : 6.0;
-      const halfW = 3.6;
+      const halfL = ac.unitType === 'TRUCK' ? 5.2 : 3.6;
+      const halfW = 2.1;
       ctx.fillRect(-halfL, -halfW, halfL * 2, halfW * 2);
       ctx.strokeStyle = '#091017';
       ctx.lineWidth = 1;
@@ -9804,7 +9855,7 @@ html, body {
       if (['FIRE_TRUCK', 'AMBULANCE', 'FOLLOW_ME'].includes(ac.unitType) && Math.floor(nowMs / 180) % 2 === 0) {
         ctx.fillStyle = ac.unitType === 'FOLLOW_ME' ? '#f59e0b' : '#38bdf8';
         ctx.beginPath();
-        ctx.arc(1.5, 0, 2.2, 0, Math.PI * 2);
+        ctx.arc(0.9, 0, 1.3, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (ac.isHeli) {
@@ -9852,8 +9903,9 @@ html, body {
     const tagY = layoutItem ? layoutItem.y : (p.sy - 30);
     const { line1, line2, line3, w: boxW, h: boxH } = info;
 
+    const VEH_RED = '#ff1a1a';
     ctx.save();
-    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.font = isVeh ? 'bold 8px Consolas, monospace' : 'bold 10px Consolas, monospace';
 
     // Connect leader line cleanly from aircraft symbol to nearest point on tag box!
     const nearX = Math.max(tagX, Math.min(tagX + boxW, p.sx));
@@ -9861,32 +9913,35 @@ html, body {
     ctx.beginPath();
     ctx.moveTo(p.sx, p.sy);
     ctx.lineTo(nearX, nearY);
-    ctx.strokeStyle = layoutItem && layoutItem.pinned ? 'rgba(250, 204, 21, 0.58)' : 'rgba(148, 163, 184, 0.48)';
+    ctx.strokeStyle = isVeh ? 'rgba(255, 26, 26, 0.75)' : layoutItem && layoutItem.pinned ? 'rgba(250, 204, 21, 0.58)' : 'rgba(148, 163, 184, 0.48)';
     ctx.lineWidth = 1.1;
     ctx.stroke();
 
     ctx.fillStyle = ac.fireOn
       ? 'rgba(69, 15, 15, 0.92)'
+      : isVeh
+      ? 'rgba(28, 6, 8, 0.92)'
       : isSelected
       ? 'rgba(28, 38, 22, 0.92)'
       : 'rgba(9, 17, 26, 0.86)';
     ctx.fillRect(tagX, tagY, boxW, boxH);
-    ctx.strokeStyle = ac.fireOn ? '#f97316' : isSelected ? '#2dd4bf' : 'rgba(56, 189, 248, 0.32)';
+    ctx.strokeStyle = ac.fireOn ? '#f97316' : isVeh ? VEH_RED : isSelected ? '#2dd4bf' : 'rgba(56, 189, 248, 0.32)';
     ctx.lineWidth = isSelected || ac.fireOn ? 1.5 : 1;
     ctx.strokeRect(tagX, tagY, boxW, boxH);
 
     // Yerden 4 metreden yüksekteki uçakların etiketi açık pembe
     const pink = !SIM.isGroundVehicleUnit(ac.unitType) && ac.z > 4 ? '#ffb6d9' : null;
-    ctx.fillStyle = pink || color;
+    ctx.fillStyle = isVeh ? VEH_RED : (pink || color);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(line1, tagX + 5, tagY + 3);
-    ctx.font = '9.5px Consolas, monospace';
+    const tX = isVeh ? 4 : 5;
+    ctx.fillText(line1, tagX + tX, tagY + (isVeh ? 2 : 3));
+    ctx.font = isVeh ? '7.5px Consolas, monospace' : '9.5px Consolas, monospace';
     ctx.fillStyle = pink || '#e2e8f0';
-    ctx.fillText(line2, tagX + 5, tagY + 14);
+    ctx.fillText(line2, tagX + tX, tagY + (isVeh ? 11 : 14));
     ctx.fillStyle = pink || '#94a3b8';
-    ctx.font = '9px Consolas, monospace';
-    ctx.fillText(line3, tagX + 5, tagY + 25);
+    ctx.font = isVeh ? '7px Consolas, monospace' : '9px Consolas, monospace';
+    ctx.fillText(line3, tagX + tX, tagY + (isVeh ? 20 : 25));
     ctx.restore();
 
     ac._tagBox = { x: tagX, y: tagY, w: boxW, h: boxH };
