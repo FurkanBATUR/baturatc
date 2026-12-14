@@ -4,295 +4,280 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BATURATC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
   <style>
+    :root {
+      --bg: #F4EDE1;
+      --bg-glow: #FCF8F0;
+      --panel: #FBF8F2;
+      --panel-2: #F6F0E6;
+      --line: #E6DDCE;
+      --line-strong: #D8CCB8;
+      --text: #2F4144;
+      --text-soft: #566E70;
+      --text-dim: #8A9A98;
+      --accent: #52B8B8;
+      --accent-text: #2A7F80;
+      --mint-bg: #DDEFE8;
+      --mint-bg-h: #CDE8DE;
+      --mint-line: #9FD2C5;
+      --mint-line-h: #7FC0AE;
+      --mint-text: #2F6B62;
+      --teal-bg: #D9EEEE;
+      --teal-bg-h: #C7E6E6;
+      --teal-line: #8CCFCF;
+      --teal-line-h: #52B8B8;
+      --teal-text: #1F6B6E;
+      --sand-bg: #F3E6C8;
+      --sand-bg-h: #EEDDB4;
+      --sand-line: #E2CB94;
+      --sand-line-h: #D4B76F;
+      --sand-text: #7A5F26;
+      --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, 'Consolas', monospace;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); }
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at 50% 10%, #12283d 0%, #071019 72%);
-      color: #e2edf7;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(ellipse at 50% -10%, var(--bg-glow) 0%, var(--bg) 70%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 24px 18px;
     }
     .hub-shell {
-      max-width: 980px;
       width: 100%;
-      background: rgba(11, 20, 30, 0.94);
-      border: 1px solid #26425b;
-      border-radius: 16px;
-      padding: 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-    .hub-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 1px solid #1e354a;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-    }
-    .hub-title h1 {
-      font-size: 22px;
-      color: #f8fafc;
-    }
-    .hub-title p {
-      font-size: 13px;
-      color: #8ab0ce;
-      margin-top: 4px;
-    }
-    .zulu-clock-pill {
-      background: #071019;
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-family: 'Consolas', monospace;
-      font-size: 13.5px;
-      color: #fde047;
-      font-weight: 700;
+      max-width: 920px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 18px 44px rgba(86, 110, 112, 0.13);
     }
 
-    /* ONLINE MULTIPLAYER ROOM SECTION */
-    .online-section {
-      background: linear-gradient(145deg, rgba(14, 34, 52, 0.92), rgba(9, 21, 33, 0.95));
-      border: 1.5px solid #2d597d;
-      border-radius: 13px;
-      padding: 20px;
-      margin-bottom: 22px;
-    }
-    .online-header {
-      margin-bottom: 14px;
-    }
-    .online-header h2 {
-      font-size: 17px;
-      color: #7dd3fc;
-      display: flex;
+    /* Üst bar */
+    .hub-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 8px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
     }
-    .online-header p {
+    .hub-title { grid-column: 2; text-align: center; }
+    .hub-title h1 {
+      font-size: clamp(24px, 4.2vw, 36px);
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--text);
+    }
+    .zulu-clock-pill {
+      grid-column: 3;
+      justify-self: end;
+      font-family: var(--font-mono);
       font-size: 12.5px;
-      color: #9bb8d3;
-      margin-top: 4px;
-      line-height: 1.45;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--text-soft);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-variant-numeric: tabular-nums;
     }
+
+    /* Online oda */
     .online-boxes {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
     }
     .room-box {
-      background: #08131d;
-      border: 1px solid #213c54;
-      border-radius: 10px;
-      padding: 15px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
     .room-box h3 {
       font-size: 14px;
-      color: #e2f1ff;
+      font-weight: 600;
+      color: var(--text);
     }
-    .room-input-row {
-      display: flex;
-      gap: 7px;
-    }
+    .room-input-row { display: flex; gap: 8px; }
     .room-input-row input {
       flex: 1;
-      background: #0d1d2c;
-      color: #fde047;
-      border: 1px solid #305270;
-      border-radius: 6px;
-      padding: 9px 11px;
-      font-family: 'Consolas', monospace;
-      font-size: 15px;
-      font-weight: 800;
+      min-width: 0;
+      background: #FFFDF9;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.08em;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .room-input-row input::placeholder {
+      color: var(--text-dim);
+      font-weight: 500;
+      letter-spacing: 0.06em;
     }
     .room-input-row input:focus {
       outline: none;
-      border-color: #38bdf8;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(82, 184, 184, 0.2);
     }
     .mini-gen-btn {
-      background: #162f45;
-      color: #bae6fd;
-      border: 1px solid #2e5373;
-      border-radius: 6px;
-      padding: 0 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .room-btn-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-    .act-btn {
-      padding: 10px 8px;
-      border-radius: 6px;
+      background: transparent;
+      color: var(--text-soft);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 0 14px;
+      font-family: var(--font-ui);
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mini-gen-btn:hover { background: rgba(86, 110, 112, 0.07); color: var(--text); }
+    .room-btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .act-btn {
+      font-family: var(--font-ui);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
-      text-align: center;
-      transition: filter 0.14s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .act-btn:hover { filter: brightness(1.14); }
-    .act-radar {
-      background: #065f46;
-      border-color: #10b981;
-      color: #ecfdf5;
-    }
-    .act-tower {
-      background: #0369a1;
-      border-color: #38bdf8;
-      color: #f0f9ff;
-    }
-    .act-strips {
-      background: #7c2d12;
-      border-color: #fb923c;
-      color: #fff7ed;
-    }
-    .share-link-btn {
-      background: rgba(250, 204, 21, 0.12);
-      border: 1px dashed rgba(250, 204, 21, 0.45);
-      color: #fde047;
-      border-radius: 6px;
-      padding: 7px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .act-radar { background: var(--mint-bg); border-color: var(--mint-line); color: var(--mint-text); }
+    .act-radar:hover { background: var(--mint-bg-h); border-color: var(--mint-line-h); }
+    .act-tower { background: var(--teal-bg); border-color: var(--teal-line); color: var(--teal-text); }
+    .act-tower:hover { background: var(--teal-bg-h); border-color: var(--teal-line-h); }
+    .act-strips { background: var(--sand-bg); border-color: var(--sand-line); color: var(--sand-text); }
+    .act-strips:hover { background: var(--sand-bg-h); border-color: var(--sand-line-h); }
 
-    /* SOLO / LOCAL CARDS */
-    .section-subtitle {
-      font-size: 13px;
-      color: #88a8c4;
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
+    /* Kartlar */
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
     }
     .role-card {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      gap: 18px;
       text-decoration: none;
       color: inherit;
-      background: #0c1824;
-      border: 1px solid #223a50;
-      border-radius: 11px;
-      padding: 18px;
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .role-card:hover {
-      transform: translateY(-2px);
-      border-color: #38bdf8;
-    }
+    .role-card:hover { border-color: var(--line-strong); background: #FFFDF9; box-shadow: 0 6px 18px rgba(86, 110, 112, 0.08); }
     .badge {
       display: inline-block;
       width: fit-content;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 4px;
-      margin-bottom: 9px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-bottom: 12px;
+      border: 1px solid;
     }
-    .b-cyan { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
-    .b-green { background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.4); }
-    .b-amber { background: rgba(251, 191, 36, 0.16); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.4); }
-    .role-card h3 { font-size: 16px; margin-bottom: 6px; color: #f1f5f9; }
-    .role-card p { font-size: 12.5px; color: #94b2cc; line-height: 1.45; margin-bottom: 14px; }
+    .b-blue  { background: var(--teal-bg); color: var(--teal-text); border-color: var(--teal-line); }
+    .b-green { background: var(--mint-bg); color: var(--mint-text); border-color: var(--mint-line); }
+    .b-amber { background: var(--sand-bg); color: var(--sand-text); border-color: var(--sand-line); }
+    .role-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .role-card p { font-size: 13px; color: var(--text-soft); line-height: 1.55; }
     .enter-btn {
-      display: inline-block;
-      text-align: center;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 12.5px;
-      background: #163047;
-      color: #e0f2fe;
-      border: 1px solid #2d5578;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      transition: color 0.15s ease;
+    }
+    .role-card:hover .enter-btn { color: var(--accent-text); }
+
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 720px) {
+      .hub-shell { padding: 22px 18px; }
+      .hub-top { grid-template-columns: 1fr; justify-items: center; gap: 14px; }
+      .hub-title, .zulu-clock-pill { grid-column: 1; justify-self: center; }
+      .zulu-clock-pill { grid-row: 2; }
+      .cards-grid { grid-template-columns: 1fr; }
     }
   </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap">
-<style>
-.online-header, .section-subtitle, .room-box small, #btnHostStrips, #btnJoinStrips, #btnCopyInvite { display: none !important; }
-.hub-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-.hub-title { grid-column: 2; grid-row: 1; text-align: center; }
-.zulu-clock-pill { grid-column: 3; grid-row: 1; justify-self: end; }
-.hub-title h1.marka { font-family: 'Orbitron', 'Segoe UI', sans-serif; font-weight: 800; font-size: clamp(30px, 6vw, 56px); letter-spacing: .16em; color: #fff; background: none; -webkit-text-fill-color: #fff; margin: 0; justify-content: center; }
-@media (max-width: 640px) {
-  .hub-top { grid-template-columns: 1fr; justify-items: center; gap: 8px; }
-  .hub-title, .zulu-clock-pill { grid-column: 1; justify-self: center; }
-  .zulu-clock-pill { grid-row: 2; }
-}
-</style>
 </head>
 <body>
   <div class="hub-shell">
     <div class="hub-top">
       <div class="hub-title">
-        <h1 class="marka">BATURATC</h1>
+        <h1>BATURATC</h1>
       </div>
-      <div class="zulu-clock-pill" id="hubZulu">ZULU: --:-- Z</div>
+      <div class="zulu-clock-pill" id="hubZulu">ZULU: --:--:-- Z</div>
     </div>
 
-    <!-- ONLINE MULTIPLAYER WITH REMOTE FRIENDS (WebRTC Room Code — Zero PC / Backend Needed!) -->
-    <section class="online-section">
-      <div class="online-header">
-        <h2>🌐 Uzaktaki Arkadaşlarla Online Bağlantı (Mobil & GitHub Pages Uyumlu)</h2>
-        <p>Bilgisayar sunucusuna ihtiyaç duymadan telefon, tablet veya bilgisayardan bir <b>Oda Kodu</b> oluşturun; uzaktaki arkadaşınız aynı kodu girerek anında bağlansın.</p>
+    <!-- Online oda (WebRTC oda kodu, sunucu gerekmez) -->
+    <section class="online-boxes">
+      <div class="room-box">
+        <h3>1. Yeni Online Oda Kur (Kurucu)</h3>
+        <div class="room-input-row">
+          <input type="text" id="inpHostRoom" maxlength="16" placeholder="ODA KODU" autocomplete="off" />
+          <button type="button" class="mini-gen-btn" id="btnNewCode" title="Rastgele Kod Üret">Yeni Kod</button>
+        </div>
+        <div class="room-btn-group">
+          <button type="button" class="act-btn act-radar" id="btnHostRadar">Radar Kur</button>
+          <button type="button" class="act-btn act-tower" id="btnHostTower">Kule Kur</button>
+          <button type="button" class="act-btn act-strips" id="btnHostStrips" hidden>Strip Kur</button>
+        </div>
+        <button type="button" id="btnCopyInvite" hidden>Davet Linkini Kopyala</button>
       </div>
 
-      <div class="online-boxes">
-        <!-- CREATE ROOM -->
-        <div class="room-box">
-          <h3>1. Yeni Online Oda Kur (Kurucu)</h3>
-          <div class="room-input-row">
-            <input type="text" id="inpHostRoom" maxlength="16" placeholder="ODA KODU" />
-            <button type="button" class="mini-gen-btn" id="btnNewCode" title="Rastgele Kod Üret">🎲 Kod</button>
-          </div>
-          <div class="room-btn-group">
-            <button type="button" class="act-btn act-radar" id="btnHostRadar">📡 Radar Kur</button>
-            <button type="button" class="act-btn act-tower" id="btnHostTower">🗼 Kule Kur</button>
-            <button type="button" class="act-btn act-strips" id="btnHostStrips">📋 Strip Kur</button>
-          </div>
-          <button type="button" class="share-link-btn" id="btnCopyInvite">🔗 Arkadaşına Göndermek İçin Davet Linkini Kopyala</button>
+      <div class="room-box">
+        <h3>2. Arkadaşının Odasına Katıl</h3>
+        <div class="room-input-row">
+          <input type="text" id="inpJoinRoom" maxlength="16" placeholder="ARKADAŞININ ODA KODU" autocomplete="off" />
         </div>
-
-        <!-- JOIN FRIEND'S ROOM -->
-        <div class="room-box">
-          <h3>2. Arkadaşının Odasına Katıl</h3>
-          <div class="room-input-row">
-            <input type="text" id="inpJoinRoom" maxlength="16" placeholder="ARKADAŞININ ODA KODU" />
-          </div>
-          <div class="room-btn-group">
-            <button type="button" class="act-btn act-tower" id="btnJoinTower">🗼 Kule POV Katıl</button>
-            <button type="button" class="act-btn act-radar" id="btnJoinRadar">📡 Radar Katıl</button>
-            <button type="button" class="act-btn act-strips" id="btnJoinStrips">📋 Strip Olarak Katıl</button>
-          </div>
-          <small style="color:#88a8c4; font-size:11px; line-height:1.35;">Not: Önce kurucu odayı açmalı, ardından katılımcı aynı oda koduyla giriş yapmalıdır.</small>
+        <div class="room-btn-group">
+          <button type="button" class="act-btn act-tower" id="btnJoinTower">Kule POV Katıl</button>
+          <button type="button" class="act-btn act-radar" id="btnJoinRadar">Radar Katıl</button>
+          <button type="button" class="act-btn act-strips" id="btnJoinStrips" hidden>Strip Olarak Katıl</button>
         </div>
       </div>
     </section>
 
-    <!-- SINGLE DEVICE / LOCAL NETWORK CARDS -->
-    <div class="section-subtitle">💻 Tek Cihaz / Yerel Ağ Modu (Odasız Hızlı Giriş)</div>
+    <!-- Tek cihaz / yerel mod -->
     <div class="cards-grid">
       <a href="./tower.html" class="role-card">
         <div>
-          <span class="badge b-cyan">KONTROLÖR ROLÜ</span>
-          <h3>🗼 3D Kule POV Ekranı</h3>
+          <span class="badge b-blue">KONTROLÖR ROLÜ</span>
+          <h3>3D Kule POV Ekranı</h3>
           <p>Kule bakış açısına ışınlanın; önünüzde görüşü kapatmayan ATIS göstergesiyle 360° tüm meydanı ve trafikleri izleyin.</p>
         </div>
         <span class="enter-btn">Kule POV Aç →</span>
@@ -301,7 +286,7 @@
       <a href="./radar.html" class="role-card">
         <div>
           <span class="badge b-green">YÖNETİCİ / EĞİTMEN</span>
-          <h3>📡 Ground & Pattern Radar</h3>
+          <h3>Ground &amp; Pattern Radar</h3>
           <p>Uçaklara rota çizin; TAXI, FLY, IŞINLA, ORBIT, HOLD, KILL komutları verin ve ATIS değerlerini yönetin.</p>
         </div>
         <span class="enter-btn">Radar Panelini Aç →</span>
@@ -310,8 +295,8 @@
       <a href="./strips.html" class="role-card">
         <div>
           <span class="badge b-amber">STRIP HOLDER</span>
-          <h3>📋 Dijital Strip Holder</h3>
-          <p>3 sütunlu siyah-kırmızı strip tutacağı; IFR/VFR Kalkış & İniş stripleri oluşturun, kalem/fare ile yazın, silin ve sürükleyin.</p>
+          <h3>Dijital Strip Holder</h3>
+          <p>3 sütunlu siyah-kırmızı strip tutacağı; IFR/VFR Kalkış &amp; İniş stripleri oluşturun, kalem/fare ile yazın, silin ve sürükleyin.</p>
         </div>
         <span class="enter-btn">Strip Holder Aç →</span>
       </a>
@@ -319,7 +304,7 @@
       <a href="./dual.html" class="role-card">
         <div>
           <span class="badge b-amber">TEK EKRANDA TEST</span>
-          <h3>🖥 Bölünmüş Çift Ekran</h3>
+          <h3>Bölünmüş Çift Ekran</h3>
           <p>Sol tarafta 3D Kule POV, sağ tarafta Yönetici Radar ekranını yan yana açarak tüm hareketleri anlık test edin.</p>
         </div>
         <span class="enter-btn">Çift Ekran Aç →</span>
@@ -373,7 +358,7 @@
       const inviteUrl = new URL('./index.html', location.href);
       inviteUrl.searchParams.set('join', code);
       navigator.clipboard.writeText(inviteUrl.toString()).then(() => {
-        this.textContent = `✓ Kopyalandı! (${code}) — Şimdi Yukarıdan Odayı Kurun`;
+        this.textContent = `Kopyalandı (${code}). Şimdi yukarıdan odayı kurun.`;
       }).catch(() => {
         prompt('Bu linki arkadaşına gönder:', inviteUrl.toString());
       });
@@ -399,9 +384,9 @@
 
     function tickZulu() {
       const now = new Date();
-      const zh = String((now.getHours() + 24 - 3) % 24).padStart(2, '0');
-      const zm = String(now.getMinutes()).padStart(2, '0');
-      const zs = String(now.getSeconds()).padStart(2, '0');
+      const zh = String(now.getUTCHours()).padStart(2, '0');
+      const zm = String(now.getUTCMinutes()).padStart(2, '0');
+      const zs = String(now.getUTCSeconds()).padStart(2, '0');
       document.getElementById('hubZulu').textContent = `ZULU: ${zh}:${zm}:${zs} Z`;
     }
     tickZulu();
