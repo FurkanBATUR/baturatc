@@ -1171,7 +1171,7 @@ html, body {
       <div class="row"><kbd>G</kbd> IŞINLA</div>
       <div class="row"><kbd>DEL</kbd> Uçağı kaldır (KILL)</div>
       <div class="row"><kbd>Backspace</kbd> Son rota noktasını sil</div>
-      <div class="row"><kbd>Ctrl+Z</kbd> Geri al</div>
+      <div class="row"><kbd>Z</kbd> Geri al</div>
       <div class="row"><kbd>Esc</kbd> Seçimi bırak</div>
       <div class="row"><kbd>Tekerlek</kbd> Yakınlaştır</div>
       <div class="row"><kbd>Sağ/Orta tık</kbd> Haritayı kaydır</div>
@@ -8234,8 +8234,7 @@ html, body {
     return {
       rain: { x: cx + 75 - 30, y: cy - 75 - 36, w: 30, h: 30 },
       qnh: { x: cx - 75 - 8 - 92, y: cy + 75 - 54, w: 92, h: 24 },
-      time: { x: cx - 75 - 8 - 92, y: cy + 75 - 24, w: 92, h: 24 },
-      rwy: { x: cx - 75 - 8 - 92, y: cy + 75 - 54 - 24, w: 92, h: 20 }
+      time: { x: cx - 75 - 8 - 92, y: cy + 75 - 24, w: 92, h: 24 }
     };
   }
   function inRect(r, mx, my) { return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h; }
@@ -8741,8 +8740,8 @@ html, body {
       e.preventDefault();
       draftRoute.pop();
       syncSelectedAircraftPanel(true);
-    } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
-      // CTRL+Z: tek tek geri al (özel mod -> son nokta -> uçak seçimi)
+    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
+      // Z: tek tek geri al (özel mod -> son nokta -> uçak seçimi)
       e.preventDefault();
       if (placingPuddleMode || placingConstrMode || pickingSpawnPoint) {
         exitSpecialPickModes();
@@ -10431,7 +10430,7 @@ html, body {
 
     // QNH ve saat kutuları
     const q = lay.qnh, t = lay.time;
-    [[q, `QNH ${a.qnh ?? '----'}`], [t, `${(serverState.zTime && serverState.zTime.hhmmss) || '--:--:--'}Z`]].forEach(([b, txt]) => {
+    [[q, `QNH ${a.qnh ?? '----'}`], [t, `${(serverState.zTime && serverState.zTime.hhmmss) || '--:--:--'}`]].forEach(([b, txt]) => {
       ctx.fillStyle = '#f3f4f6';
       ctx.fillRect(b.x, b.y, b.w, b.h);
       ctx.lineWidth = 1;
@@ -10442,25 +10441,6 @@ html, body {
       ctx.fillText(txt, b.x + b.w / 2, b.y + b.h / 2 + 0.5);
     });
 
-    // Rüzgara göre önerilen pist yönü (03 / 21), kafa ve yan rüzgar bileşenleri
-    const wd = a.windDir ?? 30;
-    const ws = a.windSpeed ?? 0;
-    const hw03 = ws * Math.cos(((wd - 33) * Math.PI) / 180);
-    const xw = Math.abs(ws * Math.sin(((wd - 33) * Math.PI) / 180));
-    const useRwy = hw03 >= 0 ? '03' : '21';
-    const hw = Math.abs(hw03);
-    const rb = lay.rwy;
-    const calm = ws <= 3;
-    ctx.fillStyle = '#f3f4f6';
-    ctx.fillRect(rb.x, rb.y, rb.w, rb.h);
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = '#9ca3af';
-    ctx.strokeRect(rb.x, rb.y, rb.w, rb.h);
-    ctx.fillStyle = '#166534';
-    ctx.font = 'bold 10px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(calm ? 'RWY 03/21 (sakin)' : `RWY ${useRwy} HW${Math.round(hw)} XW${Math.round(xw)}`, rb.x + rb.w / 2, rb.y + rb.h / 2 + 0.5);
     ctx.restore();
   }
 
