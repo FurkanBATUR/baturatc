@@ -887,6 +887,14 @@ html, body {
 }
 .puddle-btn.active { background: #0891b2; color: #fff; box-shadow: 0 0 10px rgba(34, 211, 238, 0.45); }
 
+#inlineWindSpeedEditor::-webkit-inner-spin-button,
+#inlineWindSpeedEditor::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+#inlineWindSpeedEditor {
+  -moz-appearance: textfield;
+}
 .atis-wind-preview-wrap {
   display: flex;
   align-items: center;
@@ -8073,6 +8081,10 @@ html, body {
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
 
+    if (e.button === 0 && handleCornerWindRoseMouseDown(mx, my)) {
+      return;
+    }
+
     if (e.button === 1 || e.button === 2 || (e.button === 0 && e.altKey)) {
       isPanning = true;
       panStartX = mx;
@@ -8119,6 +8131,10 @@ html, body {
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
 
+    if (handleCornerWindRoseMouseMove(mx, my)) {
+      return;
+    }
+
     if (draggingTag) {
       const ddx = mx - draggingTag.startMx;
       const ddy = my - draggingTag.startMy;
@@ -8153,6 +8169,9 @@ html, body {
   });
 
   window.addEventListener('mouseup', (e) => {
+    if (handleCornerWindRoseMouseUp()) {
+      return;
+    }
     if (draggingTag) {
       const finished = draggingTag;
       draggingTag = null;
@@ -9947,8 +9966,245 @@ html, body {
     ac._tagBox = { x: tagX, y: tagY, w: boxW, h: boxH };
   }
 
-  // Sağ alt: kuledekiyle aynı rüzgar gülü
+  // Sağ alt: kuledekiyle aynı etkileşimli rüzgar gülü
+  const cornerWindRoseState = {
+    cx: 0,
+    cy: 0,
+    dragging: false,
+    hoveringArrow: false,
+    hoveringSpeed: false,
+    lastBroadcastMs: 0
+  };
+
+  function applyCornerWindUpdate(newDir, newSpeed, broadcastNow = true) {
+    const a = serverState.atis || (serverState.atis = {});
+    let deg = ((Math.round(Number(newDir)) % 360) + 360) % 360;
+    if (deg === 0) deg = 360;
+    const spd = Math.max(0, Math.min(99, Math.round(Number(newSpeed))));
+
+    // Yerel durumu anında güncelle (gecikmesiz UI tepkisi için)
+    a.windDir = deg;
+    a.liveWindDir = deg;
+    a.windSpeed = spd;
+    a.liveWindSpeed = spd;
+
+    // Sağ paneldeki ATIS inputlarını senkronize et
+    const elDir = document.getElementById('atisWindDir');
+    const elSpd = document.getElementById('atisWindSpeed');
+    if (elDir) {
+      elDir.value = deg;
+      atisLast.atisWindDir = String(deg);
+    }
+    if (elSpd) {
+      elSpd.value = spd;
+      atisLast.atisWindSpeed = String(spd);
+    }
+
+    // Üst özet şeridini güncelle
+    const miniWind = document.getElementById('miniWind');
+    if (miniWind) {
+      const wdStr = a.windVariable ? 'VRB' : String(deg).padStart(3, '0');
+      const gustTxt = a.windGustOn ? `G${String(a.windGustSpeed || (spd + 10)).padStart(2, '0')}` : '';
+      miniWind.textContent = `${wdStr}/${String(spd).padStart(2, '0')}${gustTxt}KT`;
+    }
+
+    // Sağ paneldeki ATIS rüzgar gülünü güncelle
+    if (typeof drawAdminWindRose === 'function') {
+      adminAnimWindDir = deg;
+      adminAnimWindSpd = spd;
+      drawAdminWindRose(deg, spd, {
+        baseDir: deg,
+        varSpan: a.windVarSpan ?? 15,
+        isVrb: !!a.windVariable,
+        isGust: !!a.windGustOn,
+        gustMax: a.windGustSpeed ?? 22
+      });
+    }
+
+    // Ağ üzerinden tüm istemcilere (Kule, ATIS, Strip vb.) yayınla
+    if (broadcastNow && typeof sendNet === 'function') {
+      sendNet({
+        type: 'UPDATE_ATIS',
+        data: {
+          windDir: deg,
+          windSpeed: spd,
+          windVariable: !!(document.getElementById('atisWindVariable')?.checked ?? a.windVariable),
+          windVarSpan: Number(document.getElementById('atisWindVarSpan')?.value ?? a.windVarSpan) || 15,
+          windGustOn: !!(document.getElementById('atisWindGustOn')?.checked ?? a.windGustOn),
+          windGustSpeed: Number(document.getElementById('atisWindGustSpeed')?.value ?? a.windGustSpeed) || Math.max(22, spd + 10),
+          infoCode: document.getElementById('atisInfoCode')?.value || a.infoCode || 'A',
+          temp: Number(document.getElementById('atisTemp')?.value ?? a.temp ?? 19),
+          dewPoint: Number(document.getElementById('atisDew')?.value ?? a.dewPoint ?? 8),
+          qnh: Number(document.getElementById('atisQnh')?.value ?? a.qnh ?? 1016),
+          visibility: Number(document.getElementById('atisVis')?.value ?? a.visibility ?? 9999)
+        }
+      });
+    }
+  }
+
+  function openCornerWindSpeedEditor() {
+    const existing = document.getElementById('inlineWindSpeedEditor');
+    if (existing) {
+      existing.focus();
+      existing.select();
+      return;
+    }
+
+    const a = serverState.atis || {};
+    const curSpd = Math.round(a.liveWindSpeed ?? a.windSpeed ?? 12);
+    const curDir = Math.round(a.windDir ?? a.liveWindDir ?? 30) || 360;
+    const rect = canvas.getBoundingClientRect();
+
+    const input = document.createElement('input');
+    input.id = 'inlineWindSpeedEditor';
+    input.type = 'number';
+    input.min = '0';
+    input.max = '99';
+    input.step = '1';
+    input.value = String(curSpd);
+
+    Object.assign(input.style, {
+      position: 'fixed',
+      left: `${rect.left + cornerWindRoseState.cx - 25}px`,
+      top: `${rect.top + cornerWindRoseState.cy - 9}px`,
+      width: '50px',
+      height: '18px',
+      border: '1.5px solid #16a34a',
+      borderRadius: '2px',
+      background: '#ffffff',
+      color: '#111827',
+      font: 'bold 10px Arial, sans-serif',
+      textAlign: 'center',
+      padding: '0',
+      margin: '0',
+      outline: 'none',
+      zIndex: '9999',
+      boxShadow: '0 0 6px rgba(22, 163, 74, 0.45)'
+    });
+
+    document.body.appendChild(input);
+    input.focus();
+    input.select();
+
+    let closed = false;
+    const closeEditor = (commitValue) => {
+      if (closed) return;
+      closed = true;
+      if (commitValue) {
+        const val = parseInt(input.value, 10);
+        if (!Number.isNaN(val)) {
+          const latestDir = Math.round((serverState.atis?.windDir ?? curDir)) || 360;
+          applyCornerWindUpdate(latestDir, val, true);
+          showToast(`Rüzgar hızı ${Math.max(0, Math.min(99, val))} kt olarak güncellendi.`);
+        }
+      }
+      input.remove();
+    };
+
+    input.addEventListener('keydown', (ev) => {
+      ev.stopPropagation();
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        closeEditor(true);
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeEditor(false);
+      }
+    });
+    input.addEventListener('blur', () => closeEditor(true));
+  }
+
+  function isPointNearWindArrow(dx, dy, deg) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    const ux = Math.cos(rad);
+    const uy = Math.sin(rad);
+    const proj = dx * ux + dy * uy;
+    const perp = Math.abs(-dx * uy + dy * ux);
+    if (proj >= -4 && proj <= 56 && perp <= 12) return true;
+    const tipX = ux * 46;
+    const tipY = uy * 46;
+    return Math.hypot(dx - tipX, dy - tipY) <= 15;
+  }
+
+  function handleCornerWindRoseMouseDown(mx, my) {
+    const dx = mx - cornerWindRoseState.cx;
+    const dy = my - cornerWindRoseState.cy;
+    if (Math.abs(dx) > 75 || Math.abs(dy) > 75) return false;
+
+    // 1) Ortadaki "16 kt" beyaz kutusuna tıklandıysa inline giriş kutusunu aç
+    if (Math.abs(dx) <= 25 && Math.abs(dy) <= 9) {
+      openCornerWindSpeedEditor();
+      return true;
+    }
+
+    // 2) Yeşil okun üzerine basıldıysa sürüklemeyi başlat
+    const a = serverState.atis || {};
+    const curDeg = a.liveWindDir ?? a.windDir ?? 30;
+    if (isPointNearWindArrow(dx, dy, curDeg) || Math.hypot(dx, dy) <= 55) {
+      cornerWindRoseState.dragging = true;
+      canvas.style.cursor = 'grabbing';
+      let angle = Math.round(((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360);
+      if (angle === 0) angle = 360;
+      const curSpd = a.windSpeed ?? a.liveWindSpeed ?? 12;
+      applyCornerWindUpdate(angle, curSpd, false);
+      return true;
+    }
+
+    return true;
+  }
+
+  function handleCornerWindRoseMouseMove(mx, my) {
+    const dx = mx - cornerWindRoseState.cx;
+    const dy = my - cornerWindRoseState.cy;
+
+    if (cornerWindRoseState.dragging) {
+      let angle = Math.round(((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360);
+      if (angle === 0) angle = 360;
+      const a = serverState.atis || {};
+      const curSpd = a.windSpeed ?? a.liveWindSpeed ?? 12;
+      const now = performance.now();
+      const shouldNet = (now - cornerWindRoseState.lastBroadcastMs) > 90;
+      if (shouldNet) cornerWindRoseState.lastBroadcastMs = now;
+      applyCornerWindUpdate(angle, curSpd, shouldNet);
+      canvas.style.cursor = 'grabbing';
+      return true;
+    }
+
+    if (Math.abs(dx) <= 75 && Math.abs(dy) <= 75) {
+      const overSpeed = Math.abs(dx) <= 25 && Math.abs(dy) <= 9;
+      const a = serverState.atis || {};
+      const curDeg = a.liveWindDir ?? a.windDir ?? 30;
+      const overArrow = !overSpeed && isPointNearWindArrow(dx, dy, curDeg);
+      cornerWindRoseState.hoveringSpeed = overSpeed;
+      cornerWindRoseState.hoveringArrow = overArrow;
+      canvas.style.cursor = overSpeed ? 'text' : overArrow ? 'grab' : 'default';
+      return true;
+    }
+
+    if (cornerWindRoseState.hoveringSpeed || cornerWindRoseState.hoveringArrow) {
+      cornerWindRoseState.hoveringSpeed = false;
+      cornerWindRoseState.hoveringArrow = false;
+      canvas.style.cursor = 'crosshair';
+    }
+    return false;
+  }
+
+  function handleCornerWindRoseMouseUp() {
+    if (!cornerWindRoseState.dragging) return false;
+    cornerWindRoseState.dragging = false;
+    canvas.style.cursor = 'grab';
+    const a = serverState.atis || {};
+    const finalDir = Math.round(a.windDir ?? a.liveWindDir ?? 30) || 360;
+    const finalSpd = Math.round(a.windSpeed ?? a.liveWindSpeed ?? 12);
+    applyCornerWindUpdate(finalDir, finalSpd, true);
+    showToast(`Rüzgar yönü ${String(finalDir).padStart(3, '0')}° olarak güncellendi.`);
+    return true;
+  }
+
   function drawCornerWindRose(cx, cy, a) {
+    cornerWindRoseState.cx = cx;
+    cornerWindRoseState.cy = cy;
+
     const deg = a.liveWindDir ?? a.windDir ?? 30;
     const kt = a.liveWindSpeed ?? a.windSpeed ?? 12;
     const rad = (d) => ((d - 90) * Math.PI) / 180;
@@ -9962,10 +10218,27 @@ html, body {
     ctx.fillStyle = '#111827'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let d = 30; d <= 360; d += 30) { ctx.fillText(String(d), ...at(d, 63)); line(at(d, 47), at(d, 52), '#000', 2); }
     line(at(213, 42), at(33, 42), '#111827', 4);
-    line([0, 0], at(deg, 46), '#16a34a', 2);
+
+    // Yeşil rüzgar oku
+    const activeArrow = cornerWindRoseState.dragging || cornerWindRoseState.hoveringArrow;
+    line([0, 0], at(deg, 46), '#16a34a', activeArrow ? 3 : 2);
     ctx.beginPath(); ctx.moveTo(...at(deg, 52)); ctx.lineTo(...at(deg - 5, 42)); ctx.lineTo(...at(deg + 5, 42)); ctx.closePath(); ctx.fillStyle = '#16a34a'; ctx.fill();
+
+    if (activeArrow) {
+      const [hx, hy] = at(deg, 46);
+      ctx.beginPath();
+      ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(22, 163, 74, 0.32)';
+      ctx.fill();
+    }
+
     const gust = a.windGustOn ? ` G${a.windGustSpeed}` : '';
     ctx.fillStyle = '#fff'; ctx.fillRect(-25, -9, 50, 18);
+    if (cornerWindRoseState.hoveringSpeed) {
+      ctx.strokeStyle = '#16a34a';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(-25, -9, 50, 18);
+    }
     ctx.fillStyle = '#111827'; ctx.fillText(`${Math.round(kt)}${gust} kt`, 0, 0);
     ctx.restore();
   }
