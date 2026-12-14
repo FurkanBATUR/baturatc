@@ -380,8 +380,8 @@ html, body {
 .awos td { padding: 10px; border-bottom: 1px solid #cbd5e1; }
 @media (max-width: 560px) { .awos canvas { width: 96px; height: 96px; } .awos table { min-width: 120px; font-size: 11px; } .awos td { padding: 4px; } }
 .tower-corner-controls a { display: none !important; }
-.ac-beacon { position: absolute; width: 5.25px; height: 5.25px; margin: -2.625px 0 0 -2.625px; border-radius: 50%; background: #ff1f1f; box-shadow: 0 0 6px 2.25px rgba(255, 30, 30, .85); pointer-events: none; animation: acBeacon 1s steps(1) infinite; }
-.ac-beacon.air { background: #ffe11a; box-shadow: 0 0 6px 2.25px rgba(255, 220, 0, .85); }
+.ac-beacon { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #ff1f1f; box-shadow: 0 0 0 1px rgba(255, 130, 130, .6); pointer-events: none; animation: acBeacon 1s steps(1) infinite; }
+.ac-beacon.air { background: #ffe11a; box-shadow: 0 0 0 1px rgba(255, 240, 150, .6); }
 @keyframes acBeacon { 50% { opacity: 0; } }
 .atis-desk-unit { left: 0; top: 0; bottom: auto; max-width: none; width: max-content; transform-origin: 0 0; visibility: hidden; padding: 12px; background: #15191f; border: 2px solid #343c46; border-radius: 10px; }
 </style>
@@ -600,24 +600,64 @@ html, body {
     return levels[idx];
   }
 
-  function pickAutoRouteForWaypoint(wp, seed = Math.random()) {
+
+  // Türkiye meydanlarının yaklaşık koordinatları (enlem, boylam) — varış/kalkış meydanı seçimi için
+  const AIRPORT_COORDS = {
+    LTAF: [36.98, 35.28], LTAH: [38.73, 30.60], LTAI: [36.90, 30.80], LTAJ: [36.95, 37.48],
+    LTAL: [41.31, 33.80], LTAN: [37.98, 32.56], LTAP: [40.83, 35.52], LTAR: [39.81, 36.90],
+    LTAS: [41.51, 32.09], LTAT: [38.43, 38.09], LTAU: [38.77, 35.50], LTAV: [40.49, 34.99],
+    LTAW: [40.31, 36.37], LTAY: [37.79, 29.70], LTAZ: [38.77, 34.53], LTBF: [39.62, 27.93],
+    LTBG: [40.32, 27.98], LTBH: [40.14, 26.43], LTBI: [39.78, 30.58], LTBJ: [38.29, 27.16],
+    LTBO: [38.68, 29.47], LTBQ: [40.74, 30.08], LTBR: [40.26, 29.56], LTBS: [36.71, 28.79],
+    LTBU: [41.14, 27.92], LTBV: [37.14, 27.67], LTBZ: [39.11, 30.13], LTCA: [38.61, 39.29],
+    LTCB: [40.97, 38.08], LTCC: [37.89, 40.20], LTCD: [39.71, 39.52], LTCE: [39.96, 41.17],
+    LTCF: [40.56, 43.12], LTCG: [40.99, 39.79], LTCH: [39.98, 43.88], LTCI: [38.46, 43.33],
+    LTCJ: [37.93, 41.12], LTCK: [38.75, 41.66], LTCL: [37.97, 41.84], LTCM: [42.02, 35.07],
+    LTCN: [37.54, 36.95], LTCO: [39.65, 43.03], LTCP: [37.73, 38.47], LTCR: [37.22, 40.63],
+    LTCS: [37.45, 38.90], LTCU: [38.86, 40.59], LTCV: [37.36, 42.06], LTDA: [36.36, 36.28],
+    LTFC: [37.86, 30.37], LTFD: [39.55, 27.00], LTFE: [37.25, 27.66], LTFG: [36.30, 32.30],
+    LTFH: [41.25, 36.57], LTFJ: [40.90, 29.31], LTFM: [41.26, 28.74], LTFO: [40.90, 40.86]
+  };
+  const LONG_APPROACH_ICAOS = ['LTFE', 'LTFC', 'LTAI', 'LTCM', 'LTCG', 'LTBS', 'LTAS', 'LTAL', 'LTAH', 'LTAN', 'LTAY'];
+
+  function bearingFromLTAC(icao) {
+    const p = AIRPORT_COORDS[icao];
+    const toRad = (d) => (d * Math.PI) / 180;
+    const lat1 = toRad(40.128), lat2 = toRad(p[0]), dLon = toRad(p[1] - 32.995);
+    const y = Math.sin(dLon) * Math.cos(lat2);
+    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  }
+  function angDiffDeg(a, b) { return Math.abs((((a - b) % 360) + 540) % 360 - 180); }
+
+  // Hava noktasında doğacak uçağın geldiği meydan: noktanın gerçek yönüne uyan, daha önce kullanılmamış meydan
+  function pickOriginForAirWaypoint(wp, seed, avoid) {
+    const avoidSet = avoid instanceof Set ? avoid : new Set(avoid || []);
+    const spawnBearing = vectorToMagHeading(wp.x, wp.y + 105);
+    const isLong = /^(N|S)_|^(NDW|SDW|NP|SP)_/.test(wp.id || '');
+    const basePool = isLong ? LONG_APPROACH_ICAOS : Object.keys(AIRPORT_COORDS);
+    const maxDiff = isLong ? 90 : 60;
+    let free = basePool.filter((c) => !avoidSet.has(c));
+    if (!free.length) free = basePool.slice();
+    let cand = free.filter((c) => angDiffDeg(bearingFromLTAC(c), spawnBearing) <= maxDiff);
+    if (!cand.length) {
+      cand = free.slice().sort((a, b) => angDiffDeg(bearingFromLTAC(a), spawnBearing) - angDiffDeg(bearingFromLTAC(b), spawnBearing)).slice(0, 3);
+    }
+    return cand[Math.floor(Math.abs(seed) * 9973) % cand.length];
+  }
+
+  function pickAutoRouteForWaypoint(wp, seed = Math.random(), avoid = null) {
     const pick = (arr) => arr[Math.floor(seed * 9973) % arr.length];
     if (!wp || wp.type === 'ground') {
       const gate = wp && wp.category === 'stand' ? wp.id.replace(/^S/, '') : 'G01';
-      const dest = pick(ICAO_SECTORS.ALL);
+      const avoidSetG = avoid instanceof Set ? avoid : new Set(avoid || []);
+      const destPool = Object.keys(AIRPORT_COORDS).filter((c) => !avoidSetG.has(c));
+      const dest = pick(destPool.length ? destPool : ICAO_SECTORS.ALL);
       const depLevel = pickDepartureLevelForDest(dest, (seed * 7 + 0.37) % 1);
       return { origin: 'LTAC', dest, gate, depLevel, isEastDest: isAirportEastOfLTAC(dest) };
     }
-    let pool = ICAO_SECTORS.ALL;
-    const ax = Math.abs(wp.x);
-    const ay = Math.abs(wp.y + 105);
-    if (ay > ax * 0.72) {
-      pool = wp.y > 0 ? ICAO_SECTORS.BOTTOM_EAST : ICAO_SECTORS.TOP_WEST;
-    } else {
-      pool = wp.x < 0 ? ICAO_SECTORS.LEFT_SW : ICAO_SECTORS.RIGHT_NORTH;
-    }
     const arrivalGates = ['103', '106', '110', '114', '118', '201', '204', '1A', '2', '5', '9', '12', '18', '21'];
-    return { origin: pick(pool), dest: 'LTAC', gate: pick(arrivalGates), depLevel: `${wp.altFt || 1350} FT`, isEastDest: false };
+    return { origin: pickOriginForAirWaypoint(wp, seed, avoid), dest: 'LTAC', gate: pick(arrivalGates), depLevel: `${wp.altFt || 1350} FT`, isEastDest: false };
   }
 
   const TOWER = {
@@ -1502,6 +1542,7 @@ html, body {
     isAirportEastOfLTAC,
     pickDepartureLevelForDest,
     pickAutoRouteForWaypoint,
+    AIRPORT_COORDS,
     TOWER,
     RUNWAYS,
     NAVAIDS,
@@ -2738,7 +2779,10 @@ html, body {
         ? unitType
         : (AIRPORT.AIRCRAFT_TYPE_MAP[cfg.aircraftType] ? cfg.aircraftType : (rules === 'VFR' ? 'GLF4' : 'B738'));
 
-      const autoRoute = AIRPORT.pickAutoRouteForWaypoint(wp, Math.random());
+      const usedIcaoNow = new Set();
+      for (const other of aircraftMap.values()) { usedIcaoNow.add(other.origin); usedIcaoNow.add(other.dest); }
+      usedIcaoNow.delete('LTAC');
+      const autoRoute = AIRPORT.pickAutoRouteForWaypoint(wp, Math.random(), usedIcaoNow);
       const origin = isVeh ? 'LTAC' : (cfg.origin || autoRoute.origin).toUpperCase();
       const dest = isVeh ? 'LTAC' : (cfg.dest || autoRoute.dest).toUpperCase();
       const gate = isVeh ? '-' : (cfg.gate || autoRoute.gate).toUpperCase();
@@ -4158,9 +4202,16 @@ html, body {
             desiredKt = Math.min(env.rotateKt, upcomingTurnLimitKt);
             accelKtPerSec = 13.0;
           } else {
-            desiredKt = Math.min(env.cruiseKt, upcomingTurnLimitKt);
-            accelKtPerSec = 8.5;
-            decelKtPerSec = 40;
+            // Terminal alan hız kademesi: 2200 FT üstünde seyir hızı, 1500 FT ve altında pattern hızı,
+            // arası yumuşak geçiş. Yavaşlama/hızlanma gerçekçi (1-2.5 kt/sn); sadece dönüş limiti
+            // gerektiriyorsa sert frenleme uygulanır.
+            const altFtNow = ac.z * M_TO_FT;
+            const tAlt = Math.max(0, Math.min(1, (altFtNow - 1500) / 700));
+            const patternKt = Math.min(env.cruiseKt, env.patternTurnKt || env.cruiseKt);
+            const scheduleKt = patternKt + (env.cruiseKt - patternKt) * tAlt;
+            desiredKt = Math.min(scheduleKt, upcomingTurnLimitKt);
+            accelKtPerSec = 2.2;
+            decelKtPerSec = upcomingTurnLimitKt < scheduleKt ? 40 : 2.4;
           }
         }
 
@@ -4587,22 +4638,7 @@ html, body {
       atis.qnh = rnd(990, 1120);
       const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
       // Meydan planı: kalkışlar hep farklı yere, gelenler hep farklı yerden, 10 NM konumları coğrafyaya uygun
-      const AIRPORT_TABLE = {
-        LTAF: [36.98, 35.28], LTAH: [38.73, 30.60], LTAI: [36.90, 30.80], LTAJ: [36.95, 37.48],
-        LTAL: [41.31, 33.80], LTAN: [37.98, 32.56], LTAP: [40.83, 35.52], LTAR: [39.81, 36.90],
-        LTAS: [41.51, 32.09], LTAT: [38.43, 38.09], LTAU: [38.77, 35.50], LTAV: [40.49, 34.99],
-        LTAW: [40.31, 36.37], LTAY: [37.79, 29.70], LTAZ: [38.77, 34.53], LTBF: [39.62, 27.93],
-        LTBG: [40.32, 27.98], LTBH: [40.14, 26.43], LTBI: [39.78, 30.58], LTBJ: [38.29, 27.16],
-        LTBO: [38.68, 29.47], LTBQ: [40.74, 30.08], LTBR: [40.26, 29.56], LTBS: [36.71, 28.79],
-        LTBU: [41.14, 27.92], LTBV: [37.14, 27.67], LTBZ: [39.11, 30.13], LTCA: [38.61, 39.29],
-        LTCB: [40.97, 38.08], LTCC: [37.89, 40.20], LTCD: [39.71, 39.52], LTCE: [39.96, 41.17],
-        LTCF: [40.56, 43.12], LTCG: [40.99, 39.79], LTCH: [39.98, 43.88], LTCI: [38.46, 43.33],
-        LTCJ: [37.93, 41.12], LTCK: [38.75, 41.66], LTCL: [37.97, 41.84], LTCM: [42.02, 35.07],
-        LTCN: [37.54, 36.95], LTCO: [39.65, 43.03], LTCP: [37.73, 38.47], LTCR: [37.22, 40.63],
-        LTCS: [37.45, 38.90], LTCU: [38.86, 40.59], LTCV: [37.36, 42.06], LTDA: [36.36, 36.28],
-        LTFC: [37.86, 30.37], LTFD: [39.55, 27.00], LTFE: [37.25, 27.66], LTFG: [36.30, 32.30],
-        LTFH: [41.25, 36.57], LTFJ: [40.90, 29.31], LTFM: [41.26, 28.74], LTFO: [40.90, 40.86]
-      };
+      const AIRPORT_TABLE = AIRPORT.AIRPORT_COORDS;
       const LONG_APPROACH = ['LTFE', 'LTFC', 'LTAI', 'LTCM', 'LTCG', 'LTBS', 'LTAS', 'LTAL', 'LTAH', 'LTAN', 'LTAY'];
       const shuffle = (list) => {
         const a = list.slice();
@@ -9688,7 +9724,7 @@ html, body {
         const p = projectWorldToScreen(ac.rx - Math.cos(ac.rHeading) * len * visualScale, ac.rz + top * visualScale, ac.ry - Math.sin(ac.rHeading) * len * visualScale, viewProj);
         ac._beacon.classList.toggle('air', ac.rz > 4);
         ac._beacon.style.display = p && (ac.rz <= 4 || ac._dw) ? 'block' : 'none';
-        if (p) { ac._beacon.style.left = `${p.sx}px`; ac._beacon.style.top = `${p.sy}px`; }
+        if (p) { ac._beacon.style.left = `${Math.round(p.sx)}px`; ac._beacon.style.top = `${Math.round(p.sy)}px`; }
       }
       if (showCallsignTags) {
         if (!ac._domEl) {

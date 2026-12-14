@@ -1085,6 +1085,19 @@ html, body {
 .strip-cat-assign-box { display: none !important; }
 #btnBackHub, #hoverNodeBadge { display: none !important; }
 #topAtisSummary { display: none !important; }
+
+/* KISAYOL LİSTESİ (sağ üst, küçük) */
+.help-btn { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%;
+  background: rgba(15, 25, 36, 0.92); color: #7dd3fc; border: 1px solid #2e4b66; font: bold 14px var(--font-mono);
+  cursor: pointer; z-index: 40; padding: 0; }
+.help-btn:hover { background: #12304a; }
+.help-panel { position: absolute; top: 42px; right: 10px; width: 262px; z-index: 40; background: rgba(11, 20, 29, 0.96);
+  border: 1px solid #2e4b66; border-radius: 8px; padding: 8px 10px; font: 11px/1.55 var(--font-mono); color: #cbd5e1; }
+.help-panel.hidden { display: none; }
+.help-panel h4 { margin: 0 0 4px; font-size: 11px; color: #7dd3fc; letter-spacing: 0.5px; }
+.help-panel div.row { display: flex; gap: 8px; }
+.help-panel kbd { min-width: 62px; display: inline-block; color: #fde047; }
+
 </style>
 </head>
 <body>
@@ -1149,6 +1162,22 @@ html, body {
       </div>
     </div>
 
+    <button type="button" class="help-btn" id="btnHelpKeys" title="Kısayollar (?)">?</button>
+    <div class="help-panel hidden" id="helpPanel">
+      <h4>KISAYOLLAR</h4>
+      <div class="row"><kbd>T</kbd> TAXI</div>
+      <div class="row"><kbd>F</kbd> FLY</div>
+      <div class="row"><kbd>H</kbd> HOLD</div>
+      <div class="row"><kbd>G</kbd> IŞINLA</div>
+      <div class="row"><kbd>DEL</kbd> Uçağı kaldır (KILL)</div>
+      <div class="row"><kbd>Backspace</kbd> Son rota noktasını sil</div>
+      <div class="row"><kbd>Ctrl+Z</kbd> Geri al</div>
+      <div class="row"><kbd>Esc</kbd> Seçimi bırak</div>
+      <div class="row"><kbd>Tekerlek</kbd> Yakınlaştır</div>
+      <div class="row"><kbd>Sağ/Orta tık</kbd> Haritayı kaydır</div>
+      <div class="row"><kbd>Shift+Tık</kbd> Serbest rota noktası</div>
+      <div class="row"><kbd>?</kbd> Bu listeyi aç/kapat</div>
+    </div>
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- FLOATING REWIND & FULL SCENARIO REPLAY BAR -->
@@ -1669,24 +1698,64 @@ html, body {
     return levels[idx];
   }
 
-  function pickAutoRouteForWaypoint(wp, seed = Math.random()) {
+
+  // Türkiye meydanlarının yaklaşık koordinatları (enlem, boylam) — varış/kalkış meydanı seçimi için
+  const AIRPORT_COORDS = {
+    LTAF: [36.98, 35.28], LTAH: [38.73, 30.60], LTAI: [36.90, 30.80], LTAJ: [36.95, 37.48],
+    LTAL: [41.31, 33.80], LTAN: [37.98, 32.56], LTAP: [40.83, 35.52], LTAR: [39.81, 36.90],
+    LTAS: [41.51, 32.09], LTAT: [38.43, 38.09], LTAU: [38.77, 35.50], LTAV: [40.49, 34.99],
+    LTAW: [40.31, 36.37], LTAY: [37.79, 29.70], LTAZ: [38.77, 34.53], LTBF: [39.62, 27.93],
+    LTBG: [40.32, 27.98], LTBH: [40.14, 26.43], LTBI: [39.78, 30.58], LTBJ: [38.29, 27.16],
+    LTBO: [38.68, 29.47], LTBQ: [40.74, 30.08], LTBR: [40.26, 29.56], LTBS: [36.71, 28.79],
+    LTBU: [41.14, 27.92], LTBV: [37.14, 27.67], LTBZ: [39.11, 30.13], LTCA: [38.61, 39.29],
+    LTCB: [40.97, 38.08], LTCC: [37.89, 40.20], LTCD: [39.71, 39.52], LTCE: [39.96, 41.17],
+    LTCF: [40.56, 43.12], LTCG: [40.99, 39.79], LTCH: [39.98, 43.88], LTCI: [38.46, 43.33],
+    LTCJ: [37.93, 41.12], LTCK: [38.75, 41.66], LTCL: [37.97, 41.84], LTCM: [42.02, 35.07],
+    LTCN: [37.54, 36.95], LTCO: [39.65, 43.03], LTCP: [37.73, 38.47], LTCR: [37.22, 40.63],
+    LTCS: [37.45, 38.90], LTCU: [38.86, 40.59], LTCV: [37.36, 42.06], LTDA: [36.36, 36.28],
+    LTFC: [37.86, 30.37], LTFD: [39.55, 27.00], LTFE: [37.25, 27.66], LTFG: [36.30, 32.30],
+    LTFH: [41.25, 36.57], LTFJ: [40.90, 29.31], LTFM: [41.26, 28.74], LTFO: [40.90, 40.86]
+  };
+  const LONG_APPROACH_ICAOS = ['LTFE', 'LTFC', 'LTAI', 'LTCM', 'LTCG', 'LTBS', 'LTAS', 'LTAL', 'LTAH', 'LTAN', 'LTAY'];
+
+  function bearingFromLTAC(icao) {
+    const p = AIRPORT_COORDS[icao];
+    const toRad = (d) => (d * Math.PI) / 180;
+    const lat1 = toRad(40.128), lat2 = toRad(p[0]), dLon = toRad(p[1] - 32.995);
+    const y = Math.sin(dLon) * Math.cos(lat2);
+    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  }
+  function angDiffDeg(a, b) { return Math.abs((((a - b) % 360) + 540) % 360 - 180); }
+
+  // Hava noktasında doğacak uçağın geldiği meydan: noktanın gerçek yönüne uyan, daha önce kullanılmamış meydan
+  function pickOriginForAirWaypoint(wp, seed, avoid) {
+    const avoidSet = avoid instanceof Set ? avoid : new Set(avoid || []);
+    const spawnBearing = vectorToMagHeading(wp.x, wp.y + 105);
+    const isLong = /^(N|S)_|^(NDW|SDW|NP|SP)_/.test(wp.id || '');
+    const basePool = isLong ? LONG_APPROACH_ICAOS : Object.keys(AIRPORT_COORDS);
+    const maxDiff = isLong ? 90 : 60;
+    let free = basePool.filter((c) => !avoidSet.has(c));
+    if (!free.length) free = basePool.slice();
+    let cand = free.filter((c) => angDiffDeg(bearingFromLTAC(c), spawnBearing) <= maxDiff);
+    if (!cand.length) {
+      cand = free.slice().sort((a, b) => angDiffDeg(bearingFromLTAC(a), spawnBearing) - angDiffDeg(bearingFromLTAC(b), spawnBearing)).slice(0, 3);
+    }
+    return cand[Math.floor(Math.abs(seed) * 9973) % cand.length];
+  }
+
+  function pickAutoRouteForWaypoint(wp, seed = Math.random(), avoid = null) {
     const pick = (arr) => arr[Math.floor(seed * 9973) % arr.length];
     if (!wp || wp.type === 'ground') {
       const gate = wp && wp.category === 'stand' ? wp.id.replace(/^S/, '') : 'G01';
-      const dest = pick(ICAO_SECTORS.ALL);
+      const avoidSetG = avoid instanceof Set ? avoid : new Set(avoid || []);
+      const destPool = Object.keys(AIRPORT_COORDS).filter((c) => !avoidSetG.has(c));
+      const dest = pick(destPool.length ? destPool : ICAO_SECTORS.ALL);
       const depLevel = pickDepartureLevelForDest(dest, (seed * 7 + 0.37) % 1);
       return { origin: 'LTAC', dest, gate, depLevel, isEastDest: isAirportEastOfLTAC(dest) };
     }
-    let pool = ICAO_SECTORS.ALL;
-    const ax = Math.abs(wp.x);
-    const ay = Math.abs(wp.y + 105);
-    if (ay > ax * 0.72) {
-      pool = wp.y > 0 ? ICAO_SECTORS.BOTTOM_EAST : ICAO_SECTORS.TOP_WEST;
-    } else {
-      pool = wp.x < 0 ? ICAO_SECTORS.LEFT_SW : ICAO_SECTORS.RIGHT_NORTH;
-    }
     const arrivalGates = ['103', '106', '110', '114', '118', '201', '204', '1A', '2', '5', '9', '12', '18', '21'];
-    return { origin: pick(pool), dest: 'LTAC', gate: pick(arrivalGates), depLevel: `${wp.altFt || 1350} FT`, isEastDest: false };
+    return { origin: pickOriginForAirWaypoint(wp, seed, avoid), dest: 'LTAC', gate: pick(arrivalGates), depLevel: `${wp.altFt || 1350} FT`, isEastDest: false };
   }
 
   const TOWER = {
@@ -1759,7 +1828,7 @@ html, body {
     { id: 'C', label: 'C', width: 24, points: [[120, -210], [-30, -135], [-230, 0]], labelPositions: [[-65, -108]] },
     { id: 'C1', label: 'C1', width: 24, points: [[-230, 0], [-80, 210], [225, 565]], labelPositions: [[-155, 105]] },
     { id: 'AP1_2_LANE', label: '', width: 22, points: [[225, 565], [-330, 995]], labelPositions: [] },
-    { id: 'K2', label: 'AR', width: 22, points: [[320, 210], [320, 330]], labelPositions: [[320, 270]] },
+    { id: 'K2', label: 'AB', width: 22, points: [[320, 210], [320, 330]], labelPositions: [[320, 270]] },
     { id: 'B2', label: 'AC', width: 20, points: [[320, 265], [65, 378]], labelPositions: [[195, 318]] },
     { id: 'K1', label: 'AA', width: 22, points: [[600, 210], [600, 330]], labelPositions: [[600, 270]] },
     { id: 'AP3_E', label: 'B2', width: 22, points: [[880, 210], [810, 330]], labelPositions: [[845, 270]] },
@@ -2287,7 +2356,7 @@ html, body {
   });
 
   // --- APRON 3: STANDS 22..15 + PUSHBACK POINTS (Shifted East x=320..810, Zero Overlap with Apron 1/2!) ---
-  addGround('K2_MID', 'AR', 320, 270, 'apron');
+  addGround('K2_MID', 'AB', 320, 270, 'apron');
   addGround('B2_MID', 'AC', 195, 318, 'apron');
   addGround('K1_MID', 'AA', 600, 270, 'apron');
   addGround('B2R_MID', 'B2', 845, 270, 'apron');
@@ -2573,6 +2642,7 @@ html, body {
     isAirportEastOfLTAC,
     pickDepartureLevelForDest,
     pickAutoRouteForWaypoint,
+    AIRPORT_COORDS,
     TOWER,
     RUNWAYS,
     NAVAIDS,
@@ -3809,7 +3879,10 @@ html, body {
         ? unitType
         : (AIRPORT.AIRCRAFT_TYPE_MAP[cfg.aircraftType] ? cfg.aircraftType : (rules === 'VFR' ? 'GLF4' : 'B738'));
 
-      const autoRoute = AIRPORT.pickAutoRouteForWaypoint(wp, Math.random());
+      const usedIcaoNow = new Set();
+      for (const other of aircraftMap.values()) { usedIcaoNow.add(other.origin); usedIcaoNow.add(other.dest); }
+      usedIcaoNow.delete('LTAC');
+      const autoRoute = AIRPORT.pickAutoRouteForWaypoint(wp, Math.random(), usedIcaoNow);
       const origin = isVeh ? 'LTAC' : (cfg.origin || autoRoute.origin).toUpperCase();
       const dest = isVeh ? 'LTAC' : (cfg.dest || autoRoute.dest).toUpperCase();
       const gate = isVeh ? '-' : (cfg.gate || autoRoute.gate).toUpperCase();
@@ -5229,9 +5302,16 @@ html, body {
             desiredKt = Math.min(env.rotateKt, upcomingTurnLimitKt);
             accelKtPerSec = 13.0;
           } else {
-            desiredKt = Math.min(env.cruiseKt, upcomingTurnLimitKt);
-            accelKtPerSec = 8.5;
-            decelKtPerSec = 40;
+            // Terminal alan hız kademesi: 2200 FT üstünde seyir hızı, 1500 FT ve altında pattern hızı,
+            // arası yumuşak geçiş. Yavaşlama/hızlanma gerçekçi (1-2.5 kt/sn); sadece dönüş limiti
+            // gerektiriyorsa sert frenleme uygulanır.
+            const altFtNow = ac.z * M_TO_FT;
+            const tAlt = Math.max(0, Math.min(1, (altFtNow - 1500) / 700));
+            const patternKt = Math.min(env.cruiseKt, env.patternTurnKt || env.cruiseKt);
+            const scheduleKt = patternKt + (env.cruiseKt - patternKt) * tAlt;
+            desiredKt = Math.min(scheduleKt, upcomingTurnLimitKt);
+            accelKtPerSec = 2.2;
+            decelKtPerSec = upcomingTurnLimitKt < scheduleKt ? 40 : 2.4;
           }
         }
 
@@ -5658,22 +5738,7 @@ html, body {
       atis.qnh = rnd(990, 1120);
       const TYPES = ['GLF4', 'GLF5', 'BE20', 'BE40', 'DH8D', 'C172'];
       // Meydan planı: kalkışlar hep farklı yere, gelenler hep farklı yerden, 10 NM konumları coğrafyaya uygun
-      const AIRPORT_TABLE = {
-        LTAF: [36.98, 35.28], LTAH: [38.73, 30.60], LTAI: [36.90, 30.80], LTAJ: [36.95, 37.48],
-        LTAL: [41.31, 33.80], LTAN: [37.98, 32.56], LTAP: [40.83, 35.52], LTAR: [39.81, 36.90],
-        LTAS: [41.51, 32.09], LTAT: [38.43, 38.09], LTAU: [38.77, 35.50], LTAV: [40.49, 34.99],
-        LTAW: [40.31, 36.37], LTAY: [37.79, 29.70], LTAZ: [38.77, 34.53], LTBF: [39.62, 27.93],
-        LTBG: [40.32, 27.98], LTBH: [40.14, 26.43], LTBI: [39.78, 30.58], LTBJ: [38.29, 27.16],
-        LTBO: [38.68, 29.47], LTBQ: [40.74, 30.08], LTBR: [40.26, 29.56], LTBS: [36.71, 28.79],
-        LTBU: [41.14, 27.92], LTBV: [37.14, 27.67], LTBZ: [39.11, 30.13], LTCA: [38.61, 39.29],
-        LTCB: [40.97, 38.08], LTCC: [37.89, 40.20], LTCD: [39.71, 39.52], LTCE: [39.96, 41.17],
-        LTCF: [40.56, 43.12], LTCG: [40.99, 39.79], LTCH: [39.98, 43.88], LTCI: [38.46, 43.33],
-        LTCJ: [37.93, 41.12], LTCK: [38.75, 41.66], LTCL: [37.97, 41.84], LTCM: [42.02, 35.07],
-        LTCN: [37.54, 36.95], LTCO: [39.65, 43.03], LTCP: [37.73, 38.47], LTCR: [37.22, 40.63],
-        LTCS: [37.45, 38.90], LTCU: [38.86, 40.59], LTCV: [37.36, 42.06], LTDA: [36.36, 36.28],
-        LTFC: [37.86, 30.37], LTFD: [39.55, 27.00], LTFE: [37.25, 27.66], LTFG: [36.30, 32.30],
-        LTFH: [41.25, 36.57], LTFJ: [40.90, 29.31], LTFM: [41.26, 28.74], LTFO: [40.90, 40.86]
-      };
+      const AIRPORT_TABLE = AIRPORT.AIRPORT_COORDS;
       const LONG_APPROACH = ['LTFE', 'LTFC', 'LTAI', 'LTCM', 'LTCG', 'LTBS', 'LTAS', 'LTAL', 'LTAH', 'LTAN', 'LTAY'];
       const shuffle = (list) => {
         const a = list.slice();
@@ -8169,7 +8234,8 @@ html, body {
     return {
       rain: { x: cx + 75 - 30, y: cy - 75 - 36, w: 30, h: 30 },
       qnh: { x: cx - 75 - 8 - 92, y: cy + 75 - 54, w: 92, h: 24 },
-      time: { x: cx - 75 - 8 - 92, y: cy + 75 - 24, w: 92, h: 24 }
+      time: { x: cx - 75 - 8 - 92, y: cy + 75 - 24, w: 92, h: 24 },
+      rwy: { x: cx - 75 - 8 - 92, y: cy + 75 - 54 - 24, w: 92, h: 20 }
     };
   }
   function inRect(r, mx, my) { return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h; }
@@ -8651,8 +8717,20 @@ html, body {
     deselectAircraft();
   }
 
+  const helpPanelEl = document.getElementById('helpPanel');
+  document.getElementById('btnHelpKeys').addEventListener('click', () => helpPanelEl.classList.toggle('hidden'));
+
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+    if (e.key === '?') {
+      e.preventDefault();
+      helpPanelEl.classList.toggle('hidden');
+      return;
+    }
+    if (e.key === 'Escape' && !helpPanelEl.classList.contains('hidden')) {
+      helpPanelEl.classList.add('hidden');
+      return;
+    }
     if (e.key === 'Escape') {
       if (placingPuddleMode || placingConstrMode || pickingSpawnPoint) {
         exitSpecialPickModes();
@@ -9040,7 +9118,10 @@ html, body {
     }
 
     // Pick geographic Origin & Destination ICAO + Gate automatically based on waypoint!
-    const route = AIRPORT.pickAutoRouteForWaypoint(wp, Math.random());
+    const usedIcaoUi = new Set();
+    for (const other of renderAcMap.values()) { usedIcaoUi.add(other.origin); usedIcaoUi.add(other.dest); }
+    usedIcaoUi.delete('LTAC');
+    const route = AIRPORT.pickAutoRouteForWaypoint(wp, Math.random(), usedIcaoUi);
     document.getElementById('spOrigin').value = route.origin;
     document.getElementById('spDest').value = route.dest;
     document.getElementById('spGate').value = route.gate;
@@ -10360,6 +10441,26 @@ html, body {
       ctx.font = 'bold 12px Arial';
       ctx.fillText(txt, b.x + b.w / 2, b.y + b.h / 2 + 0.5);
     });
+
+    // Rüzgara göre önerilen pist yönü (03 / 21), kafa ve yan rüzgar bileşenleri
+    const wd = a.windDir ?? 30;
+    const ws = a.windSpeed ?? 0;
+    const hw03 = ws * Math.cos(((wd - 33) * Math.PI) / 180);
+    const xw = Math.abs(ws * Math.sin(((wd - 33) * Math.PI) / 180));
+    const useRwy = hw03 >= 0 ? '03' : '21';
+    const hw = Math.abs(hw03);
+    const rb = lay.rwy;
+    const calm = ws <= 3;
+    ctx.fillStyle = '#f3f4f6';
+    ctx.fillRect(rb.x, rb.y, rb.w, rb.h);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#9ca3af';
+    ctx.strokeRect(rb.x, rb.y, rb.w, rb.h);
+    ctx.fillStyle = '#166534';
+    ctx.font = 'bold 10px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(calm ? 'RWY 03/21 (sakin)' : `RWY ${useRwy} HW${Math.round(hw)} XW${Math.round(xw)}`, rb.x + rb.w / 2, rb.y + rb.h / 2 + 0.5);
     ctx.restore();
   }
 
