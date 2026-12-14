@@ -1092,3 +1092,29 @@ html, body {
 .help-panel div.row { display: flex; gap: 8px; }
 .help-panel kbd { min-width: 62px; display: inline-block; color: #fde047; }
 
+
+/* ---- Oto rota butonu ---- */
+.auto-route-btn {
+  padding: 3px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  background: #12343a; color: #5eead4; border: 1px solid #1f6b66; border-radius: 4px;
+}
+.auto-route-btn:hover { background: #164046; }
+.auto-route-btn.active { background: #0f766e; color: #fff; border-color: #5eead4; animation: autoRoutePulse 1.2s ease-in-out infinite; }
+@keyframes autoRoutePulse { 50% { box-shadow: 0 0 0 3px rgba(94, 234, 212, .35); } }
+
+/* ---- Uçak listesi ---- */
+#acListSearch { width: 100%; margin-bottom: 8px; }
+.ac-list { display: flex; flex-direction: column; gap: 4px; }
+.ac-list-row {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; width: 100%;
+  padding: 7px 9px; cursor: pointer; font: inherit; color: #cbd5e1;
+  background: #101e2b; border: 1px solid #25394d; border-radius: 6px;
+}
+.ac-list-row:hover { background: #162838; border-color: #3b5a78; }
+.ac-list-row.selected { border-color: #38bdf8; background: #12304a; }
+.ac-list-cs { font-weight: 700; color: #e2e8f0; font-size: 13px; }
+.ac-list-sub { font-size: 11px; color: #8aa4bd; grid-column: 1 / -1; }
+.ac-list-state { font-size: 11px; font-weight: 600; color: #7dd3fc; text-align: right; }
+.ac-list-state.air { color: #86efac; }
+.ac-list-state.warn { color: #fca5a5; }
+.ac-list-empty { font-size: 12px; color: #8aa4bd; padding: 8px 2px; }

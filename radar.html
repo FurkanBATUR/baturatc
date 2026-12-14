@@ -4,7 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ATC Yönetici Paneli — Ground & Area Radar (SMR + 10 NM)</title>
-  <link rel="stylesheet" href="radar.css?v=20261216" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1620" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="BATURATC" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <script src="pwa.js?v=20261217" defer></script>
+  <link rel="stylesheet" href="radar.css?v=20261217" />
 </head>
 <body>
   <header class="radar-topbar">
@@ -51,6 +60,7 @@
       <button type="button" class="perm-toggle-btn" id="btnPermBirdsEye" title="Kule ekranında Kuşbakışı (Bird's-Eye) görüş butonuna izin ver / kapat">🔒 Kuşbakışı</button>
       <button class="drawer-toggle-btn" id="btnToggleAtis">🌧 ATIS & HAVA</button>
       <button class="drawer-toggle-btn accent" id="btnToggleSpawn">+ TRAFİK / ARAÇ</button>
+      <button class="drawer-toggle-btn" id="btnToggleAcList" title="Tüm uçak ve araçların listesi">✈ LİSTE (<span id="acListCount">0</span>)</button>
       <a href="./strips.html" id="linkOpenStrips" target="_blank" rel="opener" class="open-tower-link" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.45);" title="Dijital Strip Holder Ekranını Aç">📋 STRİP ↗</a>
       <a href="./tower.html" id="linkOpenTower" target="_blank" class="open-tower-link" title="Kule POV Ekranını Aç">🗼 KULE ↗</a>
     </div>
@@ -219,6 +229,7 @@
       <div class="route-status-box" id="routeStatusBox">
         <div class="route-status-row">
           <span class="route-mode-label" id="routeModeLabel">BEKLEMEDE (YERDE)</span>
+          <button type="button" class="auto-route-btn" id="btnAutoRoute" title="Hedef noktaya tıkla: en kısa taksi rotasını otomatik çiz (sonra TAXI ver)">🧭 OTO ROTA</button>
           <div class="draft-mini-actions hidden" id="draftMiniActions">
             <button type="button" id="btnUndoDraft">↶ Geri</button>
             <button type="button" id="btnClearDraft">Temizle</button>
@@ -401,6 +412,16 @@
       </div>
     </aside>
 
+    <!-- RIGHT DRAWER 3: UÇAK / ARAÇ LİSTESİ -->
+    <aside id="acListDrawer" class="side-drawer hidden">
+      <div class="drawer-header">
+        <h3>✈ UÇAK & ARAÇ LİSTESİ</h3>
+        <button class="icon-close-btn" data-close="acListDrawer">✕</button>
+      </div>
+      <input type="text" id="acListSearch" placeholder="Çağrı işareti ara…" autocomplete="off" />
+      <div class="ac-list" id="acListBody"></div>
+    </aside>
+
     <!-- RIGHT DRAWER 2: SPAWN AIRCRAFT (WITH MODEL SELECTOR & AUTO GEOGRAPHIC ICAO), VEHICLES & PEOPLE -->
     <aside id="spawnDrawer" class="side-drawer hidden">
       <div class="drawer-header">
@@ -489,7 +510,8 @@
     </aside>
   </main>
 
-  <script src="engine.js?v=20261216"></script>
-  <script src="radar.js?v=20261216"></script>
+  <script src="engine.js?v=20261217"></script>
+  <script src="taxi-route.js?v=20261217"></script>
+  <script src="radar.js?v=20261217"></script>
 </body>
 </html>

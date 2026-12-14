@@ -910,7 +910,11 @@
   // North Apron 5 connector N5 -> entering 21R (y=-210) heading South (+PI/2)
   setEntryHeading('N5_1', Math.PI / 2, '21R');
 
+  // Yer zincirleri: taksi rotası hesaplayıcısı (taxi-route.js) bağlantı grafiğini buradan kurar.
+  const GROUND_CHAINS = [];
+
   function addSubNodesAlongChain(idList, categoryOverride, isHoldConnector, rwySide) {
+    if (_TMP_WP[idList[0]] && _TMP_WP[idList[0]].type !== 'air') GROUND_CHAINS.push(idList.slice());
     for (let i = 0; i < idList.length - 1; i++) {
       const a = _TMP_WP[idList[i]];
       const b = _TMP_WP[idList[i + 1]];
@@ -1088,6 +1092,7 @@
     PATTERN_LINES,
     WAYPOINTS,
     WAYPOINT_MAP,
+    GROUND_CHAINS,
     vectorToMagHeading,
     magHeadingToVector
   };

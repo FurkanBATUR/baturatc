@@ -10,6 +10,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BATURATC</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1620" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="BATURATC" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <script src="pwa.js?v=20261217" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
@@ -227,6 +236,32 @@
     }
     .role-card:hover .enter-btn { color: var(--accent-text); }
 
+    .app-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .install-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--text-soft); }
+    .install-btn {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--teal-text);
+      background: var(--teal-bg);
+      border: 1px solid var(--teal-line);
+    }
+    .install-btn:hover { background: var(--teal-bg-h); border-color: var(--teal-line-h); }
+
     button:focus-visible, a:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
@@ -320,7 +355,15 @@
         <span class="enter-btn">Çift Ekran Aç →</span>
       </a>
     </div>
-  </div>
+
+  <footer class="app-footer">
+    <div class="install-box" id="installBox" hidden>
+      <button type="button" class="install-btn" id="btnInstallApp" hidden>📲 Uygulama olarak yükle</button>
+      <span id="installHint" hidden>📲 Telefona eklemek için tarayıcıda <b>Paylaş</b> ➔ <b>Ana Ekrana Ekle</b> seçin; tam ekran açılır.</span>
+    </div>
+    <span>BATURATC <span id="appVersion"></span></span>
+  </footer>
+</div>
 
   <script>
     function cleanCode(v) {

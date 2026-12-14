@@ -61,6 +61,7 @@
 
   let selectedAircraftId = null;
   let draftRoute = [];
+  let autoRouteMode = false; // OTO ROTA: sıradaki hedef tıklaması en kısa taksi rotasını çizer
   let hoveredWaypoint = null;
   let hoveredAircraftId = null;
   let pickingSpawnPoint = false;
@@ -695,11 +696,45 @@
   // ============================================================================
   // SELECTION & COMPLETE FLIGHT STRIP PANEL
   // ============================================================================
+  // ---------- OTO ROTA (taxi-route.js) ----------
+  function setAutoRouteMode(on) {
+    autoRouteMode = !!on;
+    const b = document.getElementById('btnAutoRoute');
+    if (b) {
+      b.classList.toggle('active', autoRouteMode);
+      b.textContent = autoRouteMode ? '🧭 HEDEFE TIKLA…' : '🧭 OTO ROTA';
+    }
+  }
+
+  document.getElementById('btnAutoRoute').addEventListener('click', () => {
+    if (!selectedAircraftId) return;
+    if (!window.TAXI_ROUTE) { showToast('Oto rota modülü yüklenemedi (taxi-route.js).', true); return; }
+    const ac = renderAcMap.get(selectedAircraftId);
+    if (!ac) return;
+    if (SIM.isGroundVehicleUnit(ac.unitType)) { showToast('Oto rota şimdilik sadece uçaklar için.', true); return; }
+    if (ac.z > 2.5) { showToast('Oto rota yerdeki uçaklar için (taksi).', true); return; }
+    if (autoRouteMode) { setAutoRouteMode(false); return; }
+    setAutoRouteMode(true);
+    showToast('Hedef nokta seçin (stand, taksi veya pist noktası); rota otomatik çizilir, sonra TAXI verin.');
+  });
+
+  function applyAutoRoute(destId) {
+    setAutoRouteMode(false);
+    const ac = renderAcMap.get(selectedAircraftId);
+    if (!ac || !window.TAXI_ROUTE) return;
+    const res = window.TAXI_ROUTE.findRoute(ac.x, ac.y, ac.headingRad, destId);
+    if (res.error) { showToast(res.error, true); return; }
+    draftRoute = res.ids.slice();
+    syncSelectedAircraftPanel(true);
+    showToast(`🧭 Rota hazır: ${res.ids.length} nokta, yaklaşık ${res.lengthM} m. Şimdi TAXI verin.`);
+  }
+
   function selectAircraft(acId) {
     const isNewSelection = selectedAircraftId !== acId;
     selectedAircraftId = acId;
     if (isNewSelection) {
       draftRoute = [];
+      setAutoRouteMode(false);
     }
     aircraftPanel.classList.remove('hidden');
     syncSelectedAircraftPanel(!isNewSelection);
@@ -709,6 +744,7 @@
   function deselectAircraft() {
     selectedAircraftId = null;
     draftRoute = [];
+    setAutoRouteMode(false);
     aircraftPanel.classList.add('hidden');
     renderStripBay();
   }
@@ -1671,6 +1707,11 @@
       return;
     }
 
+    if (autoRouteMode && selectedAircraftId && hitWp && (!hitAcId || hitAcId === selectedAircraftId)) {
+      applyAutoRoute(hitWp.id);
+      return;
+    }
+
     if (selectedAircraftId && hitWp && (!hitAcId || hitAcId === selectedAircraftId)) {
       if (draftRoute[draftRoute.length - 1] !== hitWp.id) {
         draftRoute.push(hitWp.id);
@@ -1766,13 +1807,115 @@
   const atisDrawer = document.getElementById('atisDrawer');
   const spawnDrawer = document.getElementById('spawnDrawer');
 
+  const acListDrawer = document.getElementById('acListDrawer');
+
   document.getElementById('btnToggleAtis').addEventListener('click', () => {
     spawnDrawer.classList.add('hidden');
+    acListDrawer.classList.add('hidden');
     atisDrawer.classList.toggle('hidden');
   });
 
+  document.getElementById('btnToggleAcList').addEventListener('click', () => {
+    atisDrawer.classList.add('hidden');
+    spawnDrawer.classList.add('hidden');
+    acListDrawer.classList.toggle('hidden');
+    if (!acListDrawer.classList.contains('hidden')) renderAcList();
+  });
+
+  // ---------- UÇAK / ARAÇ LİSTESİ ----------
+  const acListBody = document.getElementById('acListBody');
+  const acListSearch = document.getElementById('acListSearch');
+  const acListCount = document.getElementById('acListCount');
+  const AC_CMD_TR = {
+    IDLE: 'BEKLEMEDE', TAXI: 'TAKSİ', PUSHBACK: 'PUSHBACK', LINEUP: 'LINE UP', FLY: 'UÇUŞ',
+    HOLD: 'HOLD', ORBIT: 'ORBIT', ORBIT_L: 'ORBIT ↺', ORBIT_R: 'ORBIT ↻', HOVER: 'HOVER', VLAND: 'V-LAND', CRASHED: 'KAZA'
+  };
+
+  function acStateInfo(ac) {
+    if (ac.crashed || ac.activeCommand === 'CRASHED') return { txt: 'KAZA', cls: 'warn' };
+    if (ac.taxiYielding) return { txt: 'TAKSİ BEKLİYOR', cls: '' };
+    const base = AC_CMD_TR[ac.activeCommand] || String(ac.activeCommand || 'BEKLEMEDE');
+    if (ac.z > 2.5) return { txt: `HAVADA • ${Math.round(ac.altFt || 0)} FT`, cls: 'air' };
+    if (ac.linedUpRunway) return { txt: `${ac.linedUpRunway} HİZALI`, cls: '' };
+    return { txt: base, cls: '' };
+  }
+
+  const acListRows = new Map(); // id -> { row, cs, state, sub }
+
+  function getAcListRow(id) {
+    let e = acListRows.get(id);
+    if (e) return e;
+    const row = document.createElement('button');
+    row.type = 'button';
+    const cs = document.createElement('span');
+    cs.className = 'ac-list-cs';
+    const state = document.createElement('span');
+    const sub = document.createElement('span');
+    sub.className = 'ac-list-sub';
+    row.append(cs, state, sub);
+    row.addEventListener('click', () => {
+      const cur = renderAcMap.get(id);
+      if (!cur) return;
+      selectAircraft(id);
+      camera.x = cur.x;
+      camera.y = cur.y;
+    });
+    e = { row, cs, state, sub };
+    acListRows.set(id, e);
+    return e;
+  }
+
+  function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+
+  // Satırları yerinde günceller (dokunuş sırasında DOM yenilenip tıklama kaçmasın diye)
+  function renderAcList() {
+    if (acListDrawer.classList.contains('hidden')) return;
+    const q = acListSearch.value.trim().toUpperCase();
+    const rows = Array.from(renderAcMap.values())
+      .filter((ac) => !q || String(ac.callsign || '').toUpperCase().includes(q))
+      .sort((a, b) => String(a.callsign || '').localeCompare(String(b.callsign || '')));
+
+    let emptyEl = acListBody.querySelector('.ac-list-empty');
+    if (!rows.length) {
+      acListRows.forEach((e) => e.row.remove());
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'ac-list-empty';
+        acListBody.appendChild(emptyEl);
+      }
+      setText(emptyEl, q ? 'Eşleşen çağrı işareti yok.' : 'Şu an trafik yok.');
+      return;
+    }
+    if (emptyEl) emptyEl.remove();
+
+    const keep = new Set();
+    rows.forEach((ac, i) => {
+      keep.add(ac.id);
+      const e = getAcListRow(ac.id);
+      const isVeh = SIM.isGroundVehicleUnit(ac.unitType);
+      const st = acStateInfo(ac);
+      e.row.className = 'ac-list-row' + (ac.id === selectedAircraftId ? ' selected' : '');
+      setText(e.cs, (isVeh ? '🚜 ' : '') + (ac.callsign || '—'));
+      e.state.className = 'ac-list-state ' + st.cls;
+      setText(e.state, st.txt);
+      setText(e.sub, isVeh
+        ? `${ac.unitType || 'Araç'} • ${Math.round(ac.speedKt || 0)} KT`
+        : `${ac.aircraftType || '-'} • Gate: ${ac.gate || '-'} • ${Math.round(ac.speedKt || 0)} KT`);
+      if (acListBody.children[i] !== e.row) acListBody.insertBefore(e.row, acListBody.children[i] || null);
+    });
+    acListRows.forEach((e, id) => {
+      if (!keep.has(id)) { e.row.remove(); if (!renderAcMap.has(id)) acListRows.delete(id); }
+    });
+  }
+  acListSearch.addEventListener('input', renderAcList);
+  setInterval(() => {
+    acListCount.textContent = String(renderAcMap.size);
+    renderAcList();
+  }, 700);
+
   document.getElementById('btnToggleSpawn').addEventListener('click', () => {
     atisDrawer.classList.add('hidden');
+    acListDrawer.classList.add('hidden');
     spawnDrawer.classList.toggle('hidden');
     if (!spawnDrawer.classList.contains('hidden')) {
       refreshSpawnAutoFields();
