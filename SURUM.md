@@ -1,8 +1,11 @@
 # BATURATC sürüm notları
 
-Güncel sürüm: **v1.1.0** (15 Aralık 2026)
+Güncel sürüm: **v1.1.1** (15 Aralık 2026)
 
 ## Sürümler
+
+### v1.1.1
+- Radar uçak listesi minimal hale getirildi: Havada / Yerde / Follow Me & Araç grupları, kalkış (🛫) ve varış (🛬) simgesi.
 
 ### v1.1.0
 - Kule: mobilde iki parmakla zoom, parmakların ortasına doğru çalışır.

@@ -1826,33 +1826,79 @@
   const acListBody = document.getElementById('acListBody');
   const acListSearch = document.getElementById('acListSearch');
   const acListCount = document.getElementById('acListCount');
-  const AC_CMD_TR = {
-    IDLE: 'BEKLEMEDE', TAXI: 'TAKSİ', PUSHBACK: 'PUSHBACK', LINEUP: 'LINE UP', FLY: 'UÇUŞ',
-    HOLD: 'HOLD', ORBIT: 'ORBIT', ORBIT_L: 'ORBIT ↺', ORBIT_R: 'ORBIT ↻', HOVER: 'HOVER', VLAND: 'V-LAND', CRASHED: 'KAZA'
+  const AC_CMD_SHORT = {
+    IDLE: 'bekle', TAXI: 'taksi', PUSHBACK: 'pushback', LINEUP: 'line up', FLY: 'uçuş', HOLD: 'hold',
+    ORBIT: 'orbit', ORBIT_L: 'orbit', ORBIT_R: 'orbit', HOVER: 'hover', VLAND: 'v-land', CRASHED: 'kaza'
+  };
+
+  // Uçuşun yönü: önce strip kategorisi, yoksa kalkış/varış havalimanından
+  function acFlightDir(ac) {
+    if (ac.stripCategory === 'DEP') return 'DEP';
+    if (ac.stripCategory === 'ARR') return 'ARR';
+    const o = String(ac.origin || 'LTAC').toUpperCase();
+    const d = String(ac.dest || 'LTAC').toUpperCase();
+    if (o === 'LTAC' && d !== 'LTAC') return 'DEP';
+    if (d === 'LTAC' && o !== 'LTAC') return 'ARR';
+    return '';
+  }
+  const AC_DIR_ICON = {
+    DEP: { ch: '▲', cls: 'dep', tip: 'Kalkış uçuşu' },
+    ARR: { ch: '▼', cls: 'arr', tip: 'Varış (iniş) uçuşu' }
   };
 
   function acStateInfo(ac) {
-    if (ac.crashed || ac.activeCommand === 'CRASHED') return { txt: 'KAZA', cls: 'warn' };
-    if (ac.taxiYielding) return { txt: 'TAKSİ BEKLİYOR', cls: '' };
-    const base = AC_CMD_TR[ac.activeCommand] || String(ac.activeCommand || 'BEKLEMEDE');
-    if (ac.z > 2.5) return { txt: `HAVADA • ${Math.round(ac.altFt || 0)} FT`, cls: 'air' };
-    if (ac.linedUpRunway) return { txt: `${ac.linedUpRunway} HİZALI`, cls: '' };
-    return { txt: base, cls: '' };
+    if (ac.crashed || ac.activeCommand === 'CRASHED') return { txt: 'kaza', cls: 'warn' };
+    if (ac.z > 2.5) return { txt: `${Math.round(ac.altFt || 0)} ft`, cls: 'air' };
+    if (ac.taxiYielding) return { txt: 'bekliyor', cls: '' };
+    if (ac.linedUpRunway) return { txt: `${ac.linedUpRunway} hizalı`, cls: '' };
+    return { txt: AC_CMD_SHORT[ac.activeCommand] || String(ac.activeCommand || 'bekle').toLowerCase(), cls: '' };
   }
 
-  const acListRows = new Map(); // id -> { row, cs, state, sub }
+  function acGroupKey(ac) {
+    if (SIM.isGroundVehicleUnit(ac.unitType)) return 'veh';
+    return ac.z > 2.5 ? 'air' : 'ground';
+  }
+
+  const AC_GROUPS = [
+    { key: 'air', title: 'HAVADA' },
+    { key: 'ground', title: 'YERDE' },
+    { key: 'veh', title: 'FOLLOW ME & ARAÇ' }
+  ];
+  const acGroupEls = {};
+  const acGroupCollapsed = {};
+  AC_GROUPS.forEach((g) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'ac-grp';
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'ac-grp-head';
+    const body = document.createElement('div');
+    body.className = 'ac-grp-body';
+    head.addEventListener('click', () => { acGroupCollapsed[g.key] = !acGroupCollapsed[g.key]; renderAcList(); });
+    wrap.append(head, body);
+    acListBody.appendChild(wrap);
+    acGroupEls[g.key] = { wrap, head, body };
+  });
+  const acListEmpty = document.createElement('div');
+  acListEmpty.className = 'ac-list-empty';
+  acListEmpty.style.display = 'none';
+  acListBody.appendChild(acListEmpty);
+
+  const acListRows = new Map(); // id -> { row, dir, cs, type, state }
 
   function getAcListRow(id) {
     let e = acListRows.get(id);
     if (e) return e;
     const row = document.createElement('button');
     row.type = 'button';
+    const dir = document.createElement('span');
+    dir.className = 'ac-row-dir';
     const cs = document.createElement('span');
-    cs.className = 'ac-list-cs';
+    cs.className = 'ac-row-cs';
+    const type = document.createElement('span');
+    type.className = 'ac-row-type';
     const state = document.createElement('span');
-    const sub = document.createElement('span');
-    sub.className = 'ac-list-sub';
-    row.append(cs, state, sub);
+    row.append(dir, cs, type, state);
     row.addEventListener('click', () => {
       const cur = renderAcMap.get(id);
       if (!cur) return;
@@ -1860,7 +1906,7 @@
       camera.x = cur.x;
       camera.y = cur.y;
     });
-    e = { row, cs, state, sub };
+    e = { row, dir, cs, type, state };
     acListRows.set(id, e);
     return e;
   }
@@ -1871,41 +1917,50 @@
   function renderAcList() {
     if (acListDrawer.classList.contains('hidden')) return;
     const q = acListSearch.value.trim().toUpperCase();
-    const rows = Array.from(renderAcMap.values())
+    const list = Array.from(renderAcMap.values())
       .filter((ac) => !q || String(ac.callsign || '').toUpperCase().includes(q))
       .sort((a, b) => String(a.callsign || '').localeCompare(String(b.callsign || '')));
 
-    let emptyEl = acListBody.querySelector('.ac-list-empty');
-    if (!rows.length) {
-      acListRows.forEach((e) => e.row.remove());
-      if (!emptyEl) {
-        emptyEl = document.createElement('div');
-        emptyEl.className = 'ac-list-empty';
-        acListBody.appendChild(emptyEl);
-      }
-      setText(emptyEl, q ? 'Eşleşen çağrı işareti yok.' : 'Şu an trafik yok.');
-      return;
-    }
-    if (emptyEl) emptyEl.remove();
+    const buckets = { air: [], ground: [], veh: [] };
+    list.forEach((ac) => buckets[acGroupKey(ac)].push(ac));
 
     const keep = new Set();
-    rows.forEach((ac, i) => {
-      keep.add(ac.id);
-      const e = getAcListRow(ac.id);
-      const isVeh = SIM.isGroundVehicleUnit(ac.unitType);
-      const st = acStateInfo(ac);
-      e.row.className = 'ac-list-row' + (ac.id === selectedAircraftId ? ' selected' : '');
-      setText(e.cs, (isVeh ? '🚜 ' : '') + (ac.callsign || '—'));
-      e.state.className = 'ac-list-state ' + st.cls;
-      setText(e.state, st.txt);
-      setText(e.sub, isVeh
-        ? `${ac.unitType || 'Araç'} • ${Math.round(ac.speedKt || 0)} KT`
-        : `${ac.aircraftType || '-'} • Gate: ${ac.gate || '-'} • ${Math.round(ac.speedKt || 0)} KT`);
-      if (acListBody.children[i] !== e.row) acListBody.insertBefore(e.row, acListBody.children[i] || null);
+    AC_GROUPS.forEach((g) => {
+      const els = acGroupEls[g.key];
+      const items = buckets[g.key];
+      const collapsed = !!acGroupCollapsed[g.key];
+      els.wrap.style.display = items.length ? '' : 'none';
+      setText(els.head, `${collapsed ? '▸' : '▾'} ${g.title} (${items.length})`);
+      els.body.style.display = collapsed ? 'none' : '';
+      items.forEach((ac, i) => {
+        keep.add(ac.id);
+        const e = getAcListRow(ac.id);
+        const st = acStateInfo(ac);
+        const isVeh = g.key === 'veh';
+        const dir = isVeh ? null : AC_DIR_ICON[acFlightDir(ac)];
+        e.row.className = 'ac-row' + (ac.id === selectedAircraftId ? ' selected' : '');
+        e.row.title = isVeh
+          ? `${ac.callsign || ''} • ${ac.unitType || 'Araç'}`
+          : `${ac.callsign || ''} • ${ac.aircraftType || '-'} • Gate ${ac.gate || '-'} • ${Math.round(ac.speedKt || 0)} kt${dir ? ' • ' + dir.tip : ''}`;
+        e.dir.title = dir ? dir.tip : '';
+        e.dir.className = 'ac-row-dir' + (dir ? ' ' + dir.cls : '');
+        setText(e.dir, isVeh ? '🚜' : (dir ? dir.ch : '·'));
+        setText(e.cs, ac.callsign || '—');
+        setText(e.type, isVeh ? '' : (ac.aircraftType || ''));
+        e.state.className = 'ac-row-state ' + st.cls;
+        setText(e.state, st.txt);
+        if (els.body.children[i] !== e.row) els.body.insertBefore(e.row, els.body.children[i] || null);
+      });
     });
     acListRows.forEach((e, id) => {
       if (!keep.has(id)) { e.row.remove(); if (!renderAcMap.has(id)) acListRows.delete(id); }
     });
+    if (!list.length) {
+      acListEmpty.textContent = q ? 'Eşleşen çağrı işareti yok.' : 'Şu an trafik yok.';
+      acListEmpty.style.display = '';
+    } else {
+      acListEmpty.style.display = 'none';
+    }
   }
   acListSearch.addEventListener('input', renderAcList);
   setInterval(() => {

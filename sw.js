@@ -2,7 +2,7 @@
  * Strateji: önce ağ, ağ yoksa önbellek. Böylece yeni yüklediğin sürüm hemen görünür,
  * internet olmadığında (tek cihaz modu) site yine açılır.
  * Sürümü değiştirince CACHE_VERSION'ı da değiştir (pwa.js içindeki BATURATC_VERSION ile aynı tut). */
-const CACHE_VERSION = 'baturatc-v1.1.0';
+const CACHE_VERSION = 'baturatc-v1.1.1';
 const CORE = [
   './', './index.html', './tower.html', './tower.css', './tower.js',
   './radar.html', './radar.css', './radar.js', './strips.html', './dual.html',
