@@ -3040,15 +3040,15 @@
     const isVeh = SIM.isGroundVehicleUnit(ac.unitType);
     const line1 = ac.callsign || '';
     const line2 = !isVeh ? (ac.aircraftType || '') : '';
-    ctx.font = isVeh ? '8.5px Consolas, monospace' : 'bold 22px Consolas, monospace';
+    ctx.font = isVeh ? '8.5px Consolas, monospace' : 'bold 15px Consolas, monospace';
     const w1 = ctx.measureText(line1).width;
     let w2 = 0;
     if (!isVeh && line2) {
-      ctx.font = '5.5px Consolas, monospace';
+      ctx.font = '11px Consolas, monospace';
       w2 = ctx.measureText(line2).width;
     }
     const w = Math.max(w1, w2) + (isVeh ? 8 : 14);
-    const h = isVeh ? 14 : (line2 ? 36 : 29);
+    const h = isVeh ? 14 : (line2 ? 34 : 23);
     return { line1, line2, w, h, small: isVeh };
   }
 
@@ -3384,7 +3384,7 @@
 
     const VEH_RED = '#ff1a1a';
     ctx.save();
-    ctx.font = isVeh ? '8.5px Consolas, monospace' : 'bold 22px Consolas, monospace';
+    ctx.font = isVeh ? '8.5px Consolas, monospace' : 'bold 15px Consolas, monospace';
 
     // Connect leader line cleanly from aircraft symbol to nearest point on tag box!
     const nearX = Math.max(tagX, Math.min(tagX + boxW, p.sx));
@@ -3417,8 +3417,8 @@
     ctx.fillText(line1, tagX + tX, tagY + (isVeh ? 2.5 : 4));
 
     if (!isVeh && line2) {
-      ctx.font = '5.5px Consolas, monospace';
-      ctx.fillText(line2, tagX + tX, tagY + 26);
+      ctx.font = '11px Consolas, monospace';
+      ctx.fillText(line2, tagX + tX, tagY + 20);
     }
     ctx.restore();
 
