@@ -1233,6 +1233,35 @@ html, body {
 .ac-fields-grid.dir-arr #originFieldWrap input,
 .ac-fields-grid.dir-dep #destFieldWrap input { text-align: center; }
 
+/* Birleşik meydan alanı: kutusuz, saydam sistem yazısı (tıklayıp yazınca değişir) + altında küçük şehir adı */
+.ac-fields-grid.dir-arr #originFieldWrap input,
+.ac-fields-grid.dir-dep #destFieldWrap input {
+  background: transparent;
+  border-color: transparent;
+  color: rgba(241, 247, 253, 0.6);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.ac-fields-grid.dir-arr #originFieldWrap input:focus,
+.ac-fields-grid.dir-dep #destFieldWrap input:focus { color: #f1f7fd; border-bottom-color: var(--accent-cyan); }
+.field-city { display: none; }
+.ac-fields-grid.dir-arr #originFieldWrap .field-city,
+.ac-fields-grid.dir-dep #destFieldWrap .field-city {
+  display: block;
+  min-height: 10px;
+  margin-top: -2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+  text-align: center;
+  color: rgba(147, 180, 207, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Araç seçiliyken Pist / ETA alanları gizlenir ama ızgara yeri kaybolmaz */
 #depRwyFieldWrap.hidden, #etaFieldWrap.hidden { display: flex !important; visibility: hidden; }
 
@@ -1288,7 +1317,7 @@ html, body {
 .cmd-main-grid .cmd-btn { padding: 5px 2px; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; }
 .fx-col { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
 .fx-col .fx-btn { flex: 1; width: 26px; padding: 0; font-size: 12px; line-height: 1; }
-.command-buttons-row > .cmd-kill { flex: 0 0 60px; padding: 0 4px; font-size: 10px; }
+.command-buttons-row > .cmd-kill { flex: 0 0 15px; width: 15px; padding: 0; font-size: 11px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 
 /* Rota çizimi yalnızca taslak rota varken görünür */
 .ac-ctrl-block .route-status-box { margin: 0; padding: 3px 8px; }
@@ -1309,5 +1338,5 @@ html, body {
   .cmd-main-grid .cmd-btn { padding: 9px 2px; font-size: 10px; }
   .fx-col { flex-direction: row; flex: 0 0 auto; }
   .fx-col .fx-btn { width: 44px; padding: 8px 0; }
-  .command-buttons-row > .cmd-kill { flex: 1 1 auto; padding: 8px 6px; }
+  .command-buttons-row > .cmd-kill { flex: 1 1 auto; width: auto; padding: 8px 6px; }
 }

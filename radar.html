@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261218" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261226" />
+  <link rel="stylesheet" href="radar.css?v=20261227" />
 </head>
 <body>
   <header class="radar-topbar">
@@ -143,6 +143,7 @@
         <div class="field-item" id="originFieldWrap">
           <label for="inpOrigin">Geldiği Meydan</label>
           <input type="text" id="inpOrigin" maxlength="8" placeholder="LTFC / LTAC" autocomplete="off" />
+          <span class="field-city" id="cityOrigin"></span>
         </div>
         <div class="field-item">
           <label for="inpSquawk">Squawk</label>
@@ -168,6 +169,7 @@
         <div class="field-item" id="destFieldWrap">
           <label for="inpDest">Gidiş Meydanı</label>
           <input type="text" id="inpDest" maxlength="8" placeholder="LTAC / LTFM" autocomplete="off" />
+          <span class="field-city" id="cityDest"></span>
         </div>
         <div class="field-item">
           <label for="inpLevel">İrtifa</label>
@@ -223,7 +225,7 @@
             <button type="button" class="fx-btn" id="btnToggleFire" title="Yangın: Kapalı">🔥</button>
             <button type="button" class="fx-btn" id="btnToggleSmoke" title="Duman: Kapalı">💨</button>
           </div>
-          <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" title="Kısayol: DEL">✕ KILL</button>
+          <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" title="KILL — simülasyondan kaldır (Kısayol: DEL)" aria-label="KILL">✕</button>
         </div>
 
         <!-- Route Status -->
@@ -512,6 +514,6 @@
 
   <script src="engine.js?v=20261218"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261226"></script>
+  <script src="radar.js?v=20261227"></script>
 </body>
 </html>

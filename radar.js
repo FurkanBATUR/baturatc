@@ -122,6 +122,17 @@
   const inpLevel = document.getElementById('inpLevel');
   const inpStar = document.getElementById('inpStar');
   const inpEta = document.getElementById('inpEta');
+  const cityOrigin = document.getElementById('cityOrigin');
+  const cityDest = document.getElementById('cityDest');
+  // Meydan kodunun altındaki küçük şehir yazısı (LTCD ➔ erzincan); LTAC için yazılmaz
+  function updateCityLabels() {
+    const nameOf = (code) => {
+      const c = String(code || '').trim().toUpperCase();
+      return c && c !== 'LTAC' ? (ICAO_CITY_NAMES[c] || '') : '';
+    };
+    if (cityOrigin) cityOrigin.textContent = nameOf(inpOrigin.value);
+    if (cityDest) cityDest.textContent = nameOf(inpDest.value);
+  }
   const lblEta = document.getElementById('lblEta');
   const etaFieldWrap = document.getElementById('etaFieldWrap');
   const acHeaderType = document.getElementById('acHeaderType');
@@ -931,6 +942,7 @@
     const dirNow = isVeh ? '' : acFlightDir(ac);
     acFieldsGrid.classList.toggle('dir-arr', dirNow === 'ARR');
     acFieldsGrid.classList.toggle('dir-dep', dirNow === 'DEP');
+    updateCityLabels();
     if (depRwyFieldWrap) depRwyFieldWrap.classList.toggle('hidden', isVeh);
     if (selLivery) selLivery.disabled = isVeh;
     if (liveryFieldWrap) liveryFieldWrap.classList.toggle('hidden', isVeh);
@@ -948,6 +960,7 @@
       if (activeEl !== inpGate) inpGate.value = ac.gate || '';
       if (activeEl !== inpOrigin) inpOrigin.value = ac.origin || 'LTAC';
       if (activeEl !== inpDest) inpDest.value = ac.dest || 'LTAC';
+      updateCityLabels();
       if (activeEl !== inpAirway) inpAirway.value = ac.airway || '';
       if (activeEl !== inpSquawk) inpSquawk.value = ac.squawk || '';
       if (activeEl !== inpLevel) inpLevel.value = ac.assignedLevel || '';
@@ -1092,6 +1105,7 @@
   });
 
   document.getElementById('btnDeselectAc').addEventListener('click', deselectAircraft);
+  [inpOrigin, inpDest].forEach((el) => el.addEventListener('input', updateCityLabels));
 
   document.getElementById('btnUndoDraft').addEventListener('click', () => {
     if (draftRoute.length > 0) {
