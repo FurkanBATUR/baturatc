@@ -3418,7 +3418,8 @@
 
     if (!isVeh && line2) {
       ctx.font = '11px Consolas, monospace';
-      ctx.fillText(line2, tagX + tX, tagY + 20);
+      ctx.textAlign = 'center';
+      ctx.fillText(line2, tagX + boxW / 2, tagY + 20);
     }
     ctx.restore();
 
