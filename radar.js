@@ -265,6 +265,122 @@
   let draggingSpeedSlider = false;
   let initialSpawnFilled = false;
 
+  // ============================================================================
+  // OTOMATİK PLAN: kalkış irtifası (6500-8000 FT) + tahmini varış / geliş tahmini
+  // Saat: sağ alttaki "Correct time" kutusu (serverState.zTime)
+  // ============================================================================
+  const levelPlanned = new Set();
+  const etaPlanned = new Set();
+
+  function clockToMin(hhmmss) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmmss || ''));
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+  }
+  function minToClock(min) {
+    const t = ((Math.round(min) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  }
+  function levelToFt(txt) {
+    const t = String(txt || '').toUpperCase();
+    let m = /FL\s*(\d{2,3})/.exec(t);
+    if (m) return Number(m[1]) * 100;
+    m = /(\d{3,5})/.exec(t);
+    return m ? Number(m[1]) : null;
+  }
+  function usedEtaSet() {
+    const used = new Set();
+    renderAcMap.forEach((a) => {
+      const v = (a.eta !== undefined && a.eta !== null && a.eta !== '') ? a.eta : etaLocal.get(a.id);
+      if (v) used.add(String(v));
+    });
+    return used;
+  }
+  // Kalkış: şimdiden 1-2 saat sonra, 5'er dakika adımlı (16:50, 17:15 gibi)
+  function pickDepEta(nowMin, used) {
+    let lo = Math.ceil((nowMin + 60) / 5) * 5;
+    let hi = Math.floor((nowMin + 120) / 5) * 5;
+    for (let widen = 0; widen < 48; widen++) {
+      const free = [];
+      for (let t = lo; t <= hi; t += 5) if (!used.has(minToClock(t))) free.push(t);
+      if (free.length) return minToClock(free[Math.floor(Math.random() * free.length)]);
+      hi += 5;
+    }
+    return minToClock(hi);
+  }
+  // İniş: şimdiden 10-30 dakika sonra, dakika dakika (15:46, 15:50 gibi)
+  function pickArrEta(nowMin, used) {
+    let lo = nowMin + 10;
+    let hi = nowMin + 30;
+    for (let widen = 0; widen < 120; widen++) {
+      const free = [];
+      for (let t = lo; t <= hi; t++) if (!used.has(minToClock(t))) free.push(t);
+      if (free.length) return minToClock(free[Math.floor(Math.random() * free.length)]);
+      hi += 1;
+    }
+    return minToClock(hi);
+  }
+  function sendAutoPlan(ac, patch) {
+    sendNet({
+      type: 'UPDATE_AIRCRAFT_INFO',
+      id: ac.id,
+      info: {
+        callsign: ac.callsign,
+        aircraftType: ac.aircraftType,
+        rules: ac.rules,
+        departureRunway: ac.departureRunway || '03R',
+        livery: ac.livery || 'AUTO',
+        gate: ac.gate || '',
+        origin: ac.origin || 'LTAC',
+        dest: ac.dest || 'LTAC',
+        airway: ac.airway || '',
+        squawk: ac.squawk || '',
+        assignedLevel: ac.assignedLevel || '',
+        star: ac.star || '',
+        eta: (ac.eta !== undefined && ac.eta !== null) ? ac.eta : (etaLocal.get(ac.id) || ''),
+        ...patch
+      }
+    });
+  }
+  function autoPlanNewAircraft() {
+    const nowMin = clockToMin(serverState && serverState.zTime && serverState.zTime.hhmmss);
+    let used = null;
+    let etaChanged = false;
+    renderAcMap.forEach((ac) => {
+      if (SIM.isGroundVehicleUnit(ac.unitType) || ac.crashed) return;
+      const dir = acFlightDir(ac);
+      if (!dir) return;
+      const patch = {};
+
+      if (!levelPlanned.has(ac.id)) {
+        levelPlanned.add(ac.id);
+        if (dir === 'DEP') {
+          const ft = levelToFt(ac.assignedLevel);
+          if (ft === null || ft < 6500 || ft > 8000) {
+            const n = 6500 + Math.floor(Math.random() * 16) * 100;
+            patch.assignedLevel = `${n} FT`;
+            ac.assignedLevel = patch.assignedLevel;
+          }
+        }
+      }
+
+      if (!etaPlanned.has(ac.id) && nowMin !== null) {
+        etaPlanned.add(ac.id);
+        const has = (ac.eta !== undefined && ac.eta !== null && ac.eta !== '') || etaLocal.get(ac.id);
+        if (!has) {
+          if (!used) used = usedEtaSet();
+          const eta = dir === 'ARR' ? pickArrEta(nowMin, used) : pickDepEta(nowMin, used);
+          used.add(eta);
+          etaLocal.set(ac.id, eta);
+          etaChanged = true;
+          patch.eta = eta;
+        }
+      }
+
+      if (Object.keys(patch).length) sendAutoPlan(ac, patch);
+    });
+    if (etaChanged) saveEtaLocal();
+  }
+
   function onStateUpdate(msg) {
     serverState = msg;
 
@@ -285,8 +401,14 @@
       }
     }
     for (const oldId of renderAcMap.keys()) {
-      if (!activeIds.has(oldId)) renderAcMap.delete(oldId);
+      if (!activeIds.has(oldId)) {
+        renderAcMap.delete(oldId);
+        levelPlanned.delete(oldId);
+        etaPlanned.delete(oldId);
+        if (etaLocal.delete(oldId)) saveEtaLocal();
+      }
     }
+    autoPlanNewAircraft();
 
     if (!initialSpawnFilled && renderAcMap.size > 0) {
       initialSpawnFilled = true;
