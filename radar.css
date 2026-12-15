@@ -1103,7 +1103,7 @@ html, body {
 @keyframes autoRoutePulse { 50% { box-shadow: 0 0 0 3px rgba(94, 234, 212, .35); } }
 
 /* ---- Uçak listesi (minimal) ---- */
-#acListDrawer { width: min(430px, calc(100vw - 16px)); padding: 8px 9px; top: 46px; right: 8px; max-height: calc(100% - 56px); }
+#acListDrawer { width: min(392px, calc(100vw - 16px)); padding: 8px 9px; top: 46px; right: 8px; max-height: calc(100% - 56px); }
 #acListDrawer .drawer-header { margin-bottom: 6px; }
 #acListDrawer .drawer-header h3 { font-size: 11.5px; letter-spacing: .04em; }
 #acListSearch { width: 100%; margin-bottom: 4px; padding: 4px 8px; font-size: 12px; }
@@ -1117,7 +1117,7 @@ html, body {
 .ac-grp-head:hover { color: #b6cade; }
 .ac-grp-body { display: flex; flex-direction: column; padding-top: 2px; }
 .ac-colhead, .ac-row {
-  display: grid; grid-template-columns: 14px 58px 40px 42px minmax(0, 1fr) 50px; column-gap: 8px; align-items: center;
+  display: grid; grid-template-columns: 14px 58px 40px 48px minmax(0, 1fr) 56px; column-gap: 8px; align-items: center;
 }
 .ac-colhead { padding: 2px 5px; font-size: 9.5px; letter-spacing: .08em; color: #5b7288; border-bottom: 1px solid #2a4258; margin-bottom: 1px; }
 .ac-row {

@@ -1880,7 +1880,7 @@
     if (dir === 'ARR') other = o;
     else if (dir !== 'DEP') other = (o && o !== 'LTAC') ? o : d;
     const p = icaoCityParts(other);
-    return { code: p.code, city: p.city, sn: (ac.gate && ac.gate !== '-') ? `SN:${ac.gate}` : '', span: '' };
+    return { code: p.code, city: p.city, sn: (ac.gate && ac.gate !== '-') ? `SN : ${ac.gate}` : '', span: '' };
   }
 
   function acGroupKey(ac) {
