@@ -1854,32 +1854,33 @@
     LTCU: 'Bingöl', LTCV: 'Şırnak', LTCW: 'Hakkari', LTDA: 'Hatay', LTDB: 'Çukurova', LTFC: 'Isparta', LTFD: 'Edremit', LTFE: 'Milas-Bodrum',
     LTFG: 'Gazipaşa-Alanya', LTFH: 'Samsun', LTFJ: 'İstanbul', LTFK: 'Gökçeada', LTFM: 'İstanbul', LTFO: 'Rize-Artvin'
   };
-  function icaoWithCity(code) {
+  function icaoCityParts(code) {
     const c = String(code || '').trim().toUpperCase();
-    if (!c) return '';
     const city = ICAO_CITY[c];
-    return city ? `${c}-${city.toLocaleLowerCase('tr-TR')}` : c;
+    return { code: c, city: city ? city.toLocaleLowerCase('tr-TR') : '' };
+  }
+  function icaoWithCity(code) {
+    const p = icaoCityParts(code);
+    return p.city ? `${p.code}-${p.city}` : p.code;
   }
 
-  // Satırın sağında gösterilen kısa bilgi: "LTCD-erzincan SN:21" (araçlarda yalnızca Follow Me pistteyse pist adı)
+  // Tablo sütunları: meydan kodu | şehir | stand (araçlarda yalnızca Follow Me pistteyse pist adı)
   function acRowInfo(ac, dir) {
     if (SIM.isGroundVehicleUnit(ac.unitType)) {
-      if (ac.unitType !== 'FOLLOW_ME') return '';
+      if (ac.unitType !== 'FOLLOW_ME') return { code: '', city: '', sn: '', span: '' };
       for (const rwy of AIRPORT.RUNWAYS) {
         const half = rwy.width / 2 + 6;
-        if (Math.abs(ac.y - rwy.y) <= half && ac.x >= rwy.xStart && ac.x <= rwy.xEnd) return `PİST ${rwy.id}`;
+        if (Math.abs(ac.y - rwy.y) <= half && ac.x >= rwy.xStart && ac.x <= rwy.xEnd) return { code: '', city: '', sn: '', span: `PİST ${rwy.id}` };
       }
-      return '';
+      return { code: '', city: '', sn: '', span: '' };
     }
     const o = String(ac.origin || '').toUpperCase();
     const d = String(ac.dest || '').toUpperCase();
     let other = d;
     if (dir === 'ARR') other = o;
     else if (dir !== 'DEP') other = (o && o !== 'LTAC') ? o : d;
-    const parts = [];
-    if (other) parts.push(icaoWithCity(other));
-    if (ac.gate && ac.gate !== '-') parts.push(`SN:${ac.gate}`);
-    return parts.join(' ');
+    const p = icaoCityParts(other);
+    return { code: p.code, city: p.city, sn: (ac.gate && ac.gate !== '-') ? `SN:${ac.gate}` : '', span: '' };
   }
 
   function acGroupKey(ac) {
@@ -1925,9 +1926,15 @@
     cs.className = 'ac-row-cs';
     const type = document.createElement('span');
     type.className = 'ac-row-type';
-    const info = document.createElement('span');
-    info.className = 'ac-row-info';
-    row.append(dir, cs, type, info);
+    const code = document.createElement('span');
+    code.className = 'ac-row-code';
+    const city = document.createElement('span');
+    city.className = 'ac-row-city';
+    const sn = document.createElement('span');
+    sn.className = 'ac-row-sn';
+    const span = document.createElement('span');
+    span.className = 'ac-row-span';
+    row.append(dir, cs, type, code, city, sn, span);
     row.addEventListener('click', () => {
       const cur = renderAcMap.get(id);
       if (!cur) return;
@@ -1935,7 +1942,7 @@
       camera.x = cur.x;
       camera.y = cur.y;
     });
-    e = { row, dir, cs, type, info };
+    e = { row, dir, cs, type, code, city, sn, span };
     acListRows.set(id, e);
     return e;
   }
@@ -1975,7 +1982,12 @@
         setText(e.dir, isVeh ? '🚜' : (dir ? dir.ch : '·'));
         setText(e.cs, ac.callsign || '—');
         setText(e.type, isVeh ? '' : (ac.aircraftType || ''));
-        setText(e.info, acRowInfo(ac, isVeh ? '' : acFlightDir(ac)));
+        const inf = acRowInfo(ac, isVeh ? '' : acFlightDir(ac));
+        setText(e.code, inf.code);
+        setText(e.city, inf.city);
+        setText(e.sn, inf.sn);
+        setText(e.span, inf.span);
+        e.row.classList.toggle('has-span', !!inf.span);
         if (els.body.children[i] !== e.row) els.body.insertBefore(e.row, els.body.children[i] || null);
       });
     });
