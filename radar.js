@@ -2922,16 +2922,18 @@
 
     if (camera.scale > 0.14 && !layers.groundNodes) {
       ctx.save();
-      ctx.font = `bold ${Math.max(9, Math.min(12, camera.scale * 34))}px Consolas, monospace`;
+      ctx.font = `bold ${Math.max(8, Math.min(10.5, camera.scale * 29))}px Consolas, monospace`;
+      ctx.lineJoin = 'round';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       AIRPORT.TAXIWAYS.forEach((twy) => {
         if (!twy.label) return;
         (twy.labelPositions || []).forEach(([lx, ly]) => {
           const p = worldToScreen(lx, ly);
-          ctx.fillStyle = 'rgba(10, 18, 26, 0.85)';
-          ctx.fillRect(p.sx - 10, p.sy - 7, 20, 14);
-          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = 'rgba(5, 10, 15, 0.9)';
+          ctx.lineWidth = 3;
+          ctx.strokeText(twy.label, p.sx, p.sy);
+          ctx.fillStyle = '#ffffff';
           ctx.fillText(twy.label, p.sx, p.sy);
         });
       });
@@ -3109,7 +3111,8 @@
     // Yer noktaları açıkken taxiway isimleri noktaların altında kalmasın: yola yan tarafa, noktaların ÜSTÜNE çiz
     if (layers.groundNodes && camera.scale > 0.14) {
       ctx.save();
-      ctx.font = `bold ${Math.max(9, Math.min(12, camera.scale * 34))}px Consolas, monospace`;
+      ctx.font = `bold ${Math.max(8, Math.min(10.5, camera.scale * 29))}px Consolas, monospace`;
+      ctx.lineJoin = 'round';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       AIRPORT.TAXIWAYS.forEach((twy) => {
@@ -3138,16 +3141,14 @@
             }
           }
           const p = worldToScreen(lx, ly);
-          const dist = ((twy.width || 24) / 2) * camera.scale + 13;
+          const dist = ((twy.width || 24) / 2) * camera.scale + 11;
           const cx = p.sx + nx * dist;
           const cy = p.sy + ny * dist;
-          const tw = ctx.measureText(twy.label).width + 8;
-          ctx.fillStyle = 'rgba(10, 18, 26, 0.94)';
-          ctx.fillRect(cx - tw / 2, cy - 7.5, tw, 15);
-          ctx.strokeStyle = 'rgba(253, 224, 71, 0.6)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(cx - tw / 2, cy - 7.5, tw, 15);
-          ctx.fillStyle = '#fde047';
+          // Kutusuz beyaz yazı; noktaların üstünde okunsun diye ince koyu kontur
+          ctx.strokeStyle = 'rgba(5, 10, 15, 0.9)';
+          ctx.lineWidth = 3;
+          ctx.strokeText(twy.label, cx, cy);
+          ctx.fillStyle = '#ffffff';
           ctx.fillText(twy.label, cx, cy);
         });
       });
