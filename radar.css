@@ -1166,27 +1166,30 @@ html, body {
 
 
 /* ============================================================================
-   SEÇİLİ UNSUR PANELİ — alt ortada yatay çubuk (tema/renk/font değişmedi)
+   SEÇİLİ UNSUR PANELİ — alt sağda kompakt yatay çubuk (tema/renk/font değişmedi)
+   Sağ kenar QNH kutusuna 8px (QNH ile rüzgar gülü arasındaki boşluk kadar) yaklaşır,
+   üst kenar rüzgar gülünün yüksekliğinin 3/4'ünü (~112px) geçmez.
    Panelin kapladığı alan radar.js içinde "yasaklı bölge"dir; etiketler içine girmez.
    ============================================================================ */
 .aircraft-panel {
-  left: 12px;
-  right: 270px;
-  bottom: 12px;
+  left: auto;
+  right: 266px;
+  bottom: 8px;
   width: max-content;
-  max-width: min(1080px, calc(100% - 282px));
-  margin: 0 auto;
+  max-width: calc(100% - 278px);
+  margin: 0;
   display: flex;
   align-items: stretch;
-  gap: 10px;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
 }
 
 .ac-fold-arrow {
   align-self: stretch;
-  width: 20px;
+  width: 16px;
   padding: 0;
-  font-size: 18px;
+  font-size: 15px;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -1196,17 +1199,17 @@ html, body {
 
 .ac-fields-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(72px, 96px));
-  gap: 5px 6px;
+  grid-template-columns: repeat(5, minmax(58px, 76px));
+  gap: 3px 5px;
   margin: 0;
   align-content: center;
   flex: 0 1 auto;
   min-width: 0;
 }
-.ac-fields-grid .field-item { min-width: 0; }
+.ac-fields-grid .field-item { min-width: 0; gap: 1px; }
+.ac-fields-grid .field-item label { font-size: 8.5px; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-fields-grid .field-item input,
-.ac-fields-grid .field-item select { width: 100%; min-width: 0; box-sizing: border-box; }
-.ac-fields-grid .field-item label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-fields-grid .field-item select { width: 100%; min-width: 0; box-sizing: border-box; padding: 2px 5px; font-size: 11px; height: 22px; }
 /* Araç seçiliyken Pist / ETA alanları gizlenir ama ızgara yeri kaybolmaz */
 #depRwyFieldWrap.hidden, #etaFieldWrap.hidden { display: flex !important; visibility: hidden; }
 
@@ -1215,57 +1218,62 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-width: 74px;
+  gap: 3px;
+  min-width: 58px;
   flex: 0 0 auto;
   padding: 0 4px;
   border-left: 1px solid #21374a;
   border-right: 1px solid #21374a;
 }
-.ac-id-callsign { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+.ac-id-callsign { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+.ac-id-block .ac-type-pill { font-size: 9.5px; padding: 1px 5px; }
 .ac-id-block .ac-type-pill:empty { display: none; }
 
 .ac-ctrl-block {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   flex: 1 1 auto;
-  min-width: 430px;
+  min-width: 330px;
 }
 
 .ac-speed-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
 }
 .ac-speed-lbl { color: #93c5fd; font-weight: 700; }
-.ac-speed-row b { color: #fde047; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
-.ac-speed-row input[type="range"] { flex: 1; min-width: 70px; accent-color: #38bdf8; height: 6px; cursor: pointer; }
+.ac-speed-row b { color: #fde047; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.ac-speed-row input[type="range"] { flex: 1; min-width: 60px; accent-color: #38bdf8; height: 5px; cursor: pointer; }
+.ac-speed-row .auto-spd-btn { padding: 1px 6px; font-size: 9.5px; }
+.ac-speed-row .icon-close-btn { width: 20px; height: 20px; font-size: 13px; }
 
 .command-buttons-row {
   display: flex;
   align-items: stretch;
-  gap: 5px;
+  gap: 4px;
 }
 .cmd-main-grid {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(74px, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(4, minmax(62px, 1fr));
+  gap: 4px;
 }
-.cmd-main-grid .cmd-btn { padding: 7px 2px; font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
-.fx-col { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
-.fx-col .fx-btn { flex: 1; width: 30px; padding: 0; font-size: 13px; line-height: 1; }
-.command-buttons-row > .cmd-kill { flex: 0 0 76px; padding: 0 6px; font-size: 11px; }
+.cmd-main-grid .cmd-btn { padding: 5px 2px; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; }
+.fx-col { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
+.fx-col .fx-btn { flex: 1; width: 26px; padding: 0; font-size: 12px; line-height: 1; }
+.command-buttons-row > .cmd-kill { flex: 0 0 60px; padding: 0 4px; font-size: 10px; }
 
-.ac-ctrl-block .route-status-box { margin: 0; padding: 4px 8px; }
+/* Rota çizimi yalnızca taslak rota varken görünür */
+.ac-ctrl-block .route-status-box { margin: 0; padding: 3px 8px; }
+.ac-ctrl-block .route-status-box:not(.draft-active) { display: none; }
 .ac-ctrl-block .heli-controls-box { margin: 0; }
 
 /* Dar ekran: bilgi alanları üste sarar */
-@media (max-width: 1180px) {
+@media (max-width: 1100px) {
   .aircraft-panel { left: 8px; right: 8px; bottom: 8px; max-width: none; width: auto; flex-wrap: wrap; }
   .ac-id-block { flex: 1 1 auto; flex-direction: row; justify-content: flex-start; border: 0; gap: 8px; }
   .ac-fields-grid { order: 2; flex: 1 1 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); }

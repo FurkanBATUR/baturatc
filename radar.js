@@ -841,18 +841,6 @@
     }
   }
 
-  document.getElementById('btnAutoRoute').addEventListener('click', () => {
-    if (!selectedAircraftId) return;
-    if (!window.TAXI_ROUTE) { showToast('Oto rota modülü yüklenemedi (taxi-route.js).', true); return; }
-    const ac = renderAcMap.get(selectedAircraftId);
-    if (!ac) return;
-    if (SIM.isGroundVehicleUnit(ac.unitType)) { showToast('Oto rota şimdilik sadece uçaklar için.', true); return; }
-    if (ac.z > 2.5) { showToast('Oto rota yerdeki uçaklar için (taksi).', true); return; }
-    if (autoRouteMode) { setAutoRouteMode(false); return; }
-    setAutoRouteMode(true);
-    showToast('Hedef nokta seçin (stand, taksi veya pist noktası); rota otomatik çizilir, sonra TAXI verin.');
-  });
-
   function applyAutoRoute(destId) {
     setAutoRouteMode(false);
     const ac = renderAcMap.get(selectedAircraftId);

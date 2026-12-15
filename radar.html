@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261218" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261224" />
+  <link rel="stylesheet" href="radar.css?v=20261225" />
 </head>
 <body>
   <header class="radar-topbar">
@@ -213,7 +213,7 @@
             <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI</button>
             <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
             <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
-            <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">🚜 PUSHBACK</button>
+            <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">PUSHBACK</button>
             <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY</button>
             <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD</button>
             <button type="button" class="cmd-btn cmd-orbit-l" data-cmd="ORBIT_L" title="Sola (Saat yönü tersine) 360° Orbit">↺ SOL ORB</button>
@@ -230,7 +230,6 @@
         <div class="route-status-box" id="routeStatusBox">
           <div class="route-status-row">
             <span class="route-mode-label hidden" id="routeModeLabel"></span>
-            <button type="button" class="auto-route-btn" id="btnAutoRoute" title="Hedef noktaya tıkla: en kısa taksi rotasını otomatik çiz (sonra TAXI ver)">🧭 OTO ROTA</button>
             <div class="draft-mini-actions hidden" id="draftMiniActions">
               <button type="button" id="btnUndoDraft">↶ Geri</button>
               <button type="button" id="btnClearDraft">Temizle</button>
@@ -513,6 +512,6 @@
 
   <script src="engine.js?v=20261218"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261224"></script>
+  <script src="radar.js?v=20261225"></script>
 </body>
 </html>
