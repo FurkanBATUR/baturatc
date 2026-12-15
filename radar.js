@@ -121,6 +121,19 @@
   const inpSquawk = document.getElementById('inpSquawk');
   const inpLevel = document.getElementById('inpLevel');
   const inpStar = document.getElementById('inpStar');
+  const inpEta = document.getElementById('inpEta');
+  const lblEta = document.getElementById('lblEta');
+  const etaFieldWrap = document.getElementById('etaFieldWrap');
+  const acHeaderType = document.getElementById('acHeaderType');
+  // Tahmini Varış / Geliş Tahmini: sunucu eta alanını taşımazsa yerelde saklanır
+  const etaLocal = new Map();
+  try {
+    const raw = JSON.parse(localStorage.getItem('baturatc_eta') || '{}');
+    Object.keys(raw).forEach((k) => etaLocal.set(k, String(raw[k])));
+  } catch (_) { /* yoksay */ }
+  function saveEtaLocal() {
+    try { localStorage.setItem('baturatc_eta', JSON.stringify(Object.fromEntries(etaLocal))); } catch (_) { /* yoksay */ }
+  }
   const selDepRwy = document.getElementById('selDepRwy');
   const depRwyFieldWrap = document.getElementById('depRwyFieldWrap');
   const selLivery = document.getElementById('selLivery');
@@ -146,7 +159,9 @@
     const html = AIRPORT.AIRCRAFT_TYPES
       .map((t) => `<option value="${t.code}">${t.code} — ${t.name}</option>`)
       .join('');
-    selAcType.innerHTML = html;
+    selAcType.innerHTML = AIRPORT.AIRCRAFT_TYPES
+      .map((t) => `<option value="${t.code}" title="${t.name}">${t.code}</option>`)
+      .join('');
     spAcType.innerHTML = html;
     spAcType.value = 'B738';
 
@@ -178,7 +193,8 @@
 
   function applyStripFoldState() {
     acFieldsGrid.classList.toggle('hidden', stripFolded);
-    btnToggleStripFields.textContent = stripFolded ? 'Bilgiler ▸' : 'Bilgiler ▾';
+    btnToggleStripFields.textContent = stripFolded ? '‹' : '›';
+    btnToggleStripFields.setAttribute('aria-expanded', stripFolded ? 'false' : 'true');
   }
   applyStripFoldState();
   btnToggleStripFields.addEventListener('click', () => {
@@ -773,6 +789,7 @@
     const env = SIM.getEnvelope(ac);
 
     acHeaderCallsign.textContent = ac.callsign;
+    if (acHeaderType) acHeaderType.textContent = isVeh ? '' : (ac.aircraftType || '');
 
     inpSpeedSlider.min = String(env.sliderMinKt);
     inpSpeedSlider.max = String(env.sliderMaxKt);
@@ -788,19 +805,24 @@
     }
 
     btnToggleSmoke.classList.toggle('smoke-on', !!ac.smokeOn);
-    btnToggleSmoke.textContent = `💨 Duman: ${ac.smokeOn ? 'AÇIK' : 'Kapalı'}`;
+    btnToggleSmoke.textContent = '💨';
+    btnToggleSmoke.title = `Duman: ${ac.smokeOn ? 'AÇIK' : 'Kapalı'}`;
     btnToggleFire.classList.toggle('fire-on', !!ac.fireOn);
-    btnToggleFire.textContent = `🔥 Yangın: ${ac.fireOn ? 'AÇIK' : 'Kapalı'}`;
+    btnToggleFire.textContent = '🔥';
+    btnToggleFire.title = `Yangın: ${ac.fireOn ? 'AÇIK' : 'Kapalı'}`;
 
     selRules.disabled = isVeh;
     selAcType.disabled = isVeh;
     if (selDepRwy) selDepRwy.disabled = isVeh;
+    if (inpEta) inpEta.disabled = isVeh;
+    if (etaFieldWrap) etaFieldWrap.classList.toggle('hidden', isVeh);
+    if (lblEta) lblEta.textContent = acFlightDir(ac) === 'ARR' ? 'Geliş Tahmini' : 'Tahmini Varış';
     if (depRwyFieldWrap) depRwyFieldWrap.classList.toggle('hidden', isVeh);
     if (selLivery) selLivery.disabled = isVeh;
     if (liveryFieldWrap) liveryFieldWrap.classList.toggle('hidden', isVeh);
 
     const activeEl = document.activeElement;
-    const stripInputs = [inpCallsign, selAcType, selRules, selDepRwy, selLivery, inpGate, inpOrigin, inpDest, inpAirway, inpSquawk, inpLevel, inpStar];
+    const stripInputs = [inpCallsign, selAcType, selRules, selDepRwy, selLivery, inpGate, inpOrigin, inpDest, inpAirway, inpSquawk, inpLevel, inpStar, inpEta];
     const editingStrip = stripInputs.includes(activeEl);
 
     if (!liveTelemetryOnly || !editingStrip) {
@@ -816,6 +838,9 @@
       if (activeEl !== inpSquawk) inpSquawk.value = ac.squawk || '';
       if (activeEl !== inpLevel) inpLevel.value = ac.assignedLevel || '';
       if (activeEl !== inpStar) inpStar.value = ac.star || '';
+      if (inpEta && activeEl !== inpEta) {
+        inpEta.value = (ac.eta !== undefined && ac.eta !== null) ? ac.eta : (etaLocal.get(ac.id) || '');
+      }
     }
 
     // Update Helicopter VTOL / Hover-Taxi bar & Pushback button state
@@ -931,12 +956,18 @@
         airway: inpAirway.value,
         squawk: inpSquawk.value,
         assignedLevel: inpLevel.value,
-        star: inpStar.value
+        star: inpStar.value,
+        eta: inpEta ? inpEta.value : ''
       }
     });
+    if (inpEta) {
+      if (inpEta.value) etaLocal.set(selectedAircraftId, inpEta.value);
+      else etaLocal.delete(selectedAircraftId);
+      saveEtaLocal();
+    }
   }
 
-  [inpCallsign, selAcType, selRules, selDepRwy, selLivery, inpGate, inpOrigin, inpDest, inpAirway, inpSquawk, inpLevel, inpStar].filter(Boolean).forEach((el) => {
+  [inpCallsign, selAcType, selRules, selDepRwy, selLivery, inpGate, inpOrigin, inpDest, inpAirway, inpSquawk, inpLevel, inpStar, inpEta].filter(Boolean).forEach((el) => {
     el.addEventListener('change', pushStripChanges);
     el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -3052,6 +3083,46 @@
     return { line1, line2, w, h, small: isVeh };
   }
 
+  // Seçili unsur paneli = yasaklı bölge. Panelin o anki gerçek kutusu kullanılır:
+  // "Bilgiler" alanı kapalıyken panel küçülür, yasaklı bölge de küçülür.
+  let panelWall = null;
+  function readPanelWall() {
+    panelWall = null;
+    if (!aircraftPanel || aircraftPanel.classList.contains('hidden')) return;
+    const pr = aircraftPanel.getBoundingClientRect();
+    if (pr.width < 2 || pr.height < 2) return;
+    const cr = canvas.getBoundingClientRect();
+    panelWall = { x: pr.left - cr.left, y: pr.top - cr.top, w: pr.width, h: pr.height };
+  }
+
+  // Etiketi panelin içine sokmaz; en yakın uygun kenara (sol / sağ / üst) kaydırır.
+  function pushRectOutOfPanel(it, W, H) {
+    const wall = panelWall;
+    if (!wall) return false;
+    const pad = 6;
+    const wL = wall.x - pad;
+    const wR = wall.x + wall.w + pad;
+    const wT = wall.y - pad;
+    const wB = wall.y + wall.h + pad;
+    if (!(it.x + it.w > wL && it.x < wR && it.y + it.h > wT && it.y < wB)) return false;
+    const maxX = W - it.w - 4;
+    const maxY = H - it.h - 4;
+    const cands = [
+      { x: wL - it.w, y: it.y },
+      { x: wR, y: it.y },
+      { x: it.x, y: wT - it.h },
+      { x: it.x, y: wB }
+    ].filter((c) => c.x >= 4 && c.x <= maxX && c.y >= 4 && c.y <= maxY);
+    if (cands.length) {
+      cands.sort((a, b) => (Math.abs(a.x - it.x) + Math.abs(a.y - it.y)) - (Math.abs(b.x - it.x) + Math.abs(b.y - it.y)));
+      it.x = cands[0].x;
+      it.y = cands[0].y;
+    } else {
+      it.y = Math.max(4, wT - it.h);
+    }
+    return true;
+  }
+
   function pushRectOutOfCornerWalls(it, W, H) {
     const pad = 4;
     it.x = Math.max(4, Math.min(W - it.w - 4, it.x));
@@ -3064,7 +3135,7 @@
       lay.qnh,
       lay.time
     ];
-    for (let pass = 0; pass < 3; pass++) {
+    for (let pass = 0; pass < 4; pass++) {
       let hit = false;
       for (let k = 0; k < walls.length; k++) {
         const wall = walls[k];
@@ -3087,11 +3158,13 @@
           it.y = Math.max(4, Math.min(H - it.h - 4, it.y));
         }
       }
+      if (pushRectOutOfPanel(it, W, H)) hit = true;
       if (!hit) break;
     }
   }
 
   function computeLabelLayout(units, W, H) {
+    readPanelWall();
     const items = [];
     for (let i = 0; i < units.length; i++) {
       const ac = units[i];

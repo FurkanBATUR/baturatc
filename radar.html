@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261218" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261222" />
+  <link rel="stylesheet" href="radar.css?v=20261223" />
 </head>
 <body>
   <header class="radar-topbar">
@@ -123,82 +123,61 @@
       <button type="button" class="icon-close-btn" id="btnHideReplayBar" title="Çubuğu Gizle">✕</button>
     </div>
 
-    <!-- BOTTOM-LEFT SELECTED AIRCRAFT / VEHICLE CONTROL PANEL -->
+    <!-- BOTTOM-CENTER SELECTED AIRCRAFT / VEHICLE CONTROL BAR -->
     <section id="aircraftPanel" class="aircraft-panel hidden" aria-label="Seçili Unsur Yönetim Paneli">
-      <div class="ac-panel-header">
-        <div class="ac-header-title">
-          <span id="acHeaderCallsign">THY214</span>
-        </div>
-        <div class="ac-header-btns">
-          <button type="button" class="strip-fold-btn" id="btnToggleStripFields">Bilgiler ▾</button>
-          <button type="button" class="icon-close-btn" id="btnDeselectAc" title="Kapat">✕</button>
-        </div>
-      </div>
+      <button type="button" class="strip-fold-btn ac-fold-arrow" id="btnToggleStripFields" title="Bilgi alanlarını aç / kapat" aria-controls="acFieldsGrid">›</button>
 
-      <!-- TRAFFIC CLASSIFICATION / FLIGHT STRIP ASSIGNMENT BUTTONS (DEPARTURE, ARRIVAL, GND, LOCAL) -->
-      <div class="strip-cat-assign-box">
-        <span class="strip-cat-lbl">STRİP LİSTESİ:</span>
-        <div class="strip-cat-btns">
-          <button type="button" class="strip-cat-btn cat-dep" data-strip-cat="DEP">DEPARTURE</button>
-          <button type="button" class="strip-cat-btn cat-arr" data-strip-cat="ARR">ARRIVAL</button>
-          <button type="button" class="strip-cat-btn cat-gnd" data-strip-cat="GND">GND</button>
-          <button type="button" class="strip-cat-btn cat-local" data-strip-cat="LOCAL">LOCAL</button>
-        </div>
-      </div>
-
-      <!-- REAL-TIME SPEED SLIDER + SMOKE & FIRE EFFECTS -->
-      <div class="speed-and-fx-box">
-        <div class="speed-slider-header">
-          <span>⚡ HIZ KONTROLÜ (EŞ ZAMANLI)</span>
-          <b id="lblSpeedReadout">OTOMATİK (0 KT)</b>
-        </div>
-        <div class="speed-slider-row">
-          <input type="range" id="inpSpeedSlider" min="0" max="260" step="1" value="140" />
-          <button type="button" class="auto-spd-btn active" id="btnAutoSpeed" title="Otomatik faz hızına dön">OTO</button>
-        </div>
-        <div class="fx-buttons-row">
-          <button type="button" class="fx-btn" id="btnToggleSmoke">💨 Duman: Kapalı</button>
-          <button type="button" class="fx-btn" id="btnToggleFire">🔥 Yangın: Kapalı</button>
-        </div>
-      </div>
-
-      <!-- COMPLETE FLIGHT STRIP INFO FIELDS (Type, Rules, Origin, Dest, Gate, Level, Squawk, Airway, STAR) -->
+      <!-- FLIGHT STRIP INFO FIELDS (5 sütun x 2 satır) -->
       <div class="ac-fields-grid" id="acFieldsGrid">
         <div class="field-item">
-          <label for="inpCallsign">Çağrı Adı / Kod</label>
+          <label for="inpCallsign">Çağrı Adı</label>
           <input type="text" id="inpCallsign" maxlength="12" autocomplete="off" />
-        </div>
-        <div class="field-item">
-          <label for="selAcType">Uçak Tipi (Model)</label>
-          <select id="selAcType"></select>
         </div>
         <div class="field-item">
           <label for="selRules">Uçuş Kuralı</label>
           <select id="selRules">
-            <option value="IFR">IFR (Aletli)</option>
-            <option value="VFR">VFR (Görerek)</option>
+            <option value="IFR" title="Aletli">IFR</option>
+            <option value="VFR" title="Görerek">VFR</option>
           </select>
         </div>
         <div class="field-item">
-          <label for="inpGate">Gate / Park Yeri</label>
-          <input type="text" id="inpGate" maxlength="8" placeholder="404 / 102" autocomplete="off" />
-        </div>
-        <div class="field-item">
-          <label for="inpOrigin">Geldiği / Kalkış Meydanı</label>
+          <label for="inpOrigin">Geldiği Meydan</label>
           <input type="text" id="inpOrigin" maxlength="8" placeholder="LTFC / LTAC" autocomplete="off" />
         </div>
         <div class="field-item">
-          <label for="inpDest">Varış / Gidiş Meydanı</label>
+          <label for="inpSquawk">Squawk</label>
+          <input type="text" id="inpSquawk" maxlength="4" placeholder="1245 / 4215" autocomplete="off" />
+        </div>
+        <div class="field-item" id="depRwyFieldWrap">
+          <label for="selDepRwy">Pist</label>
+          <select id="selDepRwy">
+            <option value="03R">03R</option>
+            <option value="03L">03L</option>
+            <option value="21L">21L</option>
+            <option value="21R">21R</option>
+          </select>
+        </div>
+        <div class="field-item">
+          <label for="selAcType">Uçak Tipi</label>
+          <select id="selAcType"></select>
+        </div>
+        <div class="field-item">
+          <label for="inpGate">Gate</label>
+          <input type="text" id="inpGate" maxlength="8" placeholder="404 / 102" autocomplete="off" />
+        </div>
+        <div class="field-item">
+          <label for="inpDest">Gidiş Meydanı</label>
           <input type="text" id="inpDest" maxlength="8" placeholder="LTAC / LTFM" autocomplete="off" />
         </div>
         <div class="field-item">
-          <label for="inpSquawk">Squawk Kodu</label>
-          <input type="text" id="inpSquawk" maxlength="4" placeholder="1245 / 4215" autocomplete="off" />
-        </div>
-        <div class="field-item">
-          <label for="inpLevel">Uçuş Seviyesi / İrtifa</label>
+          <label for="inpLevel">İrtifa</label>
           <input type="text" id="inpLevel" maxlength="14" placeholder="1500 FT / FL280" autocomplete="off" />
         </div>
+        <div class="field-item" id="etaFieldWrap">
+          <label for="inpEta" id="lblEta">Tahmini Varış</label>
+          <input type="text" id="inpEta" maxlength="8" placeholder="14:35" autocomplete="off" />
+        </div>
+        <!-- Gizli alanlar (CSS ile gizlenir, JS bağları korunur) -->
         <div class="field-item">
           <label for="inpAirway">Geldiği Airway</label>
           <input type="text" id="inpAirway" maxlength="16" placeholder="UW73 / VFR" autocomplete="off" />
@@ -207,60 +186,84 @@
           <label for="inpStar">STAR / SID / Patern</label>
           <input type="text" id="inpStar" maxlength="18" placeholder="BAGLU1A / SID-03R" autocomplete="off" />
         </div>
-        <div class="field-item" id="depRwyFieldWrap">
-          <label for="selDepRwy">Kalkış Pisti (LINE UP)</label>
-          <select id="selDepRwy">
-            <option value="03R">03R</option>
-            <option value="03L">03L</option>
-            <option value="21L">21L</option>
-            <option value="21R">21R</option>
-          </select>
-        </div>
         <div class="field-item" id="liveryFieldWrap">
           <label for="selLivery">Havayolu Skini (Boyama)</label>
           <select id="selLivery"></select>
         </div>
       </div>
 
-      <!-- Route Status -->
-      <div class="route-status-box" id="routeStatusBox">
-        <div class="route-status-row">
-          <span class="route-mode-label hidden" id="routeModeLabel"></span>
-          <button type="button" class="auto-route-btn" id="btnAutoRoute" title="Hedef noktaya tıkla: en kısa taksi rotasını otomatik çiz (sonra TAXI ver)">🧭 OTO ROTA</button>
-          <div class="draft-mini-actions hidden" id="draftMiniActions">
-            <button type="button" id="btnUndoDraft">↶ Geri</button>
-            <button type="button" id="btnClearDraft">Temizle</button>
+      <!-- ÇAĞRI ADI + TİP -->
+      <div class="ac-id-block">
+        <span class="ac-id-callsign" id="acHeaderCallsign">THY214</span>
+        <span class="ac-type-pill" id="acHeaderType"></span>
+      </div>
+
+      <!-- HIZ + KOMUTLAR -->
+      <div class="ac-ctrl-block">
+        <div class="ac-speed-row">
+          <span class="ac-speed-lbl">HIZ</span>
+          <b id="lblSpeedReadout">OTOMATİK (0 KT)</b>
+          <input type="range" id="inpSpeedSlider" min="0" max="260" step="1" value="140" />
+          <button type="button" class="auto-spd-btn active" id="btnAutoSpeed" title="Otomatik faz hızına dön">OTO</button>
+          <button type="button" class="icon-close-btn" id="btnDeselectAc" title="Kapat">✕</button>
+        </div>
+
+        <div class="command-buttons-row">
+          <div class="cmd-main-grid">
+            <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI</button>
+            <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
+            <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
+            <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">🚜 PUSHBACK</button>
+            <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY</button>
+            <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD</button>
+            <button type="button" class="cmd-btn cmd-orbit-l" data-cmd="ORBIT_L" title="Sola (Saat yönü tersine) 360° Orbit">↺ SOL ORB</button>
+            <button type="button" class="cmd-btn cmd-lineup" data-cmd="LINEUP" title="Seçili kalkış pistine gir ve pist merkez hattına hizalan">LINE UP</button>
+          </div>
+          <div class="fx-col">
+            <button type="button" class="fx-btn" id="btnToggleFire" title="Yangın: Kapalı">🔥</button>
+            <button type="button" class="fx-btn" id="btnToggleSmoke" title="Duman: Kapalı">💨</button>
+          </div>
+          <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" title="Kısayol: DEL">✕ KILL</button>
+        </div>
+
+        <!-- Route Status -->
+        <div class="route-status-box" id="routeStatusBox">
+          <div class="route-status-row">
+            <span class="route-mode-label hidden" id="routeModeLabel"></span>
+            <button type="button" class="auto-route-btn" id="btnAutoRoute" title="Hedef noktaya tıkla: en kısa taksi rotasını otomatik çiz (sonra TAXI ver)">🧭 OTO ROTA</button>
+            <div class="draft-mini-actions hidden" id="draftMiniActions">
+              <button type="button" id="btnUndoDraft">↶ Geri</button>
+              <button type="button" id="btnClearDraft">Temizle</button>
+            </div>
+          </div>
+          <div class="route-waypoints-chain hidden" id="routeWaypointsChain"></div>
+        </div>
+
+        <!-- HELICOPTER VTOL, HOVER-TAXI (30m) & ±10m ALTITUDE BAR -->
+        <div class="heli-controls-box hidden" id="heliControlsBox">
+          <div class="heli-ctrl-header">
+            <span>🚁 HELİKOPTER DİKEY KONTROL (VTOL / HOVER-TAKSİ)</span>
+            <b id="lblHeliAltMeters">0m (0 FT)</b>
+          </div>
+          <div class="heli-ctrl-row">
+            <button type="button" class="heli-btn vto-low" data-cmd="VTO_LOW" title="Hover-taksi için yerden 30m alçak dikey kalkış">V-TO AZ (30m)</button>
+            <button type="button" class="heli-btn vto-norm" data-cmd="VTO" title="Normal dikey kalkış (120m)">V-TO (120m)</button>
+            <button type="button" class="heli-btn vland" data-cmd="VLAND" title="Bulunduğu noktaya dikey iniş">⬇ V-LAND</button>
+            <button type="button" class="heli-btn alt-nudge" id="btnHeliAltUp" title="10 metre yüksel">+10m ▲</button>
+            <button type="button" class="heli-btn alt-nudge" id="btnHeliAltDown" title="10 metre alçal">-10m ▼</button>
           </div>
         </div>
-        <div class="route-waypoints-chain hidden" id="routeWaypointsChain"></div>
-      </div>
 
-      <!-- HELICOPTER VTOL, HOVER-TAXI (30m) & ±10m ALTITUDE BAR -->
-      <div class="heli-controls-box hidden" id="heliControlsBox">
-        <div class="heli-ctrl-header">
-          <span>🚁 HELİKOPTER DİKEY KONTROL (VTOL / HOVER-TAKSİ)</span>
-          <b id="lblHeliAltMeters">0m (0 FT)</b>
+        <!-- Strip listesi atama (CSS ile gizli, JS bağları korunur) -->
+        <div class="strip-cat-assign-box">
+          <span class="strip-cat-lbl">STRİP LİSTESİ:</span>
+          <div class="strip-cat-btns">
+            <button type="button" class="strip-cat-btn cat-dep" data-strip-cat="DEP">DEPARTURE</button>
+            <button type="button" class="strip-cat-btn cat-arr" data-strip-cat="ARR">ARRIVAL</button>
+            <button type="button" class="strip-cat-btn cat-gnd" data-strip-cat="GND">GND</button>
+            <button type="button" class="strip-cat-btn cat-local" data-strip-cat="LOCAL">LOCAL</button>
+          </div>
         </div>
-        <div class="heli-ctrl-row">
-          <button type="button" class="heli-btn vto-low" data-cmd="VTO_LOW" title="Hover-taksi için yerden 30m alçak dikey kalkış">V-TO AZ (30m)</button>
-          <button type="button" class="heli-btn vto-norm" data-cmd="VTO" title="Normal dikey kalkış (120m)">V-TO (120m)</button>
-          <button type="button" class="heli-btn vland" data-cmd="VLAND" title="Bulunduğu noktaya dikey iniş">⬇ V-LAND</button>
-          <button type="button" class="heli-btn alt-nudge" id="btnHeliAltUp" title="10 metre yüksel">+10m ▲</button>
-          <button type="button" class="heli-btn alt-nudge" id="btnHeliAltDown" title="10 metre alçal">-10m ▼</button>
-        </div>
-      </div>
-
-      <!-- Action Buttons: TAXI, PUSHBACK, LINE UP, FLY, IŞINLA, ↺ SOL ORB, ↻ SAĞ ORB, HOLD, KILL -->
-      <div class="command-buttons-row">
-        <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI</button>
-        <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">🚜 PUSHBACK</button>
-        <button type="button" class="cmd-btn cmd-lineup" data-cmd="LINEUP" title="Seçili kalkış pistine gir ve pist merkez hattına hizalan">LINE UP</button>
-        <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY</button>
-        <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
-        <button type="button" class="cmd-btn cmd-orbit-l" data-cmd="ORBIT_L" title="Sola (Saat yönü tersine) 360° Orbit">↺ SOL ORB</button>
-        <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
-        <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD</button>
-        <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" title="Kısayol: DEL" style="grid-column: span 3;">✕ KILL (SİMÜLASYONDAN KALDIR)</button>
       </div>
     </section>
 
@@ -510,6 +513,6 @@
 
   <script src="engine.js?v=20261218"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261222"></script>
+  <script src="radar.js?v=20261223"></script>
 </body>
 </html>

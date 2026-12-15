@@ -1163,3 +1163,120 @@ html, body {
 .ac-row.has-span .ac-row-code, .ac-row.has-span .ac-row-city, .ac-row.has-span .ac-row-sn { display: none; }
 .ac-row.has-span .ac-row-span { display: block; grid-column: 4 / -1; }
 .ac-list-empty { font-size: 12px; color: #8aa4bd; padding: 6px 2px; }
+
+
+/* ============================================================================
+   SEÇİLİ UNSUR PANELİ — alt ortada yatay çubuk (tema/renk/font değişmedi)
+   Panelin kapladığı alan radar.js içinde "yasaklı bölge"dir; etiketler içine girmez.
+   ============================================================================ */
+.aircraft-panel {
+  left: 12px;
+  right: 270px;
+  bottom: 12px;
+  width: max-content;
+  max-width: min(1080px, calc(100% - 282px));
+  margin: 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 8px 10px;
+}
+
+.ac-fold-arrow {
+  align-self: stretch;
+  width: 20px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.ac-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(72px, 96px));
+  gap: 5px 6px;
+  margin: 0;
+  align-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.ac-fields-grid .field-item { min-width: 0; }
+.ac-fields-grid .field-item input,
+.ac-fields-grid .field-item select { width: 100%; min-width: 0; box-sizing: border-box; }
+.ac-fields-grid .field-item label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Araç seçiliyken Pist / ETA alanları gizlenir ama ızgara yeri kaybolmaz */
+#depRwyFieldWrap.hidden, #etaFieldWrap.hidden { display: flex !important; visibility: hidden; }
+
+.ac-id-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 74px;
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border-left: 1px solid #21374a;
+  border-right: 1px solid #21374a;
+}
+.ac-id-callsign { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+.ac-id-block .ac-type-pill:empty { display: none; }
+
+.ac-ctrl-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 430px;
+}
+
+.ac-speed-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.ac-speed-lbl { color: #93c5fd; font-weight: 700; }
+.ac-speed-row b { color: #fde047; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.ac-speed-row input[type="range"] { flex: 1; min-width: 70px; accent-color: #38bdf8; height: 6px; cursor: pointer; }
+
+.command-buttons-row {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+.cmd-main-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(74px, 1fr));
+  gap: 5px;
+}
+.cmd-main-grid .cmd-btn { padding: 7px 2px; font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+.fx-col { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; }
+.fx-col .fx-btn { flex: 1; width: 30px; padding: 0; font-size: 13px; line-height: 1; }
+.command-buttons-row > .cmd-kill { flex: 0 0 76px; padding: 0 6px; font-size: 11px; }
+
+.ac-ctrl-block .route-status-box { margin: 0; padding: 4px 8px; }
+.ac-ctrl-block .heli-controls-box { margin: 0; }
+
+/* Dar ekran: bilgi alanları üste sarar */
+@media (max-width: 1180px) {
+  .aircraft-panel { left: 8px; right: 8px; bottom: 8px; max-width: none; width: auto; flex-wrap: wrap; }
+  .ac-id-block { flex: 1 1 auto; flex-direction: row; justify-content: flex-start; border: 0; gap: 8px; }
+  .ac-fields-grid { order: 2; flex: 1 1 100%; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ac-ctrl-block { order: 3; flex: 1 1 100%; min-width: 0; }
+}
+@media (max-width: 740px) {
+  .ac-fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .command-buttons-row { flex-wrap: wrap; }
+  .cmd-main-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 1 100%; }
+  .cmd-main-grid .cmd-btn { padding: 9px 2px; font-size: 10px; }
+  .fx-col { flex-direction: row; flex: 0 0 auto; }
+  .fx-col .fx-btn { width: 44px; padding: 8px 0; }
+  .command-buttons-row > .cmd-kill { flex: 1 1 auto; padding: 8px 6px; }
+}
