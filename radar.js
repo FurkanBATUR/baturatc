@@ -3052,6 +3052,45 @@
     return { line1, line2, w, h, small: isVeh };
   }
 
+  function pushRectOutOfCornerWalls(it, W, H) {
+    const pad = 4;
+    it.x = Math.max(4, Math.min(W - it.w - 4, it.x));
+    it.y = Math.max(4, Math.min(H - it.h - 4, it.y));
+    const { cx, cy } = windWidgetCenter();
+    const lay = cornerLayout();
+    const walls = [
+      { x: cx - 75, y: cy - 75, w: 150, h: 150 },
+      lay.rain,
+      lay.qnh,
+      lay.time
+    ];
+    for (let pass = 0; pass < 3; pass++) {
+      let hit = false;
+      for (let k = 0; k < walls.length; k++) {
+        const wall = walls[k];
+        const wL = wall.x - pad;
+        const wR = wall.x + wall.w + pad;
+        const wT = wall.y - pad;
+        const wB = wall.y + wall.h + pad;
+        if (it.x + it.w > wL && it.x < wR && it.y + it.h > wT && it.y < wB) {
+          hit = true;
+          const penLeft = (it.x + it.w) - wL;
+          const penRight = wR - it.x;
+          const penTop = (it.y + it.h) - wT;
+          const penBottom = wB - it.y;
+          const minPen = Math.min(penLeft, penRight, penTop, penBottom);
+          if (minPen === penLeft) it.x = wL - it.w;
+          else if (minPen === penRight) it.x = wR;
+          else if (minPen === penTop) it.y = wT - it.h;
+          else it.y = wB;
+          it.x = Math.max(4, Math.min(W - it.w - 4, it.x));
+          it.y = Math.max(4, Math.min(H - it.h - 4, it.y));
+        }
+      }
+      if (!hit) break;
+    }
+  }
+
   function computeLabelLayout(units, W, H) {
     const items = [];
     for (let i = 0; i < units.length; i++) {
@@ -3107,11 +3146,14 @@
             it.x += (it.baseX - it.x) * 0.08;
             it.y += (it.baseY - it.y) * 0.08;
           }
-          it.x = Math.max(4, Math.min(W - it.w - 4, it.x));
-          it.y = Math.max(4, Math.min(H - it.h - 4, it.y));
+          pushRectOutOfCornerWalls(it, W, H);
         }
         if (!movedAny) break;
       }
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      pushRectOutOfCornerWalls(items[i], W, H);
     }
 
     const out = new Map();
@@ -3124,6 +3166,10 @@
         rx = prev.x + (it.x - prev.x) * 0.38;
         ry = prev.y + (it.y - prev.y) * 0.38;
       }
+      const clamped = { x: rx, y: ry, w: it.w, h: it.h };
+      pushRectOutOfCornerWalls(clamped, W, H);
+      rx = clamped.x;
+      ry = clamped.y;
       resolvedTagPos.set(it.id, { x: rx, y: ry });
       out.set(it.id, { x: rx, y: ry, info: it.info, pinned: it.pinned });
     }
