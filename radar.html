@@ -13,19 +13,19 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261218" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261221" />
+  <link rel="stylesheet" href="radar.css?v=20261222" />
 </head>
 <body>
   <header class="radar-topbar">
     <div class="topbar-left">
-      <a href="./index.html" id="btnBackHub" class="hub-back-btn" title="Ana Başlatıcıya Dön">⌂ MENÜ</a>
+      <a href="./index.html" id="btnBackHub" class="hub-back-btn" title="Ana Başlatıcıya Dön">MENÜ</a>
       <div class="radar-brand">
         <span class="status-dot" id="wsStatusDot"></span>
         <strong>LTAC RADAR</strong>
         <span class="role-badge" id="netModeBadge">BAĞLANIYOR</span>
       </div>
       <button type="button" class="room-copy-pill hidden" id="btnCopyRoomInvite" title="Oda davet linkini kopyala">
-        🔗 ODA: <b id="roomCodeText">---</b> (Kopyala)
+        ODA <b id="roomCodeText">---</b> · Kopyala
       </button>
       <div class="atis-mini-strip" id="topAtisSummary">
         <span>WND <b id="miniWind">030°/12KT</b></span>
@@ -44,25 +44,25 @@
       <button class="cam-preset-btn" data-preset="thr03">03 EŞİĞİ</button>
       <button class="cam-preset-btn" data-preset="thr21">21 EŞİĞİ</button>
       <div class="divider-v"></div>
-      <button type="button" class="drawer-toggle-btn" id="btnQuickDefault" title="Varsayılan senaryoya dön">↺ VARSAYILAN</button>
+      <button type="button" class="drawer-toggle-btn" id="btnQuickDefault" title="Varsayılan senaryoya dön">VARSAYILAN</button>
     </div>
 
     <div class="topbar-right">
       <div class="sim-speed-group">
-        <button class="spd-btn" id="btnPause" title="Duraklat / Devam Et">⏸</button>
+        <button class="spd-btn" id="btnPause" title="Duraklat / Devam Et"><svg class="ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
         <button class="spd-btn active" data-speed="1">1x</button>
         <button class="spd-btn" data-speed="2">2x</button>
         <button class="spd-btn" data-speed="4">4x</button>
       </div>
-      <button class="drawer-toggle-btn" id="btnToggleReplay" title="Geri Sar & Senaryo Replay Paneli">🎬 REPLAY</button>
-      <button class="drawer-toggle-btn" id="btnToggleStrips" title="Uçuş Strip Panelini Göster / Gizle">📋 STRİPLER (<span id="stripTotalCount">0</span>)</button>
-      <button type="button" class="perm-toggle-btn" id="btnPermPovHeight" title="Kule POV ve Kuşbakışı yükseklik ayar çubuğuna izin ver / kapat">🔒 POV Yük.</button>
-      <button type="button" class="perm-toggle-btn" id="btnPermBirdsEye" title="Kule ekranında Kuşbakışı (Bird's-Eye) görüş butonuna izin ver / kapat">🔒 Kuşbakışı</button>
-      <button class="drawer-toggle-btn" id="btnToggleAtis">🌧 ATIS & HAVA</button>
+      <button class="drawer-toggle-btn" id="btnToggleReplay" title="Geri Sar & Senaryo Replay Paneli">REPLAY</button>
+      <button class="drawer-toggle-btn" id="btnToggleStrips" title="Uçuş Strip Panelini Göster / Gizle">STRİPLER (<span id="stripTotalCount">0</span>)</button>
+      <button type="button" class="perm-toggle-btn" id="btnPermPovHeight" title="Kule POV ve Kuşbakışı yükseklik ayar çubuğuna izin ver / kapat">POV Yük.</button>
+      <button type="button" class="perm-toggle-btn" id="btnPermBirdsEye" title="Kule ekranında Kuşbakışı (Bird's-Eye) görüş butonuna izin ver / kapat">Kuşbakışı</button>
+      <button class="drawer-toggle-btn" id="btnToggleAtis">ATIS & HAVA</button>
       <button class="drawer-toggle-btn accent" id="btnToggleSpawn">+ TRAFİK / ARAÇ</button>
-      <button class="drawer-toggle-btn" id="btnToggleAcList" title="Tüm uçak ve araçların listesi">✈ LİSTE (<span id="acListCount">0</span>)</button>
-      <a href="./strips.html" id="linkOpenStrips" target="_blank" rel="opener" class="open-tower-link" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.45);" title="Dijital Strip Holder Ekranını Aç">📋 STRİP ↗</a>
-      <a href="./tower.html" id="linkOpenTower" target="_blank" class="open-tower-link" title="Kule POV Ekranını Aç">🗼 KULE ↗</a>
+      <button class="drawer-toggle-btn" id="btnToggleAcList" title="Tüm uçak ve araçların listesi">LİSTE (<span id="acListCount">0</span>)</button>
+      <a href="./strips.html" id="linkOpenStrips" target="_blank" rel="opener" class="open-tower-link link-strip" title="Dijital Strip Holder Ekranını Aç">STRİP<svg class="ico-ext" viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="./tower.html" id="linkOpenTower" target="_blank" class="open-tower-link" title="Kule POV Ekranını Aç">KULE<svg class="ico-ext" viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
   </header>
 
@@ -514,6 +514,6 @@
 
   <script src="engine.js?v=20261218"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261221"></script>
+  <script src="radar.js?v=20261222"></script>
 </body>
 </html>

@@ -314,7 +314,7 @@
 
     connClientsBadge.textContent = `Bağlı — Kule: ${msg.connectedClients.tower} | Radar: ${msg.connectedClients.radar}`;
 
-    document.getElementById('btnPause').textContent = msg.simPaused ? '▶' : '⏸';
+    document.getElementById('btnPause').innerHTML = msg.simPaused ? '<svg class="ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4L10 6z"/></svg>' : '<svg class="ico" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>';
     document.getElementById('btnPause').classList.toggle('active', msg.simPaused);
     document.querySelectorAll('.spd-btn[data-speed]').forEach((b) => {
       b.classList.toggle('active', !msg.simPaused && Number(b.dataset.speed) === msg.simSpeed);
@@ -364,11 +364,11 @@
     const p = perms || { allowPovHeight: false, allowBirdsEye: false };
     if (btnPermPovHeight) {
       btnPermPovHeight.classList.toggle('allowed', !!p.allowPovHeight);
-      btnPermPovHeight.textContent = p.allowPovHeight ? '🔓 POV Yük.' : '🔒 POV Yük.';
+      btnPermPovHeight.textContent = 'POV Yük.';
     }
     if (btnPermBirdsEye) {
       btnPermBirdsEye.classList.toggle('allowed', !!p.allowBirdsEye);
-      btnPermBirdsEye.textContent = p.allowBirdsEye ? '🔓 Kuşbakışı' : '🔒 Kuşbakışı';
+      btnPermBirdsEye.textContent = 'Kuşbakışı';
     }
   }
 
