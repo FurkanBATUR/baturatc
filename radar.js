@@ -927,6 +927,10 @@
     if (inpEta) inpEta.disabled = isVeh;
     if (etaFieldWrap) etaFieldWrap.classList.toggle('hidden', isVeh);
     if (lblEta) lblEta.textContent = acFlightDir(ac) === 'ARR' ? 'Geliş Tahmini' : 'Tahmini Varış';
+    // Gelen uçakta "Gidiş Meydanı", kalkan uçakta "Geldiği Meydan" kalkar; kalan meydan boşluğu ortalar
+    const dirNow = isVeh ? '' : acFlightDir(ac);
+    acFieldsGrid.classList.toggle('dir-arr', dirNow === 'ARR');
+    acFieldsGrid.classList.toggle('dir-dep', dirNow === 'DEP');
     if (depRwyFieldWrap) depRwyFieldWrap.classList.toggle('hidden', isVeh);
     if (selLivery) selLivery.disabled = isVeh;
     if (liveryFieldWrap) liveryFieldWrap.classList.toggle('hidden', isVeh);

@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261218" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261225" />
+  <link rel="stylesheet" href="radar.css?v=20261226" />
 </head>
 <body>
   <header class="radar-topbar">
@@ -140,13 +140,21 @@
             <option value="VFR" title="Görerek">VFR</option>
           </select>
         </div>
-        <div class="field-item">
+        <div class="field-item" id="originFieldWrap">
           <label for="inpOrigin">Geldiği Meydan</label>
           <input type="text" id="inpOrigin" maxlength="8" placeholder="LTFC / LTAC" autocomplete="off" />
         </div>
         <div class="field-item">
           <label for="inpSquawk">Squawk</label>
           <input type="text" id="inpSquawk" maxlength="4" placeholder="1245 / 4215" autocomplete="off" />
+        </div>
+        <div class="field-item" id="gateFieldWrap">
+          <label for="inpGate">Gate</label>
+          <input type="text" id="inpGate" maxlength="8" placeholder="404 / 102" autocomplete="off" />
+        </div>
+        <div class="field-item">
+          <label for="selAcType">Uçak Tipi</label>
+          <select id="selAcType"></select>
         </div>
         <div class="field-item" id="depRwyFieldWrap">
           <label for="selDepRwy">Pist</label>
@@ -157,15 +165,7 @@
             <option value="21R">21R</option>
           </select>
         </div>
-        <div class="field-item">
-          <label for="selAcType">Uçak Tipi</label>
-          <select id="selAcType"></select>
-        </div>
-        <div class="field-item">
-          <label for="inpGate">Gate</label>
-          <input type="text" id="inpGate" maxlength="8" placeholder="404 / 102" autocomplete="off" />
-        </div>
-        <div class="field-item">
+        <div class="field-item" id="destFieldWrap">
           <label for="inpDest">Gidiş Meydanı</label>
           <input type="text" id="inpDest" maxlength="8" placeholder="LTAC / LTFM" autocomplete="off" />
         </div>
@@ -512,6 +512,6 @@
 
   <script src="engine.js?v=20261218"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261225"></script>
+  <script src="radar.js?v=20261226"></script>
 </body>
 </html>

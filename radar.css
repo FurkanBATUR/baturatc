@@ -1199,7 +1199,7 @@ html, body {
 
 .ac-fields-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(58px, 76px));
+  grid-template-columns: repeat(5, minmax(58px, 82px));
   gap: 3px 5px;
   margin: 0;
   align-content: center;
@@ -1207,9 +1207,32 @@ html, body {
   min-width: 0;
 }
 .ac-fields-grid .field-item { min-width: 0; gap: 1px; }
-.ac-fields-grid .field-item label { font-size: 8.5px; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-fields-grid .field-item label { font-size: 8.5px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-fields-grid .field-item input,
 .ac-fields-grid .field-item select { width: 100%; min-width: 0; box-sizing: border-box; padding: 2px 5px; font-size: 11px; height: 22px; }
+/* Gelen uçak: Gidiş Meydanı kalkar; kalkan uçak: Geldiği Meydan kalkar.
+   Kalan meydan alanı iki satırlık boşluğa ortalanır, etiketi tamamen görünür. */
+.ac-fields-grid.dir-arr #destFieldWrap,
+.ac-fields-grid.dir-dep #originFieldWrap { display: none; }
+.ac-fields-grid.dir-arr #originFieldWrap,
+.ac-fields-grid.dir-dep #destFieldWrap {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  justify-content: center;
+  align-items: stretch;
+  gap: 3px;
+}
+.ac-fields-grid.dir-arr #originFieldWrap label,
+.ac-fields-grid.dir-dep #destFieldWrap label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: center;
+  line-height: 1.2;
+}
+.ac-fields-grid.dir-arr #originFieldWrap input,
+.ac-fields-grid.dir-dep #destFieldWrap input { text-align: center; }
+
 /* Araç seçiliyken Pist / ETA alanları gizlenir ama ızgara yeri kaybolmaz */
 #depRwyFieldWrap.hidden, #etaFieldWrap.hidden { display: flex !important; visibility: hidden; }
 
