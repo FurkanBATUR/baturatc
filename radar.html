@@ -127,10 +127,7 @@
     <section id="aircraftPanel" class="aircraft-panel hidden" aria-label="Seçili Unsur Yönetim Paneli">
       <div class="ac-panel-header">
         <div class="ac-header-title">
-          <span class="ac-rules-pill" id="acRulesPill">IFR</span>
           <span id="acHeaderCallsign">THY214</span>
-          <span class="ac-type-pill" id="acTypePill">B738</span>
-          <span class="ac-telemetry-mini" id="acTelemetryMini">0 FT • 0 KT • 033°</span>
         </div>
         <div class="ac-header-btns">
           <button type="button" class="strip-fold-btn" id="btnToggleStripFields">Bilgiler ▾</button>
@@ -228,14 +225,14 @@
       <!-- Route Status -->
       <div class="route-status-box" id="routeStatusBox">
         <div class="route-status-row">
-          <span class="route-mode-label" id="routeModeLabel">BEKLEMEDE (YERDE)</span>
+          <span class="route-mode-label hidden" id="routeModeLabel"></span>
           <button type="button" class="auto-route-btn" id="btnAutoRoute" title="Hedef noktaya tıkla: en kısa taksi rotasını otomatik çiz (sonra TAXI ver)">🧭 OTO ROTA</button>
           <div class="draft-mini-actions hidden" id="draftMiniActions">
             <button type="button" id="btnUndoDraft">↶ Geri</button>
             <button type="button" id="btnClearDraft">Temizle</button>
           </div>
         </div>
-        <div class="route-waypoints-chain" id="routeWaypointsChain">Rota için noktalara tıklayın (Pist ihlali serbest nokta için Shift+Sol Tık).</div>
+        <div class="route-waypoints-chain hidden" id="routeWaypointsChain"></div>
       </div>
 
       <!-- HELICOPTER VTOL, HOVER-TAXI (30m) & ±10m ALTITUDE BAR -->
@@ -253,14 +250,13 @@
         </div>
       </div>
 
-      <!-- Action Buttons: TAXI, PUSHBACK, LINE UP, FLY, IŞINLA, IŞINLA+DEVAM, ↺ SOL ORB, ↻ SAĞ ORB, HOLD, KILL -->
+      <!-- Action Buttons: TAXI, PUSHBACK, LINE UP, FLY, IŞINLA, ↺ SOL ORB, ↻ SAĞ ORB, HOLD, KILL -->
       <div class="command-buttons-row">
         <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI</button>
         <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">🚜 PUSHBACK</button>
         <button type="button" class="cmd-btn cmd-lineup" data-cmd="LINEUP" title="Seçili kalkış pistine gir ve pist merkez hattına hizalan">LINE UP</button>
         <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY</button>
         <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
-        <button type="button" class="cmd-btn cmd-tp-resume" data-cmd="TELEPORT_RESUME" title="Hedef noktaya ışınla ve ışınlama öncesi yaptığı rota/manevraya devam et">⚡ IŞINLA+DEVAM</button>
         <button type="button" class="cmd-btn cmd-orbit-l" data-cmd="ORBIT_L" title="Sola (Saat yönü tersine) 360° Orbit">↺ SOL ORB</button>
         <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
         <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD</button>

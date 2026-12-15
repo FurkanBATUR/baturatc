@@ -104,10 +104,7 @@
   const acFieldsGrid = document.getElementById('acFieldsGrid');
   const btnToggleStripFields = document.getElementById('btnToggleStripFields');
 
-  const acRulesPill = document.getElementById('acRulesPill');
   const acHeaderCallsign = document.getElementById('acHeaderCallsign');
-  const acTypePill = document.getElementById('acTypePill');
-  const acTelemetryMini = document.getElementById('acTelemetryMini');
   const inpSpeedSlider = document.getElementById('inpSpeedSlider');
   const lblSpeedReadout = document.getElementById('lblSpeedReadout');
   const btnAutoSpeed = document.getElementById('btnAutoSpeed');
@@ -776,17 +773,6 @@
     const env = SIM.getEnvelope(ac);
 
     acHeaderCallsign.textContent = ac.callsign;
-    acRulesPill.textContent = isVeh ? (UNIT_LABELS[ac.unitType] || 'ARAÇ') : ac.rules;
-    acRulesPill.classList.toggle('vfr', !isVeh && ac.rules === 'VFR');
-    acRulesPill.classList.toggle('gnd', isVeh);
-
-    const typeMeta = AIRPORT.AIRCRAFT_TYPE_MAP[ac.aircraftType];
-    acTypePill.textContent = isVeh ? (UNIT_LABELS[ac.unitType] || ac.unitType) : (typeMeta ? `${typeMeta.code}` : ac.aircraftType);
-
-    const hdgStr = String(ac.magHeading).padStart(3, '0');
-    acTelemetryMini.textContent = isVeh
-      ? `YER • ${ac.speedKt} KT • ${hdgStr}°`
-      : `${ac.altFt} FT • ${ac.speedKt} KT • ${hdgStr}°`;
 
     inpSpeedSlider.min = String(env.sliderMinKt);
     inpSpeedSlider.max = String(env.sliderMaxKt);
@@ -877,37 +863,17 @@
       routeStatusBox.classList.add('draft-active');
       draftMiniActions.classList.remove('hidden');
       const lastLbl = formatRouteItemLabel(draftRoute[draftRoute.length - 1]);
+      routeModeLabel.classList.remove('hidden');
+      routeWaypointsChain.classList.remove('hidden');
       routeModeLabel.textContent = `SEÇİLİ (${draftRoute.length} NOKTA) — KOMUT SEÇİN (${lastLbl})`;
       routeWaypointsChain.textContent = draftRoute.map(formatRouteItemLabel).join(' ➔ ');
     } else {
       routeStatusBox.classList.remove('draft-active');
       draftMiniActions.classList.add('hidden');
-      const cmdLabels = {
-        IDLE: ac.linedUpRunway ? `🛫 ${ac.linedUpRunway} PİSTİNDE HİZALI (KALKIŞA HAZIR)` : 'BEKLEMEDE (YERDE)',
-        PUSHBACK: '🚜 PUSHBACK (TUG BAĞLI — GERİ İTİLİYOR)',
-        HOVER: `🚁 HOVER (${Math.round(ac.z || 0)}m / Hedef ${Math.round(ac.targetAirZ || 0)}m)`,
-        VLAND: `🚁 DİKEY İNİŞ (V-LAND • ${Math.round(ac.z || 0)}m)`,
-        TAXI: ac.taxiYielding ? `⏸ TAKSİ BEKLEMEDE (ÖNDE TRAFİK: ${ac.yieldToCallsign || 'TRAFİK'})` : 'AKTİF HAREKET: TAXI / YER HAREKETİ',
-        LINEUP: ac.taxiYielding ? `⏸ LINE UP BEKLEMEDE (${ac.yieldToCallsign || 'TRAFİK'})` : `🛫 LINE UP: ${ac.departureRunway || '03R'} PİSTİNE HİZALANIYOR`,
-        FLY: 'AKTİF HAREKET: FLY (UÇUŞ)',
-        ORBIT_L: 'AKTİF HAREKET: SOLA ORBIT (↺ 360°)',
-        ORBIT_R: 'AKTİF HAREKET: SAĞA ORBIT (↻ 360°)',
-        ORBIT: 'AKTİF HAREKET: SAĞA ORBIT (↻ 360°)',
-        HOLD: ac.z > 3 ? 'AKTİF HAREKET: HOLD (BEKLEME PATERNİ)' : 'AKTİF HAREKET: HOLD (DUR)',
-        CRASHED: '💥 KAZA-KIRIM (ÇARPIŞTI & YANIYOR)'
-      };
-      routeModeLabel.textContent = cmdLabels[ac.activeCommand] || `AKTİF: ${ac.activeCommand}`;
-
-      const rem = (ac.activeRoute || []).slice(ac.routeIndex || 0);
-      if (ac.crashed) {
-        routeWaypointsChain.textContent = '💥 Çarpışma nedeniyle devre dışı. Kaldırmak için KILL veya taşımak için nokta seçip IŞINLA kullanın.';
-      } else if (rem.length > 0) {
-        routeWaypointsChain.textContent = rem.map((w) => w.label).join(' ➔ ');
-      } else if (ac.linedUpRunway) {
-        routeWaypointsChain.textContent = `✓ ${ac.linedUpRunway} pistinde hizalı! Tek tıkla FLY (düz kalkış) veya rota çizip FLY verebilirsiniz.`;
-      } else {
-        routeWaypointsChain.textContent = `${icaoTxt(ac.origin)} ➔ ${icaoTxt(ac.dest)} | RWY: ${ac.departureRunway || '03R'} | Gate: ${ac.gate || '-'} | Tip: ${ac.aircraftType}`;
-      }
+      routeModeLabel.classList.add('hidden');
+      routeWaypointsChain.classList.add('hidden');
+      routeModeLabel.textContent = '';
+      routeWaypointsChain.textContent = '';
     }
   }
 
@@ -1031,20 +997,6 @@
           type: 'ASSIGN_COMMAND',
           id: selectedAircraftId,
           command: 'TELEPORT',
-          route: draftRoute.slice()
-        });
-        return;
-      }
-
-      if (cmd === 'TELEPORT_RESUME') {
-        if (draftRoute.length === 0 && (!ac || !ac.hasLastAction)) {
-          showToast('Işınlayıp devam etmek için haritadan hedef nokta seçin!', true);
-          return;
-        }
-        sendNet({
-          type: 'ASSIGN_COMMAND',
-          id: selectedAircraftId,
-          command: 'TELEPORT_RESUME',
           route: draftRoute.slice()
         });
         return;
@@ -3086,32 +3038,10 @@
 
   function getUnitTagLines(ac) {
     const isVeh = SIM.isGroundVehicleUnit(ac.unitType);
-    const isAir = !isVeh && ac.z > 2.5;
-    const fxBadge = ac.crashed ? ' 💥🔥' : ac.fireOn ? ' 🔥' : ac.smokeOn ? ' 💨' : '';
-    const vsArrow = ac.verticalRateFpm > 80 ? '↑' : ac.verticalRateFpm < -80 ? '↓' : ' ';
-    const altText = isAir ? (ac.isHeli ? `${Math.round(ac.z)}m/${ac.altFt}FT${vsArrow}` : `${ac.altFt}FT${vsArrow}`) : 'GND';
-
-    const line1 = isVeh
-      ? `${ac.callsign} [${UNIT_LABELS[ac.unitType] || 'GND'}]${fxBadge}`
-      : `${ac.callsign} [${ac.aircraftType}] ${ac.rules}${fxBadge}`;
-    const line2 = isVeh
-      ? `${ac.crashed ? 'KAZA' : ac.taxiYielding ? '⏸BEKLE' : 'GND'} ${String(ac.speedKt).padStart(2, '0')}KT`
-      : `${ac.crashed ? '💥KAZA ' : ''}${ac.squawk}`;
-    const line3 = isVeh
-      ? `${ac.activeCommand}`
-      : ac.crashed
-      ? `KAZA-KIRIM • YANIYOR`
-      : ac.taxiYielding
-      ? `⏸ ÖNDE TRAFİK (${ac.yieldToCallsign || ''})`
-      : ac.linedUpRunway
-      ? `✓ ${ac.linedUpRunway} LINE-UP • G:${ac.gate || '-'}`
-      : `${icaoTxt(ac.origin)}➔${icaoTxt(ac.dest)} G:${ac.gate || '-'}`;
-
+    const line1 = ac.callsign;
     ctx.font = isVeh ? '8.5px Consolas, monospace' : '11px Consolas, monospace';
-    const w1 = ctx.measureText(line1).width;
-    ctx.font = isVeh ? '8px Consolas, monospace' : '10px Consolas, monospace';
-    const w = Math.max(w1, ctx.measureText(line2).width, ctx.measureText(line3).width) + (isVeh ? 7 : 10);
-    return { line1, line2, line3, w, h: isVeh ? 29 : 37, small: isVeh };
+    const w = ctx.measureText(line1).width + (isVeh ? 8 : 10);
+    return { line1, w, h: isVeh ? 14 : 18, small: isVeh };
   }
 
   function computeLabelLayout(units, W, H) {
@@ -3442,7 +3372,7 @@
     const info = layoutItem ? layoutItem.info : getUnitTagLines(ac);
     const tagX = layoutItem ? layoutItem.x : (p.sx + 13);
     const tagY = layoutItem ? layoutItem.y : (p.sy - 30);
-    const { line1, line2, line3, w: boxW, h: boxH } = info;
+    const { line1, w: boxW, h: boxH } = info;
 
     const VEH_RED = '#ff1a1a';
     ctx.save();
@@ -3476,13 +3406,7 @@
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     const tX = isVeh ? 4 : 5;
-    ctx.fillText(line1, tagX + tX, tagY + (isVeh ? 2 : 3));
-    ctx.font = isVeh ? '8px Consolas, monospace' : '10px Consolas, monospace';
-    ctx.fillStyle = pink || '#e2e8f0';
-    ctx.fillText(line2, tagX + tX, tagY + (isVeh ? 11 : 15));
-    ctx.fillStyle = pink || '#94a3b8';
-    ctx.font = isVeh ? '8px Consolas, monospace' : '10px Consolas, monospace';
-    ctx.fillText(line3, tagX + tX, tagY + (isVeh ? 20 : 27));
+    ctx.fillText(line1, tagX + tX, tagY + (isVeh ? 2.5 : 3.5));
     ctx.restore();
 
     ac._tagBox = { x: tagX, y: tagY, w: boxW, h: boxH };
