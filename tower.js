@@ -15,7 +15,7 @@
   const SIM = window.SIM_ENGINE;
   const canvas = document.getElementById('tower3dCanvas');
   const IS_TOUCH = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  const gl = canvas.getContext('webgl', { antialias: !IS_TOUCH, alpha: false, stencil: true, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false, stencil: true, powerPreference: 'high-performance' });
   const wxCanvas = document.getElementById('weatherFxCanvas');
   const wxCtx = wxCanvas.getContext('2d');
   const labelsLayer = document.getElementById('acLabelsLayer');
@@ -3236,10 +3236,10 @@
     };
   }
 
-  // Akıcılık: dokunmatik cihazda DPR tavanı 1.5; kare süresi uzarsa çözünürlük otomatik düşer
+  // Netlik: dokunmatik cihazda DPR tavanı 2; kare süresi çok uzarsa çözünürlük en fazla %15 düşer
   let resScale = 1;
   function resizeAllCanvases() {
-    const dpr = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 1.5 : 2) * resScale;
+    const dpr = Math.min(window.devicePixelRatio || 1, IS_TOUCH ? 2 : 2) * resScale;
     const w = Math.floor(window.innerWidth * dpr);
     const h = Math.floor(window.innerHeight * dpr);
     if (canvas.width !== w || canvas.height !== h) {
@@ -3263,8 +3263,8 @@
     lastFrameTime = now;
     if (rawMs > 34) { slowAccumMs += rawMs; fastAccumMs = 0; }
     else if (rawMs < 20) { fastAccumMs += rawMs; slowAccumMs = 0; }
-    if (slowAccumMs > 1500 && resScale > 0.6) {
-      resScale = Math.max(0.6, resScale - 0.15); slowAccumMs = 0; resizeAllCanvases();
+    if (slowAccumMs > 1500 && resScale > 0.85) {
+      resScale = Math.max(0.85, resScale - 0.05); slowAccumMs = 0; resizeAllCanvases();
     } else if (fastAccumMs > 8000 && resScale < 1) {
       resScale = Math.min(1, resScale + 0.1); fastAccumMs = 0; resizeAllCanvases();
     }
