@@ -88,8 +88,6 @@
   // ============================================================================
   // ATIS DISPLAY & 360° WIND ROSE RENDERER
   // ============================================================================
-  const windCanvas = document.getElementById('towerWindCanvas');
-  const wCtx = windCanvas.getContext('2d');
 
   function renderTowerAtis(zTimeObj) {
     const liveDirInt = Math.round(displayWindDir || atis.windDir || 360) || 360;
@@ -3512,7 +3510,7 @@
       // 4. All Simulation Aircraft (with Airline Skins!), Ground Vehicles, Pushback Technician,
       //    Open-Stand Marshaller & Parked Ground Handling Activities!
       for (let i = 0; i < acSnapshots.length; i++) {
-        const { ac, isVeh, visualScale, nearStand, nearStandDist } = acSnapshots[i];
+        const { ac, visualScale, nearStand, nearStandDist } = acSnapshots[i];
         const modelMat = mat4AircraftTransform(ac.rx, ac.rz, ac.ry, ac.rHeading, ac.rPitch, ac.rBank, visualScale);
 
         if (ac.unitType === 'FOLLOW_ME') {

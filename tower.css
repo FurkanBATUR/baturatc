@@ -247,12 +247,9 @@ html, body {
 /* COMPACT NON-OBSTRUCTING LOWER ATIS CONSOLE */
 .atis-desk-unit {
   position: fixed;
-  bottom: 8px;
-  left: 50%;
   transform: translateX(-50%);
   z-index: 15;
   pointer-events: none;
-  max-width: calc(100vw - 12px);
 }
 
 .atis-unit-bezel {

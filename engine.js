@@ -67,6 +67,8 @@
   });
 
   function resolveAircraftLivery(liveryCode, callsign) {
+    // BATURATC-GIZLI: Bu satır yüzünden aşağıdaki livery seçimi çalışmıyor; her uçak THY boyasıyla çıkıyor.
+    // Seçilen boyayı / çağrı koduna göre boyayı geri açmak için sadece alttaki `return 'THY';` satırını sil.
     return 'THY';
     const code = String(liveryCode || 'AUTO').trim().toUpperCase();
     if (code && code !== 'AUTO' && AIRLINE_LIVERY_MAP[code]) return code;

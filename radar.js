@@ -843,6 +843,9 @@
   // SELECTION & COMPLETE FLIGHT STRIP PANEL
   // ============================================================================
   // ---------- OTO ROTA (taxi-route.js) ----------
+  // BATURATC-GIZLI: radar.html'de #btnAutoRoute düğmesi yok ve setAutoRouteMode(true) hiçbir yerden çağrılmıyor,
+  // bu yüzden OTO ROTA şu an kullanılamıyor (kod, taxi-route.js ve .auto-route-btn CSS'i hazır bekliyor).
+  // Geri açmak için radar.html'e id="btnAutoRoute" class="auto-route-btn" bir düğme ekleyip tıklayınca setAutoRouteMode(true) çağır.
   function setAutoRouteMode(on) {
     autoRouteMode = !!on;
     const b = document.getElementById('btnAutoRoute');
@@ -3464,7 +3467,6 @@
     const isSelected = ac.id === selectedAircraftId;
     const isHovered = ac.id === hoveredAircraftId;
     const isVeh = SIM.isGroundVehicleUnit(ac.unitType);
-    const isAir = !isVeh && ac.z > 2.5;
 
     const unitColors = {
       FOLLOW_ME: '#facc15',
@@ -3848,37 +3850,6 @@
     ctx.restore();
   }
 
-  function drawCompassLegend(cx, cy) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, 32, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(10, 18, 27, 0.85)';
-    ctx.fill();
-    ctx.strokeStyle = '#29435c';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    const northVec = AIRPORT.magHeadingToVector(360);
-    const nx = cx + northVec.dx * 22;
-    const ny = cy + northVec.dy * 22;
-
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(nx, ny);
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = '#7dd3fc';
-    ctx.font = 'bold 8.5px Consolas, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('N(360°)', cx + northVec.dx * 28, cy + northVec.dy * 28 - 2);
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '8px Consolas, monospace';
-    ctx.fillText('03→', cx + 14, cy + 4);
-    ctx.fillText('←21', cx - 14, cy + 13);
-    ctx.restore();
-  }
 
   resizeCanvas();
   drawAdminWindRose(30, 12);
