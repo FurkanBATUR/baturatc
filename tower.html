@@ -14,6 +14,11 @@
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261231" defer></script>
   <link rel="stylesheet" href="tower.css?v=20261229" />
+  <style>
+    .lift-dock{position:fixed;left:10px;bottom:14px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;background:rgba(11,22,32,.72);border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#e8f1f8;font:600 11px system-ui,sans-serif;user-select:none;touch-action:none}
+    .lift-dock.hidden{display:none}
+    .lift-dock input[type=range]{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;width:26px;height:140px;margin:0}
+  </style>
 </head>
 <body>
   <!-- FULLSCREEN 360° 3D TOWER CAB VIEWPORT -->
@@ -63,6 +68,13 @@
     </div>
     <button type="button" class="pov-nudge-btn" id="btnPovDown" title="Bakış Yüksekliğini Azalt">▼</button>
     <span class="pov-elev-val" id="lblPovElevVal">88m</span>
+  </aside>
+
+  <!-- YÜKSELME İBRESİ -->
+  <aside class="lift-dock" id="liftDock" aria-label="Yükselme">
+    <span>YÜKSEL</span>
+    <input type="range" id="inpLift" min="0" max="100" step="1" value="0" />
+    <span id="lblLiftVal">+0m</span>
   </aside>
 
   <!-- FRONT LOWER-DESK ATIS DISPLAY (Positioned neatly so Taxiway Alpha & Airfield are 100% visible!) -->

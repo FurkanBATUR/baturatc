@@ -38,6 +38,8 @@
     targetY: AIRPORT.TOWER.cabElevationM,
     targetZ: AIRPORT.TOWER.y,
     towerElevM: AIRPORT.TOWER.cabElevationM,
+    liftM: 0,
+    liftTarget: 0,
     birdsEyeElevM: 1280,
     birdsEyeX: 0,
     birdsEyeZ: 280,
@@ -506,6 +508,7 @@
       cam.fovDeg = 110;
     }
     syncPovElevationDock();
+    if (typeof updateLiftVisibility === 'function') updateLiftVisibility();
     updateTopHud();
   }
 
@@ -537,6 +540,22 @@
     btnBirdsEye.addEventListener('click', () => setCameraMode(cam.mode === 'birdseye' ? 'tower' : 'birdseye'));
   }
   syncPovElevationDock();
+
+  // Yükselme ibresi: kule POV'da bulunduğun konumdan yavaşça yukarı çıkar
+  const LIFT_MAX_M = 900;
+  const liftDock = document.getElementById('liftDock');
+  const inpLift = document.getElementById('inpLift');
+  const lblLiftVal = document.getElementById('lblLiftVal');
+  if (inpLift) {
+    inpLift.addEventListener('input', () => {
+      cam.liftTarget = (Number(inpLift.value) / 100) * LIFT_MAX_M;
+      if (lblLiftVal) lblLiftVal.textContent = `+${Math.round(cam.liftTarget)}m`;
+    });
+  }
+  function updateLiftVisibility() {
+    if (liftDock) liftDock.classList.toggle('hidden', cam.mode === 'birdseye');
+  }
+  updateLiftVisibility();
 
   window.addEventListener('keydown', (e) => {
     keysDown.add(e.code);
@@ -3289,8 +3308,12 @@
       if (keysDown.has('ArrowRight') || keysDown.has('KeyD')) { cam.yaw -= rotSpd; movedCam = true; }
       if (keysDown.has('ArrowUp') || keysDown.has('KeyW')) { cam.pitch = Math.min(0.95, cam.pitch + rotSpd * 0.7); movedCam = true; }
       if (keysDown.has('ArrowDown') || keysDown.has('KeyS')) { cam.pitch = Math.max(-1.15, cam.pitch - rotSpd * 0.7); movedCam = true; }
+      // Yükselme ibresi: sabit yavaş hızla (45 m/sn) hedef irtifaya
+      const liftStep = 45 * dt;
+      const liftDiff = cam.liftTarget - cam.liftM;
+      cam.liftM += Math.abs(liftDiff) <= liftStep ? liftDiff : Math.sign(liftDiff) * liftStep;
       cam.targetX = AIRPORT.TOWER.x;
-      cam.targetY = cam.towerElevM;
+      cam.targetY = cam.towerElevM + cam.liftM;
       cam.targetZ = AIRPORT.TOWER.y;
     }
 
