@@ -245,7 +245,19 @@
     net.send(obj);
   }
 
+  let errorLineTimer = null;
   function showToast(text, isError = false, isCrash = false) {
+    if (isError && !isCrash) {
+      // Hata: kutu yok, sol üstte "Bağlı" satırının altında kırmızı yazı
+      const line = document.getElementById('hudErrorLine');
+      if (line) {
+        line.textContent = text;
+        line.classList.remove('hidden');
+        clearTimeout(errorLineTimer);
+        errorLineTimer = setTimeout(() => line.classList.add('hidden'), 4000);
+        return;
+      }
+    }
     const container = document.getElementById('toastContainer');
     const el = document.createElement('div');
     el.className = `toast-msg${isCrash ? ' crash' : isError ? ' error' : ''}`;
