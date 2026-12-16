@@ -229,23 +229,6 @@
       } else if (msg.type === 'COMMAND_APPLIED') {
         draftRoute = [];
         syncSelectedAircraftPanel(true);
-        if (msg.command === 'TELEPORT') {
-          showToast(`⚡ ${msg.targetLabel || 'Hedef'} noktasına ışınlandı!`);
-        } else if (msg.command === 'TELEPORT_RESUME') {
-          const resLabel = msg.resumedCommand && msg.resumedCommand !== 'IDLE' ? ` ➔ ${msg.resumedCommand} devam ediyor!` : '';
-          showToast(`⚡ ${msg.targetLabel || 'Hedef'} noktasına ışınlandı${resLabel}`);
-        } else if (msg.command === 'LINEUP') {
-          showToast(`🛫 ${msg.targetLabel || 'LINE UP'} — Pist merkez hattına hizalanıyor!`);
-        } else if (msg.command === 'PUSHBACK') {
-          showToast(`🚜 Pushback Tug bağlandı ➔ ${msg.targetLabel || 'Geri itiliyor'}!`);
-        } else if (msg.command === 'GOAROUND') {
-          showToast('PAS GEÇME — iniş iptal, tırmanıyor.');
-        } else if (msg.command === 'HELI_CLIMB' || msg.command === 'HELI_DESC') {
-          showToast(`🚁 Helikopter hedef irtifa: ${msg.targetLabel}`);
-        } else {
-          const pretty = msg.command === 'ORBIT_L' ? 'SOLA ORBIT (↺)' : msg.command === 'ORBIT_R' ? 'SAĞA ORBIT (↻)' : msg.command;
-          showToast(`Komut atandı: ${pretty}${msg.routeCount ? ` (${msg.routeCount} nokta)` : ''}`);
-        }
       } else if (msg.type === 'REPLAY_NOTICE') {
         showToast(msg.message);
       } else if (msg.type === 'AIRCRAFT_SPAWNED') {
@@ -1018,6 +1001,7 @@
 
     if (draftRoute.length > 0) {
       routeStatusBox.classList.add('draft-active');
+      positionRouteBox();
       draftMiniActions.classList.remove('hidden');
       const lastLbl = formatRouteItemLabel(draftRoute[draftRoute.length - 1]);
       routeModeLabel.classList.remove('hidden');
@@ -3219,6 +3203,32 @@
 
   // Seçili unsur paneli = yasaklı bölge. Panelin o anki gerçek kutusu kullanılır:
   // "Bilgiler" alanı kapalıyken panel küçülür, yasaklı bölge de küçülür.
+  // Rota taslağı penceresi: QNH kutusuyla aynı genişlikte, alt kenarı QNH'nin 4px üstünde,
+  // üst kenarı komut panelinin üst kenarıyla aynı hizada.
+  function positionRouteBox() {
+    if (!routeStatusBox || !aircraftPanel || aircraftPanel.classList.contains('hidden')) return;
+    const pr = aircraftPanel.getBoundingClientRect();
+    const cr = canvas.getBoundingClientRect();
+    if (pr.width < 2 || cr.width < 2) return;
+    const lay = cornerLayout();
+    const left = cr.left + lay.qnh.x;
+    const bottomEdge = cr.top + lay.qnh.y - 4;
+    let top = pr.top;
+    let height = bottomEdge - top;
+    if (window.innerWidth <= 1100 || height < 40) { // dar ekran: panelin hemen üstünde
+      height = 52;
+      top = pr.top - height - 6;
+    }
+    const s = routeStatusBox.style;
+    s.left = left + 'px';
+    s.top = top + 'px';
+    s.width = lay.qnh.w + 'px';
+    s.height = height + 'px';
+    s.right = 'auto';
+    s.bottom = 'auto';
+  }
+  window.addEventListener('resize', positionRouteBox);
+
   let panelWall = null;
   function readPanelWall() {
     panelWall = null;
