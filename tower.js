@@ -120,7 +120,7 @@
       g.clearRect(0, 0, 150, 150);
       g.beginPath(); g.arc(75, 75, 52, 0, Math.PI * 2); g.fillStyle = '#d7dbdf'; g.fill();
       g.fillStyle = '#111827'; g.font = 'bold 10px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      for (let d = 30; d <= 360; d += 30) g.fillText(String(d), ...at(d, 63));
+      for (let d = 30; d <= 360; d += 30) g.fillText(String(d).padStart(3, '0'), ...at(d, 63));
       // Her 30 derecede küçük siyah çentik
       g.strokeStyle = '#000'; g.lineWidth = 2;
       for (let d = 30; d <= 360; d += 30) { g.beginPath(); g.moveTo(...at(d, 47)); g.lineTo(...at(d, 52)); g.stroke(); }
@@ -616,7 +616,7 @@
     const [r0, u0, f0] = basis(0, -0.18);
     const [r, u, f] = [r0, u0, f0];
     const W = el.offsetWidth, H = el.offsetHeight;
-    const hw = 0.85, hh = hw * H / W, tilt = 0.37;
+    const hw = 0.85, hh = hw * H / W, tilt = 0; // 0 = ekrana dümdüz (yatık değil)
     const k = window.innerHeight / 2 / Math.tan((110 * Math.PI) / 360);
     // köşeler: sol üst, sağ üst, sağ alt, sol alt
     const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([s, v]) => {

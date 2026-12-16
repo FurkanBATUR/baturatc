@@ -3807,7 +3807,7 @@
     ctx.fillStyle = '#f3f4f6'; ctx.fillRect(-75, -75, 150, 150);
     ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.fillStyle = '#d7dbdf'; ctx.fill();
     ctx.fillStyle = '#111827'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    for (let d = 30; d <= 360; d += 30) { ctx.fillText(String(d), ...at(d, 63)); line(at(d, 47), at(d, 52), '#000', 2); }
+    for (let d = 30; d <= 360; d += 30) { ctx.fillText(String(d).padStart(3, '0'), ...at(d, 63)); line(at(d, 47), at(d, 52), '#000', 2); }
     line(at(213, 42), at(33, 42), '#111827', 4);
     line([0, 0], at(deg, 46), '#16a34a', 2);
     ctx.beginPath(); ctx.moveTo(...at(deg, 52)); ctx.lineTo(...at(deg - 5, 42)); ctx.lineTo(...at(deg + 5, 42)); ctx.closePath(); ctx.fillStyle = '#16a34a'; ctx.fill();
