@@ -254,7 +254,24 @@
   let lastMx = 0;
   let lastMy = 0;
 
+  // Minecraft tarzı bakış: kule modunda tıklayınca imleç kilitlenir, fare nereye giderse ekran oraya döner (Esc ile çıkış)
+  const lookLocked = () => document.pointerLockElement === canvas;
+  const crosshair = document.createElement('div');
+  crosshair.id = 'towerCrosshair';
+  crosshair.style.cssText = 'position:fixed;left:50%;top:50%;width:11px;height:11px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;display:none;'
+    + 'background:linear-gradient(#fff,#fff) center/1px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 1px no-repeat;'
+    + 'filter:drop-shadow(0 0 1px #000);opacity:.9;';
+  document.body.appendChild(crosshair);
+  document.addEventListener('pointerlockchange', () => {
+    crosshair.style.display = lookLocked() ? 'block' : 'none';
+    dragging = false;
+  });
+
   canvas.addEventListener('mousedown', (e) => {
+    if (e.button === 0 && cam.mode !== 'birdseye' && !lookLocked() && canvas.requestPointerLock) {
+      canvas.requestPointerLock();
+      return;
+    }
     if (e.button === 0 || e.button === 2) {
       dragging = true;
       lastMx = e.clientX;
@@ -267,6 +284,13 @@
   canvas.addEventListener('mousedown', (e) => { dragBtn = e.button; });
 
   window.addEventListener('mousemove', (e) => {
+    if (lookLocked() && cam.mode !== 'birdseye') {
+      const s = 0.0032 * (cam.fovDeg / cam.baseFov);
+      cam.yaw -= e.movementX * s;
+      cam.pitch = Math.max(-1.15, Math.min(0.95, cam.pitch - e.movementY * s));
+      updateTopHud();
+      return;
+    }
     if (!dragging) return;
     const dx = e.clientX - lastMx;
     const dy = e.clientY - lastMy;
@@ -408,7 +432,10 @@
     e.preventDefault();
     const factor = e.deltaY > 0 ? 1.13 : 1 / 1.13;
     const newFov = Math.max(62 / 14, Math.min(110, cam.fovDeg * factor));
-    if (newFov !== cam.fovDeg) zoomTowardCursor(e.clientX, e.clientY, newFov);
+    if (newFov !== cam.fovDeg) {
+      if (lookLocked()) zoomTowardCursor(window.innerWidth / 2, window.innerHeight / 2, newFov);
+      else zoomTowardCursor(e.clientX, e.clientY, newFov);
+    }
     cam.fovDeg = newFov;
     updateTopHud();
   }, { passive: false });
@@ -492,6 +519,7 @@
       return;
     }
     cam.mode = mode === 'birdseye' ? 'birdseye' : 'tower';
+    if (cam.mode === 'birdseye' && document.pointerLockElement) document.exitPointerLock();
     if (cam.mode === 'birdseye') {
       cam.targetX = cam.birdsEyeX;
       cam.targetY = cam.birdsEyeElevM;
