@@ -1041,18 +1041,26 @@
   addSubNodesAlongChain(['W_03L_10NM', 'W_03L_5NM', 'IFR_03L_3NM', 'F03L_OUTER', 'F03L_SHORT'], 'ifr', false);
   addSubNodesAlongChain(['E_21L_10NM', 'E_21L_5NM', 'IFR_21L_3NM', 'F21L_OUTER', 'F21L_SHORT'], 'ifr', false);
   addSubNodesAlongChain(['E_21R_10NM', 'E_21R_5NM', 'IFR_21R_3NM', 'F21R_OUTER', 'F21R_SHORT'], 'ifr', false);
-  // 5 NM ile 10 NM çemberlerinin tam ortasına tek nokta (_1); diğeri (_2) ekranda gizlenir
-  [['W_03R', -1, 0], ['W_03L', -1, -210], ['E_21L', 1, 0], ['E_21R', 1, -210]].forEach(([k, s, y]) => {
-    const mid = _TMP_WP[`${k}_10NM__${k}_5NM_1`];
-    if (mid) mid.x = s * Math.round((Math.sqrt(D_5NM ** 2 - (y + 105) ** 2) + Math.sqrt(D_10NM ** 2 - (y + 105) ** 2)) / 2);
-  });
-  // Kuzey/Güney eksenlerinde de aynısı (çemberler (0,-105) merkezli)
-  const nMid = _TMP_WP['N_10NM__N_5NM_1'];
-  if (nMid) nMid.y = -105 - Math.round((D_5NM + D_10NM) / 2);
-  const sMid = _TMP_WP['S_10NM__S_5NM_1'];
-  if (sMid) sMid.y = -105 + Math.round((D_5NM + D_10NM) / 2);
   addSubNodesAlongChain(['N_10NM', 'N_5NM', 'NDW_5'], 'outer_nm', false);
   addSubNodesAlongChain(['S_10NM', 'S_5NM', 'SDW_5'], 'outer_nm', false);
+  // 5 NM ile 10 NM çemberleri arasına 2 nokta: kesikli eksen çizgisi üzerinde, iki çembere ve birbirlerine eşit uzaklıkta (çemberler (0,-105) merkezli)
+  [['W_03R', -1, 0], ['W_03L', -1, -210], ['E_21L', 1, 0], ['E_21R', 1, -210]].forEach(([k, s, y]) => {
+    for (let i = 1; i <= 2; i++) {
+      const wp = _TMP_WP[`${k}_10NM__${k}_5NM_${i}`];
+      if (!wp) continue;
+      const R = D_10NM - i * (D_10NM - D_5NM) / 3;
+      wp.x = s * Math.round(Math.sqrt(R ** 2 - (y + 105) ** 2));
+      wp.y = y;
+    }
+  });
+  [['N', -1], ['S', 1]].forEach(([k, s]) => {
+    for (let i = 1; i <= 2; i++) {
+      const wp = _TMP_WP[`${k}_10NM__${k}_5NM_${i}`];
+      if (!wp) continue;
+      wp.x = 0;
+      wp.y = -105 + s * Math.round(D_10NM - i * (D_10NM - D_5NM) / 3);
+    }
+  });
   addSubNodesAlongChain(['NDW_1', 'NDW_2', 'NDW_3', 'NDW_4', 'NDW_5', 'NDW_6', 'NDW_7', 'NDW_8', 'NDW_9'], 'pattern', false);
   addSubNodesAlongChain(['SDW_1', 'SDW_2', 'SDW_3', 'SDW_4', 'SDW_5', 'SDW_6', 'SDW_7', 'SDW_8', 'SDW_9'], 'pattern', false);
 

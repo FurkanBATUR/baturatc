@@ -1728,8 +1728,8 @@
     'F03L_OUTER',
     // 5 NM çemberi yanındaki ve 5-10 NM arası fazla noktalar
     'W_03R_5NM__IFR_03R_3NM_1', 'W_03L_5NM__IFR_03L_3NM_1', 'E_21L_5NM__IFR_21L_3NM_1', 'E_21R_5NM__IFR_21R_3NM_1',
-    'W_03R_10NM__W_03R_5NM_2', 'W_03L_10NM__W_03L_5NM_2', 'E_21L_10NM__E_21L_5NM_2', 'E_21R_10NM__E_21R_5NM_2',
-    'N_10NM__N_5NM_2', 'S_10NM__S_5NM_2'
+    // Kuzey/güney 5 NM noktasının iç tarafındaki ara nokta (kullanıcı kaldırdı)
+    'N_5NM__NDW_5_1', 'S_5NM__SDW_5_1'
   ]);
   // Kullanıcının işaretlediği, görünmesi gerekmeyen yer ara noktaları (sadece çizim/seçimden gizlenir; rota mantığı etkilenmez)
   const HIDDEN_GROUND_IDS = new Set([
@@ -3983,22 +3983,35 @@
       ctx.fillText(line2, tagX + boxW / 2, tagY + 20);
     }
     if (isSelected) {
-      ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 1.6;
-      const selTop = isVeh ? tagY - 2 : tagY - triH - 2;
+      // Seçim işaretçisi: etiketle aynı renk, ince; yazıların silüetini ip gibi sıkıca sarar
+      ctx.strokeStyle = isVeh ? VEH_RED : (pink || color);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
       if (isVeh) {
-        ctx.strokeRect(tagX - 2, selTop, boxW + 4, tagY + boxH + 2 - selTop);
+        ctx.strokeRect(tagX - 2, tagY - 2, boxW + 4, boxH + 4);
       } else {
-        // Üçgenin tepesinden başlayıp çağrı adı + uçak tipini saran yuvarlatılmış çerçeve
-        const L = tagX - 2, R = tagX + boxW + 2, B = tagY + boxH + 2;
-        const bodyTop = tagY + 1;
-        const peakY = triBase - triH - 3;
+        const PAD = 2;
+        ctx.font = 'bold 15px Consolas, monospace';
+        const w1 = ctx.measureText(line1).width;
+        ctx.font = '11px Consolas, monospace';
+        const w2 = line2 ? ctx.measureText(line2).width : 0;
+        const L1 = tagX + 7 - PAD, R1 = tagX + 7 + w1 + PAD;
+        const cx2 = tagX + boxW / 2;
+        const L2 = cx2 - w2 / 2 - PAD, R2 = cx2 + w2 / 2 + PAD;
+        const T1 = tagY + 4;
+        const Y1 = tagY + 19.5;
+        const B = line2 ? tagY + 32 : Y1;
+        const peakY = triBase - triH - 2;
+        const pts = line2
+          ? [[triCx, peakY, 1], [R1, T1, 3], [R1, Y1, 2], [R2, Y1, 2], [R2, B, 3], [L2, B, 3], [L2, Y1, 2], [L1, Y1, 2], [L1, T1, 3]]
+          : [[triCx, peakY, 1], [R1, T1, 3], [R1, B, 3], [L1, B, 3], [L1, T1, 3]];
+        const n = pts.length;
         ctx.beginPath();
-        ctx.moveTo(triCx, peakY);
-        ctx.arcTo(R, bodyTop, R, B, 6);
-        ctx.arcTo(R, B, L, B, 6);
-        ctx.arcTo(L, B, L, bodyTop, 6);
-        ctx.arcTo(L, bodyTop, triCx, peakY, 6);
+        ctx.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+        for (let i = 0; i < n; i++) {
+          const a = pts[i], b = pts[(i + 1) % n];
+          ctx.arcTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]);
+        }
         ctx.closePath();
         ctx.stroke();
       }
