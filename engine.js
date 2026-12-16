@@ -4569,15 +4569,25 @@
         }
 
         case 'UNDO_COMMAND': {
-          // Ctrl+Z: son verilen komutu geri al (seçili uçak varsa onun son komutu, yoksa genel son komut)
+          // Ctrl+Z: yapılan son işlemi geri al (son komut veya silinen (KILL) uçak)
           let idx = -1;
           for (let i = commandUndoStack.length - 1; i >= 0; i--) {
             const en = commandUndoStack[i];
+            if (en.kind === 'KILL') { idx = i; break; }
             if (!aircraftMap.has(en.id)) { commandUndoStack.splice(i, 1); continue; }
-            if (!msg.id || en.id === msg.id) { idx = i; break; }
+            idx = i;
+            break;
           }
-          if (idx < 0) return { ok: false, reply: { type: 'COMMAND_ERROR', message: 'Geri alınacak komut yok.' } };
+          if (idx < 0) return { ok: false, reply: { type: 'COMMAND_ERROR', message: 'Geri alınacak işlem yok.' } };
           const entry = commandUndoStack.splice(idx, 1)[0];
+          if (entry.kind === 'KILL') {
+            const restored = deepClone(entry.snap);
+            aircraftMap.set(entry.id, restored);
+            return {
+              ok: true,
+              reply: { type: 'COMMAND_APPLIED', id: restored.id, command: 'UNDO', resumedCommand: '', routeCount: restored.activeRoute ? restored.activeRoute.length : 0, targetLabel: '' }
+            };
+          }
           const target = aircraftMap.get(entry.id);
           const keep = deepClone(entry.snap);
           Object.keys(target).forEach((k) => { if (!(k in keep)) delete target[k]; });
@@ -4589,6 +4599,11 @@
         }
 
         case 'KILL_AIRCRAFT': {
+          const killed = aircraftMap.get(msg.id);
+          if (killed) {
+            commandUndoStack.push({ kind: 'KILL', id: killed.id, snap: deepClone(killed) });
+            if (commandUndoStack.length > 30) commandUndoStack.shift();
+          }
           aircraftMap.delete(msg.id);
           return { ok: true };
         }
