@@ -660,15 +660,13 @@
   function updateTopHud() {
     const fx = -Math.sin(cam.yaw);
     const fy = -Math.cos(cam.yaw);
-    const mag = Math.round(AIRPORT.vectorToMagHeading(fx, fy));
-    const magStr = String(mag).padStart(3, '0');
-    let sector = 'MEYDAN';
-    if (fy < -0.55) sector = 'BATI / PİST SAHASI';
-    else if (fy > 0.55) sector = 'DOĞU / GÜNEY PATERN';
-    else if (fx < -0.55) sector = 'GÜNEYBATI / 03 EŞİĞİ';
-    else if (fx > 0.55) sector = 'KUZEY / 21 EŞİĞİ';
+    let sector = 'AIRFIELD';
+    if (fy < -0.55) sector = 'WEST';
+    else if (fy > 0.55) sector = 'EAST';
+    else if (fx < -0.55) sector = 'SOUTH';
+    else if (fx > 0.55) sector = 'NORTH';
 
-    const modeTag = cam.mode === 'birdseye' ? `🦅 KUŞBAKIŞI ${Math.round(cam.y)}m` : `${magStr}° (${sector}) • ${Math.round(cam.y)}m`;
+    const modeTag = cam.mode === 'birdseye' ? `🦅 KUŞBAKIŞI ${Math.round(cam.y)}m` : `${sector} • ${Math.round(cam.y)}m`;
     document.getElementById('towerHdgReadout').textContent = modeTag;
     const zoom = zoomOfFov(cam.fovDeg).toFixed(1);
     document.getElementById('towerZoomReadout').textContent = `DÜRBÜN ${zoom}x`;
