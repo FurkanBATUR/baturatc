@@ -1810,8 +1810,14 @@
     return wp.type === 'ground' && HIDDEN_GROUND_IDS.has(wp.id);
   }
 
+  // 03L/21R pisti kullanılmıyorsa: bu pistin hava noktaları ve kesikli eksen çizgileri gizlenir (ATIS panelinden açılıp kapanır).
+  let hide03L21R = true;
+  try { hide03L21R = localStorage.getItem('baturatc_hide03L21R') !== '0'; } catch (_) { /* yoksay */ }
+  const RWY_03L21R_LINE_IDS = new Set(['RWY_03L_21R_EXT', 'RWY_21R_EXT', 'AX_03L_10NM', 'AX_21R_10NM']);
+
   function isHiddenAirDot(wp) {
     if (wp.type !== 'air') return false;
+    if (hide03L21R && /03L|21R/.test(wp.id)) return true;
     if (HIDDEN_AIR_IDS.has(wp.id)) return true;
     // Pist/pattern çerçevesinin içinde kalan ara (küçük) noktalar
     return !!wp.isSubNode && Math.abs(wp.x) <= (AIRPORT.PAT_X || 3404) && Math.abs(wp.y) <= (AIRPORT.PAT_Y || 1460);
@@ -2269,6 +2275,16 @@
     }
   });
 
+  (function initHide03L21R() {
+    const chk = document.getElementById('chkHide03L21R');
+    if (!chk) return;
+    chk.checked = hide03L21R;
+    chk.addEventListener('change', () => {
+      hide03L21R = chk.checked;
+      try { localStorage.setItem('baturatc_hide03L21R', hide03L21R ? '1' : '0'); } catch (_) { /* yoksay */ }
+    });
+  })();
+
   document.getElementById('btnUndoConstr').addEventListener('click', () => {
     sendNet({ type: 'REMOVE_LAST_CONSTRUCTION_ZONE' });
     showToast('Son inşaat sahası kaldırıldı.');
@@ -2720,6 +2736,7 @@
 
     ctx.save();
     getPatternLinesForDraw().forEach((pline) => {
+      if (hide03L21R && RWY_03L21R_LINE_IDS.has(pline.id)) return;
       ctx.beginPath();
       pline.points.forEach(([wx, wy], i) => {
         const p = worldToScreen(wx, wy);
