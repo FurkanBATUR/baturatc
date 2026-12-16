@@ -1526,7 +1526,8 @@
         labelOffsets.set(draggingTag.id, {
           dx: draggingTag.origDx + ddx,
           dy: draggingTag.origDy + ddy,
-          pinned: true
+          pinned: true,
+          s: camera.scale
         });
       }
       return;
@@ -1629,7 +1630,7 @@
       const ddy = my - touchState.startY;
       if (Math.hypot(ddx, ddy) > 6) touchState.dragged = true;
       if (touchState.dragged) {
-        labelOffsets.set(touchState.id, { dx: touchState.origDx + ddx, dy: touchState.origDy + ddy, pinned: true });
+        labelOffsets.set(touchState.id, { dx: touchState.origDx + ddx, dy: touchState.origDy + ddy, pinned: true, s: camera.scale });
       }
     } else if (touchState.mode === 'single' && e.touches.length === 1) {
       const mx = e.touches[0].clientX - rect.left;
@@ -3496,7 +3497,9 @@
       const ac = units[i];
       const p = worldToScreen(ac.rx, ac.ry);
       const info = getUnitTagLines(ac);
-      const off = labelOffsets.get(ac.id) || { dx: 13, dy: -30, pinned: false };
+      const rawOff = labelOffsets.get(ac.id) || { dx: 13, dy: -30, pinned: false };
+      const k = rawOff.s ? camera.scale / rawOff.s : 1;
+      const off = { dx: rawOff.dx * k, dy: rawOff.dy * k, pinned: rawOff.pinned };
       items.push({
         id: ac.id,
         sx: p.sx,
@@ -3523,8 +3526,9 @@
             const ox = Math.min(a.x + a.w + pad, b.x + b.w + pad) - Math.max(a.x, b.x);
             const oy = Math.min(a.y + a.h + pad, b.y + b.h + pad) - Math.max(a.y, b.y);
             if (ox > 0 && oy > 0) {
+              if (a.pinned && b.pinned) continue;
               movedAny = true;
-              const wA = a.pinned && !b.pinned ? 0.12 : !a.pinned && b.pinned ? 0.88 : 0.5;
+              const wA = a.pinned ? 0 : b.pinned ? 1 : 0.5;
               const wB = 1 - wA;
               if (oy <= ox) {
                 const dir = (a.y + a.h * 0.5) <= (b.y + b.h * 0.5) ? -1 : 1;
@@ -3561,7 +3565,7 @@
       const prev = resolvedTagPos.get(it.id);
       let rx = it.x;
       let ry = it.y;
-      if (prev && !(draggingTag && draggingTag.id === it.id)) {
+      if (prev && !it.pinned && !(draggingTag && draggingTag.id === it.id)) {
         rx = prev.x + (it.x - prev.x) * 0.38;
         ry = prev.y + (it.y - prev.y) * 0.38;
       }
@@ -3670,9 +3674,7 @@
       PERSON: '#2dd4bf',
       TRUCK: '#a3e635'
     };
-    const color = isSelected
-      ? '#2dd4bf'
-      : isVeh
+    const color = isVeh
       ? (unitColors[ac.unitType] || '#facc15')
       : ac.isHeli
       ? '#f87171'
@@ -3742,10 +3744,10 @@
       ctx.stroke();
     }
 
-    if (isSelected || isHovered) {
+    if (isHovered && !isSelected) {
       ctx.beginPath();
-      ctx.arc(p.sx, p.sy, isVeh ? (isSelected ? 9 : 7) : (isSelected ? 15 : 12), 0, Math.PI * 2);
-      ctx.strokeStyle = isSelected ? 'rgba(45, 212, 191, 0.92)' : 'rgba(125, 211, 252, 0.55)';
+      ctx.arc(p.sx, p.sy, isVeh ? 7 : 12, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
       ctx.lineWidth = 1.8;
       ctx.stroke();
     }
@@ -3792,7 +3794,7 @@
       ctx.fillRect(-10.2, -3.0, 1.8, 6.0);
       const rotorAng = (nowMs * 0.018) % (Math.PI * 2);
       ctx.rotate(rotorAng);
-      ctx.strokeStyle = isSelected ? '#2dd4bf' : '#fca5a5';
+      ctx.strokeStyle = '#fca5a5';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(-9.5, 0); ctx.lineTo(9.5, 0);
@@ -3882,6 +3884,12 @@
       ctx.font = '11px Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(line2, tagX + boxW / 2, tagY + 20);
+    }
+    if (isSelected) {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.6;
+      const selTop = isVeh ? tagY - 2 : tagY - triH - 2;
+      ctx.strokeRect(tagX - 2, selTop, boxW + 4, tagY + boxH + 2 - selTop);
     }
     ctx.restore();
 
