@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261231" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261231" />
+  <link rel="stylesheet" href="radar.css?v=20261232" />
 <style>
 #btnToggleReplay { display: none !important; }
 .btn-ico { display: block; width: 18px; height: 18px; }
@@ -233,17 +233,6 @@
           <button type="button" class="cmd-btn cmd-kill" id="btnKillAc" title="KILL — simülasyondan kaldır (Kısayol: DEL)" aria-label="KILL">✕</button>
         </div>
 
-        <!-- Route Status -->
-        <div class="route-status-box" id="routeStatusBox">
-          <div class="route-status-row">
-            <span class="route-mode-label hidden" id="routeModeLabel"></span>
-            <div class="draft-mini-actions hidden" id="draftMiniActions">
-              <button type="button" id="btnUndoDraft">↶ Geri</button>
-              <button type="button" id="btnClearDraft">Temizle</button>
-            </div>
-          </div>
-          <div class="route-waypoints-chain hidden" id="routeWaypointsChain"></div>
-        </div>
 
         <!-- HELICOPTER VTOL, HOVER-TAXI (30m) & ±10m ALTITUDE BAR -->
         <div class="heli-controls-box hidden" id="heliControlsBox">
@@ -272,6 +261,18 @@
         </div>
       </div>
     </section>
+
+    <!-- Rota taslağı penceresi: komut alınınca otomatik açılır (yalnızca Geri / Temizle) -->
+    <div class="route-status-box" id="routeStatusBox">
+    <div class="route-status-row">
+      <span class="route-mode-label hidden" id="routeModeLabel"></span>
+      <div class="draft-mini-actions hidden" id="draftMiniActions">
+        <button type="button" id="btnUndoDraft">↶ Geri</button>
+        <button type="button" id="btnClearDraft">Temizle</button>
+      </div>
+    </div>
+    <div class="route-waypoints-chain hidden" id="routeWaypointsChain"></div>
+  </div>
 
     <!-- RIGHT-SIDE LIVE FLIGHT PROGRESS STRIP BAY (DEP / ARR / GND / LOCAL) -->
     <aside id="stripBayPanel" class="strip-bay-panel hidden" aria-label="ATC Uçuş Strip Paneli">

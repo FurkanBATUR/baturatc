@@ -1269,3 +1269,28 @@ html, body {
   .fx-col .fx-btn { width: 44px; padding: 8px 0; }
   .command-buttons-row > .cmd-kill { flex: 1 1 auto; width: auto; padding: 8px 6px; }
 }
+
+/* Rota taslağı penceresi: panelin yanındaki boş alanda, komut alınınca otomatik açılır.
+   Panel büyümez; yalnızca Geri / Temizle düğmeleri gösterilir. */
+#routeStatusBox { display: none; }
+#routeStatusBox.draft-active {
+  display: block;
+  position: fixed;
+  right: 166px;
+  bottom: 56px;
+  width: 96px;
+  margin: 0;
+  padding: 6px;
+  z-index: 26;
+  background: rgba(8, 17, 25, 0.94);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+#aircraftPanel.hidden ~ #routeStatusBox { display: none; }
+#routeStatusBox .route-mode-label,
+#routeStatusBox .route-waypoints-chain { display: none !important; }
+#routeStatusBox .route-status-row { margin: 0; }
+#routeStatusBox .draft-mini-actions { flex-direction: column; width: 100%; gap: 5px; }
+#routeStatusBox .draft-mini-actions button { padding: 6px 4px; }
+@media (max-width: 1100px) {
+  #routeStatusBox.draft-active { right: 8px; bottom: 150px; }
+}
