@@ -3227,9 +3227,12 @@
     const bottomEdge = cr.top + lay.qnh.y - 4;
     let top = pr.top;
     let height = bottomEdge - top;
-    if (window.innerWidth <= 1100 || height < 40) { // dar ekran: panelin hemen üstünde
-      height = 52;
+    if (window.innerWidth <= 1100) { // dar ekran: panelin hemen üstünde
+      height = 40;
       top = pr.top - height - 6;
+    } else if (height < 34) { // çok alçak panel: alt kenar QNH'de kalır, yukarı doğru uzar
+      height = 34;
+      top = bottomEdge - height;
     }
     const s = routeStatusBox.style;
     s.left = left + 'px';
