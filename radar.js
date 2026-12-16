@@ -1726,6 +1726,83 @@
     'NP_E_MID1', 'NP_E_MID2', 'SP_E_MID1', 'SP_E_MID2',
     'F03L_OUTER'
   ]);
+  // Kullanıcının işaretlediği, görünmesi gerekmeyen yer ara noktaları (sadece çizim/seçimden gizlenir; rota mantığı etkilenmez)
+  const HIDDEN_GROUND_IDS = new Set([
+    'A_B1__B2R_MID_1',
+    'A_B1__B2R_MID_2',
+    'A_B1__TWY_B1_S_1',
+    'A_B1__TWY_B1_S_2',
+    'A_C1__TWY_C1_2',
+    'A_D1__TWY_D1_2',
+    'A_E1__TWY_E1_2',
+    'A_E_2__A_E_3_1',
+    'A_E_2__A_E_3_2',
+    'A_E_3__A_CRV_1',
+    'A_E_3__A_CRV_2',
+    'A_K1__K1_MID_1',
+    'A_K1__K1_MID_2',
+    'A_K2__K2_MID_1',
+    'A_K2__K2_MID_2',
+    'A_V__TWY_V2_1',
+    'A_V__TWY_V2_2',
+    'B2R_MID__PB15_1',
+    'B2R_MID__PB15_2',
+    'D2_ENT__A_D1_1',
+    'D2_ENT__A_D1_2',
+    'E2_ENT__A_E1_1',
+    'E2_ENT__A_E1_2',
+    'K1_MID__PB18_1',
+    'K1_MID__PB18_2',
+    'K2_MID__B2_MID_1',
+    'K2_MID__B2_MID_2',
+    'K2_MID__PB22_1',
+    'K2_MID__PB22_2',
+    'N5_1B__N5_1_1',
+    'N5_1B__N5_1_2',
+    'N5_1__R21R_THR_2',
+    'N5_2B__N5_2_1',
+    'N5_2B__N5_2_2',
+    'N5_2__N5_1B_1',
+    'N5_2__N5_1B_2',
+    'N5_3B__N5_3_1',
+    'N5_3B__N5_3_2',
+    'N5_3__N5_2B_1',
+    'N5_3__N5_2B_2',
+    'N5_4__N5_3B_1',
+    'N5_4__N5_3B_2',
+    'R03R_B__TWY_B_MID_1',
+    'R03R_C__TWY_C_MID_1',
+    'R03R_D__TWY_D_MID_1',
+    'R03R_E__TWY_E_MID_1',
+    'R03R_THR__TWY_A2_N_1',
+    'R21L_THR__TWY_A1_N_1',
+    'TWY_A1_N__R21R_THR_2',
+    'TWY_A1_S2__R21L_THR_1',
+    'TWY_A1_S2__R21L_THR_2',
+    'TWY_A2_N__R03L_THR_2',
+    'TWY_A2_S__R03R_THR_2',
+    'TWY_B1_N__R03R_B_1',
+    'TWY_B1_N__R03R_B_2',
+    'TWY_B1_S__TWY_B1_1',
+    'TWY_B1_S__TWY_B1_2',
+    'TWY_B1__TWY_B1_N_1',
+    'TWY_B1__TWY_B1_N_2',
+    'TWY_B_MID__R03L_B_2',
+    'TWY_C1__R03R_C_2',
+    'TWY_C_MID__R03L_C_2',
+    'TWY_D1__R03R_D1_2',
+    'TWY_D_MID__R03L_D_2',
+    'TWY_E1__R03R_E_2',
+    'TWY_E_MID__R03L_E_2',
+    'TWY_F_MID__R03L_F_2',
+    'TWY_V1__R03R_V_2',
+    'TWY_V2__TWY_V1_1',
+    'TWY_V2__TWY_V1_2'
+  ]);
+  function isHiddenGroundDot(wp) {
+    return wp.type === 'ground' && HIDDEN_GROUND_IDS.has(wp.id);
+  }
+
   function isHiddenAirDot(wp) {
     if (wp.type !== 'air') return false;
     if (HIDDEN_AIR_IDS.has(wp.id)) return true;
@@ -1739,7 +1816,7 @@
     for (const wp of AIRPORT.WAYPOINTS) {
       if (wp.type === 'ground' && !layers.groundNodes) continue;
       if (wp.type === 'air' && !layers.airNodes) continue;
-      if (isHiddenAirDot(wp)) continue;
+      if (isHiddenAirDot(wp) || isHiddenGroundDot(wp)) continue;
       const p = worldToScreen(wp.x, wp.y);
       const d = Math.hypot(mx - p.sx, my - p.sy);
       if (d < bestDist) {
@@ -3061,7 +3138,7 @@
       const isHovered = hoveredWaypoint && hoveredWaypoint.id === wp.id;
       const inDraftIdx = draftRoute.indexOf(wp.id);
 
-      if (isHiddenAirDot(wp) && inDraftIdx < 0) return;
+      if ((isHiddenAirDot(wp) || isHiddenGroundDot(wp)) && inDraftIdx < 0) return;
       if (wp.type === 'ground' && camera.scale < 0.055 && !isHovered && inDraftIdx < 0) return;
       if (wp.type === 'ground' && wp.isSubNode && camera.scale < 0.105 && !isHovered && inDraftIdx < 0) return;
       if ((wp.category === 'stand' || wp.category === 'pushback') && camera.scale < 0.13 && !isHovered && inDraftIdx < 0) return;
@@ -3071,17 +3148,17 @@
 
       if (wp.type === 'ground') {
         const isPb = wp.category === 'pushback';
-        const baseR = wp.isSubNode
-          ? Math.max(2.1, Math.min(3.7, camera.scale * 10))
-          : isPb
-          ? Math.max(2.4, Math.min(4.2, camera.scale * 11))
-          : Math.max(2.8, Math.min(4.8, camera.scale * 13));
+        const isStand = wp.category === 'stand';
+        // Park pozisyonu noktaları eski boyutta kalır; diğer tüm hareket noktaları tek boyutta
+        const baseR = isStand
+          ? Math.max(2.8, Math.min(4.8, camera.scale * 13))
+          : Math.max(2.4, Math.min(4.0, camera.scale * 11));
         const r = isHovered ? 6.5 : inDraftIdx >= 0 ? 5.8 : baseR;
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
         ctx.fillStyle = isHovered ? '#fde047' : isPb ? '#ca8a04' : wp.isSubNode ? 'rgba(248, 113, 113, 0.85)' : '#ef4444';
         ctx.fill();
-        ctx.lineWidth = wp.isSubNode ? 0.9 : 1.1;
+        ctx.lineWidth = isStand ? 1.1 : 1.0;
         ctx.strokeStyle = inDraftIdx >= 0 ? '#fde047' : isPb ? '#422006' : '#450a0a';
         ctx.stroke();
 
