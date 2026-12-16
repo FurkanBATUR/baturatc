@@ -3529,9 +3529,11 @@
             const ox = Math.min(a.x + a.w + pad, b.x + b.w + pad) - Math.max(a.x, b.x);
             const oy = Math.min(a.y + a.h + pad, b.y + b.h + pad) - Math.max(a.y, b.y);
             if (ox > 0 && oy > 0) {
-              if (a.pinned && b.pinned) continue;
               movedAny = true;
-              const wA = a.pinned ? 0 : b.pinned ? 1 : 0.5;
+              const aDrag = !!(draggingTag && draggingTag.id === a.id);
+              const bDrag = !!(draggingTag && draggingTag.id === b.id);
+              // Elle çekilenler de birbirinin içinden geçmez; sürüklenen sabit kalır, diğeri kayar
+              const wA = aDrag ? 0 : bDrag ? 1 : (a.pinned && !b.pinned) ? 0 : (b.pinned && !a.pinned) ? 1 : 0.5;
               const wB = 1 - wA;
               if (oy <= ox) {
                 const dir = (a.y + a.h * 0.5) <= (b.y + b.h * 0.5) ? -1 : 1;
