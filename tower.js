@@ -675,7 +675,7 @@
   }
   (function () {
     const hdg = document.getElementById('towerHdgReadout');
-    if (hdg) hdg.style.fontSize = (parseFloat(getComputedStyle(hdg).fontSize) * 4 / 3.5) + 'px';
+    if (hdg) hdg.style.fontSize = (parseFloat(getComputedStyle(hdg).fontSize) * 4 / 3.5 / 2) + 'px';
   })();
   updateTopHud();
 
