@@ -315,22 +315,24 @@
     });
     return used;
   }
-  // Kalkış: şimdiden 1-2 saat sonra, 5'er dakika adımlı (16:50, 17:15 gibi)
+  // Kalkış: şimdiden en erken 1sa15dk, en geç 1sa50dk sonra, 5'er dakika adımlı (16:50, 17:15 gibi)
   function pickDepEta(nowMin, used) {
-    let lo = Math.ceil((nowMin + 60) / 5) * 5;
-    let hi = Math.floor((nowMin + 120) / 5) * 5;
-    for (let widen = 0; widen < 48; widen++) {
+    let lo = Math.ceil((nowMin + 75) / 5) * 5;
+    let hi = Math.floor((nowMin + 110) / 5) * 5;
+    const maxHi = Math.floor((nowMin + 120) / 5) * 5; // en geç sınır: +2 saat
+    for (; hi <= maxHi; hi += 5) {
       const free = [];
       for (let t = lo; t <= hi; t += 5) if (!used.has(minToClock(t))) free.push(t);
       if (free.length) return minToClock(free[Math.floor(Math.random() * free.length)]);
-      hi += 5;
     }
-    return minToClock(hi);
+    // Hepsi doluysa +2 saati aşmadan tekrar kullan
+    const slots = Math.floor((maxHi - lo) / 5) + 1;
+    return minToClock(lo + 5 * Math.floor(Math.random() * slots));
   }
-  // İniş: şimdiden 10-30 dakika sonra, dakika dakika (15:46, 15:50 gibi)
+  // İniş: şimdiden 10-35 dakika sonra, dakika dakika (15:46, 15:50 gibi)
   function pickArrEta(nowMin, used) {
     let lo = nowMin + 10;
-    let hi = nowMin + 30;
+    let hi = nowMin + 35;
     for (let widen = 0; widen < 120; widen++) {
       const free = [];
       for (let t = lo; t <= hi; t++) if (!used.has(minToClock(t))) free.push(t);

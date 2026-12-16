@@ -2217,9 +2217,28 @@
       }
     }
 
+    // Aktif pist: rüzgar yönü 300°-120° (kuzey üzerinden, saat yönünde) ise 03R, 120°-300° ise 21L
+    function isWind03Active() {
+      const wd = (((Number(atis.windDir) || 360) % 360) + 360) % 360;
+      return wd >= 300 || wd <= 120;
+    }
+
     function getDefaultDepRunway() {
-      const windFavors03 = Math.cos(((atis.windDir - 33) * Math.PI) / 180) >= -0.1;
-      return windFavors03 ? '03R' : '21L';
+      return isWind03Active() ? '03R' : '21L';
+    }
+
+    // Rüzgar değişince, henüz piste girmemiş kalkış uçaklarının pistini otomatik ayarla
+    function applyActiveRunwayToDepartures() {
+      const rwy = getDefaultDepRunway();
+      for (const ac of aircraftMap.values()) {
+        if (ac.unitType !== 'AIRCRAFT' || ac.crashed) continue;
+        if (ac.z > 1.5 || ac.linedUpRunway) continue;
+        const o = String(ac.origin || 'LTAC').toUpperCase();
+        const d = String(ac.dest || 'LTAC').toUpperCase();
+        const isDep = ac.stripCategory === 'DEP' || (ac.stripCategory !== 'ARR' && o === 'LTAC' && d !== 'LTAC');
+        if (!isDep) continue;
+        if (DEPARTURE_RUNWAYS[rwy]) ac.departureRunway = rwy;
+      }
     }
 
     function ensureUniqueCallsign(requestedCs, rules, unitType) {
@@ -2288,7 +2307,7 @@
 
     function getSmartHeadingForWaypoint(wp, ac) {
       if (!wp) return 0;
-      const windFavors03 = Math.cos(((atis.windDir - 33) * Math.PI) / 180) >= -0.1;
+      const windFavors03 = isWind03Active();
 
       // 1. Explicit runway holding-point / connector entry heading (Req #5: face directly into runway!)
       if (typeof wp.entryHeadingRad === 'number') {
@@ -4312,6 +4331,7 @@
             let wd = ((Math.round(Number(d.windDir)) % 360) + 360) % 360;
             if (wd === 0) wd = 360;
             atis.windDir = wd;
+            applyActiveRunwayToDepartures();
           }
           if (d.windSpeed !== undefined && !Number.isNaN(Number(d.windSpeed))) {
             atis.windSpeed = Math.max(0, Math.min(99, Math.round(Number(d.windSpeed))));
