@@ -549,6 +549,8 @@
   if (inpLift) {
     inpLift.addEventListener('input', () => {
       cam.liftTarget = (Number(inpLift.value) / 100) * LIFT_MAX_M;
+      cam.liftM = cam.liftTarget;
+      cam.y = cam.targetY = cam.towerElevM + cam.liftM; // anında
       if (lblLiftVal) lblLiftVal.textContent = `+${Math.round(cam.liftTarget)}m`;
     });
   }
@@ -3306,10 +3308,6 @@
       if (keysDown.has('ArrowRight') || keysDown.has('KeyD')) { cam.yaw -= rotSpd; movedCam = true; }
       if (keysDown.has('ArrowUp') || keysDown.has('KeyW')) { cam.pitch = Math.min(0.95, cam.pitch + rotSpd * 0.7); movedCam = true; }
       if (keysDown.has('ArrowDown') || keysDown.has('KeyS')) { cam.pitch = Math.max(-1.15, cam.pitch - rotSpd * 0.7); movedCam = true; }
-      // Yükselme ibresi: sabit yavaş hızla (45 m/sn) hedef irtifaya
-      const liftStep = 45 * dt;
-      const liftDiff = cam.liftTarget - cam.liftM;
-      cam.liftM += Math.abs(liftDiff) <= liftStep ? liftDiff : Math.sign(liftDiff) * liftStep;
       cam.targetX = AIRPORT.TOWER.x;
       cam.targetY = cam.towerElevM + cam.liftM;
       cam.targetZ = AIRPORT.TOWER.y;
