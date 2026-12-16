@@ -2805,11 +2805,6 @@
       ctx.strokeStyle = '#1f2b36';
       ctx.lineWidth = Math.max(1.4, twy.width * camera.scale);
       ctx.stroke();
-      if (camera.scale > 0.16) {
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.58)';
-        ctx.lineWidth = Math.max(1.0, Math.min(2.0, camera.scale * 3.2));
-        ctx.stroke();
-      }
     });
     ctx.restore();
 
@@ -2900,7 +2895,7 @@
     });
 
     // --- CURVED YELLOW TAXIWAY LEAD-ON / LEAD-OFF ARCS & RUNWAY HOLD-SHORT BARS ---
-    if (camera.scale > 0.14 && AIRPORT.YELLOW_TAXI_ARCS) {
+    if (false && camera.scale > 0.14 && AIRPORT.YELLOW_TAXI_ARCS) {
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
