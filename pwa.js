@@ -1,5 +1,5 @@
 /* BATURATC PWA yardımcısı: service worker kaydı, sürüm bilgisi ve "Uygulama olarak yükle" düğmesi. */
-window.BATURATC_VERSION = 'v1.1.1'; // sw.js içindeki CACHE_VERSION ile aynı tut
+window.BATURATC_VERSION = 'v1.2.0'; // sw.js içindeki CACHE_VERSION ile aynı tut
 (function () {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () {

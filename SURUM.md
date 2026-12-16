@@ -1,8 +1,14 @@
 # BATURATC sürüm notları
 
-Güncel sürüm: **v1.1.1** (15 Aralık 2026)
+Güncel sürüm: **v1.2.0** (16 Aralık 2026)
 
 ## Sürümler
+
+### v1.2.0
+- **PAS (pas geçme / go-around):** iniş yaklaşmasındaki uçak inişi iptal eder, mevcut yönde pattern irtifasına (650 ft) tırmanır. Yerdeki veya iniş safhasında olmayan uçakta uyarı verir. Komut kutusunda TAXI/FLY'ın solundaki ince düğme.
+- Komut kutularında kısayol harfleri (T, G, F, H) küçük ve saydam olarak sağ altta gösterilir.
+- GitHub Pages'te gereksiz `./api/info` isteği kaldırıldı (doğrudan tarayıcı modu); yerel sunucuda eskisi gibi denenir.
+- Temizlik, uçak listesi ve yasaklı bölge düzeltmeleri bu sürüme dahildir (v1.1.1'den beri).
 
 ### v1.1.1
 - Radar uçak listesi minimal hale getirildi: Havada / Yerde / Follow Me & Araç grupları, kalkış (🛫) ve varış (🛬) simgesi.

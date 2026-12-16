@@ -2605,7 +2605,7 @@
       const isOrbitCmd = cmd === 'ORBIT' || cmd === 'ORBIT_R' || cmd === 'ORBIT_L';
       const orbitDir = cmd === 'ORBIT_L' ? -1 : 1;
 
-      if (env.isVehicle && (cmd === 'FLY' || isOrbitCmd || cmd === 'LINEUP' || cmd === 'PUSHBACK' || cmd === 'VTO_LOW' || cmd === 'VTO' || cmd === 'VLAND')) {
+      if (env.isVehicle && (cmd === 'FLY' || cmd === 'GOAROUND' || isOrbitCmd || cmd === 'LINEUP' || cmd === 'PUSHBACK' || cmd === 'VTO_LOW' || cmd === 'VTO' || cmd === 'VLAND')) {
         return {
           ok: false,
           error: 'Yer aracı / personel yalnızca yerde TAXI, HOLD veya IŞINLA komutları ile yönlendirilebilir.'
@@ -2617,6 +2617,36 @@
         ac.pushbackActive = false;
         ac.tugPos = null;
         ac.walkerPos = null;
+      }
+
+      // --- PAS GEÇME (GO-AROUND): iniş safhasındaki uçak inişi iptal eder, mevcut yönde pattern irtifasına tırmanır ---
+      if (cmd === 'GOAROUND') {
+        if (env.isHeli) {
+          return { ok: false, error: 'Helikopterler pas geçmez; V-TO veya FLY kullanın.' };
+        }
+        if (ac.z <= 2.0) {
+          return { ok: false, error: `${ac.callsign} yerde; pas geçme yalnızca havadaki iniş yapan uçak için.` };
+        }
+        const lastRouteWp = Array.isArray(ac.activeRoute) && ac.activeRoute.length > 0
+          ? ac.activeRoute[ac.activeRoute.length - 1]
+          : null;
+        const inLanding = ac.isLandingPhase || ac.landingSettleActive || (lastRouteWp && lastRouteWp.z <= 0.5);
+        if (!inLanding) {
+          return { ok: false, error: `${ac.callsign} iniş safhasında değil; pas geçme yalnızca iniş yaklaşmasında kullanılır.` };
+        }
+        const gaDist = 2600;
+        const gaWp = {
+          id: 'GA_CLIMB',
+          label: 'PAS',
+          x: ac.x + Math.cos(ac.headingRad) * gaDist,
+          y: ac.y + Math.sin(ac.headingRad) * gaDist,
+          z: AIRPORT.PATTERN_ALT_M,
+          type: 'air'
+        };
+        ac.customSpeedKt = null;
+        const gaRes = assignCommand(ac, 'FLY', [gaWp]);
+        if (gaRes && gaRes.ok) gaRes.targetLabel = 'PAS GEÇME';
+        return gaRes;
       }
 
       // --- HELICOPTER VERTICAL TAKEOFF (LOW 30m HOVER-TAXI & NORMAL 120m) & VERTICAL LANDING ---
@@ -4464,6 +4494,8 @@
                 ? 'TELEPORT_RESUME'
                 : rawCmd === 'LINEUP'
                 ? 'LINEUP'
+                : rawCmd === 'GOAROUND'
+                ? 'GOAROUND'
                 : ac.activeCommand,
               resumedCommand: res.resumedCommand || '',
               routeCount: ac.activeRoute.length,
@@ -5360,7 +5392,8 @@
     // PROBE LOCAL NODE SERVER vs STATIC GITHUB PAGES / SOLO BROWSER MODE
     // ========================================================================
     const isFileProto = location.protocol === 'file:';
-    if (isFileProto) {
+    if (isFileProto || /\.github\.io$/i.test(location.hostname)) {
+      // file:// ve GitHub Pages'te sunucu yok: ./api/info isteği atmadan doğrudan tarayıcı modu
       startLocalBrowserEngine();
     } else {
       const ctrl = new AbortController();

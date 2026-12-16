@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="BATURATC" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <script src="pwa.js?v=20261218" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261229" />
+  <script src="pwa.js?v=20261231" defer></script>
+  <link rel="stylesheet" href="radar.css?v=20261231" />
 <style>
 #btnToggleReplay { display: none !important; }
 .btn-ico { display: block; width: 18px; height: 18px; }
@@ -216,12 +216,13 @@
 
         <div class="command-buttons-row">
           <div class="cmd-main-grid">
-            <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI</button>
-            <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA</button>
+            <button type="button" class="cmd-btn cmd-pas" data-cmd="GOAROUND" title="PAS — Pas geç (go-around): inişi iptal et, mevcut yönde tırman" aria-label="Pas geç"><span>P</span><span>A</span><span>S</span></button>
+            <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI<span class="cmd-key" aria-hidden="true">T</span></button>
+            <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA<span class="cmd-key" aria-hidden="true">G</span></button>
             <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
             <button type="button" class="cmd-btn cmd-pushback" data-cmd="PUSHBACK" title="Önüne Pushback Tug takarak seçili PB noktalarına gerçekçi geri itme yap">PUSHBACK</button>
-            <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY</button>
-            <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD</button>
+            <button type="button" class="cmd-btn cmd-fly" data-cmd="FLY" title="Kısayol: F">FLY<span class="cmd-key" aria-hidden="true">F</span></button>
+            <button type="button" class="cmd-btn cmd-hold" data-cmd="HOLD" title="Kısayol: H">HOLD<span class="cmd-key" aria-hidden="true">H</span></button>
             <button type="button" class="cmd-btn cmd-orbit-l" data-cmd="ORBIT_L" title="Sola (Saat yönü tersine) 360° Orbit">↺ SOL ORB</button>
             <button type="button" class="cmd-btn cmd-lineup" data-cmd="LINEUP" title="Seçili kalkış pistine gir ve pist merkez hattına hizalan">LINE UP</button>
           </div>
@@ -519,8 +520,8 @@
     </aside>
   </main>
 
-  <script src="engine.js?v=20261218"></script>
+  <script src="engine.js?v=20261232"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261230"></script>
+  <script src="radar.js?v=20261231"></script>
 </body>
 </html>

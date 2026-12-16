@@ -1228,6 +1228,21 @@ html, body {
   gap: 4px;
 }
 .cmd-main-grid .cmd-btn { padding: 5px 2px; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; }
+/* PAS (go-around): TAXI/FLY sütununun solunda ince, uzun düğme */
+.cmd-main-grid { grid-template-columns: 19px repeat(4, minmax(62px, 1fr)); }
+.cmd-main-grid .cmd-pas {
+  grid-column: 1; grid-row: 1 / span 2; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 10px; line-height: 1;
+  background: #831843; border-color: #f472b6; color: #fce7f3;
+}
+/* Kısayol harfi: sağ altta küçük, ince ve saydam */
+.cmd-btn { position: relative; }
+.cmd-key {
+  position: absolute; right: 3px; bottom: 1px;
+  font-size: 7.5px; font-weight: 400; line-height: 1;
+  opacity: 0.5; pointer-events: none;
+}
 .fx-col { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
 .fx-col .fx-btn { flex: 1; width: 26px; padding: 0; font-size: 12px; line-height: 1; }
 .command-buttons-row > .cmd-kill { flex: 0 0 15px; width: 15px; padding: 0; font-size: 11px; line-height: 1; display: flex; align-items: center; justify-content: center; }
@@ -1247,8 +1262,9 @@ html, body {
 @media (max-width: 740px) {
   .ac-fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .command-buttons-row { flex-wrap: wrap; }
-  .cmd-main-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); flex: 1 1 100%; }
+  .cmd-main-grid { grid-template-columns: 22px repeat(4, minmax(0, 1fr)); flex: 1 1 100%; }
   .cmd-main-grid .cmd-btn { padding: 9px 2px; font-size: 10px; }
+  .cmd-main-grid .cmd-pas { padding: 0; }
   .fx-col { flex-direction: row; flex: 0 0 auto; }
   .fx-col .fx-btn { width: 44px; padding: 8px 0; }
   .command-buttons-row > .cmd-kill { flex: 1 1 auto; width: auto; padding: 8px 6px; }

@@ -238,6 +238,8 @@
           showToast(`🛫 ${msg.targetLabel || 'LINE UP'} — Pist merkez hattına hizalanıyor!`);
         } else if (msg.command === 'PUSHBACK') {
           showToast(`🚜 Pushback Tug bağlandı ➔ ${msg.targetLabel || 'Geri itiliyor'}!`);
+        } else if (msg.command === 'GOAROUND') {
+          showToast('PAS GEÇME — iniş iptal, tırmanıyor.');
         } else if (msg.command === 'HELI_CLIMB' || msg.command === 'HELI_DESC') {
           showToast(`🚁 Helikopter hedef irtifa: ${msg.targetLabel}`);
         } else {
@@ -1164,11 +1166,11 @@
         return;
       }
 
-      if (cmd === 'LINEUP') {
+      if (cmd === 'LINEUP' || cmd === 'GOAROUND') {
         sendNet({
           type: 'ASSIGN_COMMAND',
           id: selectedAircraftId,
-          command: 'LINEUP',
+          command: cmd,
           route: []
         });
         return;
