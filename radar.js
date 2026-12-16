@@ -1713,8 +1713,8 @@
       }
     });
     if (!src.some((l) => l.id === 'RWY_03R_EXT')) {
-      out.push({ id: 'RWY_03R_EXT', dashed: true, points: [[-2750, 0], [-1875, 0]] });
-      out.push({ id: 'RWY_21L_EXT', dashed: true, points: [[1875, 0], [2750, 0]] });
+      out.push({ id: 'RWY_03R_EXT', dashed: true, points: [[-(AIRPORT.PAT_X || 3404), 0], [-1875, 0]] });
+      out.push({ id: 'RWY_21L_EXT', dashed: true, points: [[1875, 0], [(AIRPORT.PAT_X || 3404), 0]] });
     }
     _patternLinesDraw = out;
     return out;
@@ -1814,7 +1814,7 @@
     if (wp.type !== 'air') return false;
     if (HIDDEN_AIR_IDS.has(wp.id)) return true;
     // Pist/pattern çerçevesinin içinde kalan ara (küçük) noktalar
-    return !!wp.isSubNode && Math.abs(wp.x) <= 2750 && Math.abs(wp.y) <= 1180;
+    return !!wp.isSubNode && Math.abs(wp.x) <= (AIRPORT.PAT_X || 3404) && Math.abs(wp.y) <= (AIRPORT.PAT_Y || 1460);
   }
 
   function findHitWaypoint(mx, my, isTouch) {

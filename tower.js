@@ -3820,7 +3820,7 @@
         // Havadaki ışık downwind'e gelince başlar (düz finalden gelenlerde finalde)
         if (ac.rz <= 4) { ac._wasGround = true; ac._dw = false; }
         else if (!ac._dw) {
-          const onDownwind = Math.abs(Math.abs(ac.ry) - 1180) < 350 && Math.abs(ac.rx) < dwX;
+          const onDownwind = Math.abs(Math.abs(ac.ry) - (AIRPORT.PAT_Y || 1460)) < 350 && Math.abs(ac.rx) < dwX;
           const straightFinal = !ac._wasGround && Math.abs(ac.ry) < 500 && Math.abs(ac.rx) < 4000;
           ac._dw = onDownwind || straightFinal;
         }

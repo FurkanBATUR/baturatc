@@ -593,27 +593,31 @@
   const D_5NM = 5 * NM_TO_M;
   const D_10NM = 10 * NM_TO_M;
 
+  // Pattern dikdörtgeni: 03R/21L eksenine (0,0) göre ortalı; köşeleri 2 NM çemberine değer.
+  const PAT_Y = 1460;
+  const PAT_X = Math.round(Math.sqrt((2 * NM_TO_M) ** 2 - PAT_Y ** 2)); // ≈3404
+
   const PATTERN_LINES = [
     {
       id: 'NORTH_PATTERN',
       name: 'NORTH TRAFFIC PATTERN',
-      points: [[-2750, 0], [-2750, -1180], [2750, -1180], [2750, 0]]
+      points: [[-PAT_X, 0], [-PAT_X, -PAT_Y], [PAT_X, -PAT_Y], [PAT_X, 0]]
     },
     {
       id: 'SOUTH_PATTERN',
       name: 'SOUTH TRAFFIC PATTERN',
-      points: [[-2750, 0], [-2750, 1180], [2750, 1180], [2750, 0]]
+      points: [[-PAT_X, 0], [-PAT_X, PAT_Y], [PAT_X, PAT_Y], [PAT_X, 0]]
     },
-    { id: 'RWY_03R_EXT', dashed: true, points: [[-2750, 0], [-1875, 0]] },
-    { id: 'RWY_21L_EXT', dashed: true, points: [[1875, 0], [2750, 0]] },
-    { id: 'RWY_03L_21R_EXT', dashed: true, points: [[-2750, -210], [-1875, -210]] },
-    { id: 'RWY_21R_EXT', dashed: true, points: [[1875, -210], [2750, -210]] },
-    { id: 'AX_03L_10NM', dashed: true, longRange: true, points: [[-D_10NM - 1875, -210], [-2750, -210]] },
-    { id: 'AX_03R_10NM', dashed: true, longRange: true, points: [[-D_10NM - 1875, 0], [-2750, 0]] },
-    { id: 'AX_21R_10NM', dashed: true, longRange: true, points: [[2750, -210], [D_10NM + 1875, -210]] },
-    { id: 'AX_21L_10NM', dashed: true, longRange: true, points: [[2750, 0], [D_10NM + 1875, 0]] },
-    { id: 'AX_TOP_10NM', dashed: true, longRange: true, points: [[0, -D_10NM], [0, -1180]] },
-    { id: 'AX_BOT_10NM', dashed: true, longRange: true, points: [[0, 1180], [0, D_10NM]] }
+    { id: 'RWY_03R_EXT', dashed: true, points: [[-PAT_X, 0], [-1875, 0]] },
+    { id: 'RWY_21L_EXT', dashed: true, points: [[1875, 0], [PAT_X, 0]] },
+    { id: 'RWY_03L_21R_EXT', dashed: true, points: [[-PAT_X, -210], [-1875, -210]] },
+    { id: 'RWY_21R_EXT', dashed: true, points: [[1875, -210], [PAT_X, -210]] },
+    { id: 'AX_03L_10NM', dashed: true, longRange: true, points: [[-D_10NM - 1875, -210], [-PAT_X, -210]] },
+    { id: 'AX_03R_10NM', dashed: true, longRange: true, points: [[-D_10NM - 1875, 0], [-PAT_X, 0]] },
+    { id: 'AX_21R_10NM', dashed: true, longRange: true, points: [[PAT_X, -210], [D_10NM + 1875, -210]] },
+    { id: 'AX_21L_10NM', dashed: true, longRange: true, points: [[PAT_X, 0], [D_10NM + 1875, 0]] },
+    { id: 'AX_TOP_10NM', dashed: true, longRange: true, points: [[0, -D_10NM], [0, -PAT_Y]] },
+    { id: 'AX_BOT_10NM', dashed: true, longRange: true, points: [[0, PAT_Y], [0, D_10NM]] }
   ];
 
   const WAYPOINTS = [];
@@ -827,31 +831,31 @@
   // --- AIR WAYPOINTS (3.0° Glideslope Calibrated so ANY ground landing succeeds physically & smoothly!) ---
   // Short Final (130 FT) & Outer Final (240 FT) -> ~2.8°–4.3° gentle glideslope to ANY runway point!
   addAir('F03R_SHORT', '03R SHORT FINAL', -2320, 0, 130, 'final');
-  addAir('F03R_OUTER', '03R FINAL / UPWIND', -2750, 0, 240, 'final');
+  addAir('F03R_OUTER', '03R FINAL / UPWIND', -PAT_X, 0, 240, 'final');
   addAir('F21L_SHORT', '21L SHORT FINAL', 2320, 0, 130, 'final');
-  addAir('F21L_OUTER', '21L FINAL / UPWIND', 2750, 0, 240, 'final');
+  addAir('F21L_OUTER', '21L FINAL / UPWIND', PAT_X, 0, 240, 'final');
 
   addAir('F03L_SHORT', '03L SHORT FINAL', -2320, -210, 130, 'final');
-  addAir('F03L_OUTER', '03L FINAL / UPWIND', -2750, -210, 240, 'final');
+  addAir('F03L_OUTER', '03L FINAL / UPWIND', -PAT_X, -210, 240, 'final');
   addAir('F21R_SHORT', '21R SHORT FINAL', 2320, -210, 130, 'final');
-  addAir('F21R_OUTER', '21R FINAL / UPWIND', 2750, -210, 240, 'final');
+  addAir('F21R_OUTER', '21R FINAL / UPWIND', PAT_X, -210, 240, 'final');
 
   // Base / Crosswind Legs (420 FT)
-  addAir('NP_W_MID', 'N-WEST BASE', -2750, -640, 420, 'pattern');
-  addAir('NP_E_MID1', 'N-EAST BASE S', 2750, -520, 390, 'pattern');
-  addAir('NP_E_MID2', 'N-EAST BASE N', 2750, -860, 510, 'pattern');
+  addAir('NP_W_MID', 'N-WEST BASE', -PAT_X, -792, 420, 'pattern');
+  addAir('NP_E_MID1', 'N-EAST BASE S', PAT_X, -643, 390, 'pattern');
+  addAir('NP_E_MID2', 'N-EAST BASE N', PAT_X, -1064, 510, 'pattern');
 
-  addAir('SP_W_MID', 'S-WEST BASE', -2750, 590, 420, 'pattern');
-  addAir('SP_E_MID1', 'S-EAST BASE N', 2750, 420, 390, 'pattern');
-  addAir('SP_E_MID2', 'S-EAST BASE S', 2750, 800, 510, 'pattern');
+  addAir('SP_W_MID', 'S-WEST BASE', -PAT_X, 730, 420, 'pattern');
+  addAir('SP_E_MID1', 'S-EAST BASE N', PAT_X, 520, 390, 'pattern');
+  addAir('SP_E_MID2', 'S-EAST BASE S', PAT_X, 990, 510, 'pattern');
 
   // Downwind Legs (650 FT AGL — natural visual circuit altitude, never overly high!)
-  const downwindXs = [-2750, -1960, -1180, -450, 0, 450, 1180, 1960, 2750];
+  const downwindXs = [-PAT_X, -2426, -1461, -557, 0, 557, 1461, 2426, PAT_X];
   downwindXs.forEach((x, idx) => {
-    addAir(`NDW_${idx + 1}`, `BATI-DW ${idx + 1}`, x, -1180, PATTERN_ALT_FT, 'pattern');
+    addAir(`NDW_${idx + 1}`, `BATI-DW ${idx + 1}`, x, -PAT_Y, PATTERN_ALT_FT, 'pattern');
   });
   downwindXs.forEach((x, idx) => {
-    addAir(`SDW_${idx + 1}`, `DOĞU-DW ${idx + 1}`, x, 1180, PATTERN_ALT_FT, 'pattern');
+    addAir(`SDW_${idx + 1}`, `DOĞU-DW ${idx + 1}`, x, PAT_Y, PATTERN_ALT_FT, 'pattern');
   });
 
   // 2.5 NM Straight-In Runway Fixes (520 FT)
@@ -1079,6 +1083,8 @@
     NM_TO_M,
     PATTERN_ALT_FT,
     PATTERN_ALT_M,
+    PAT_X,
+    PAT_Y,
     AIRCRAFT_TYPES,
     AIRCRAFT_TYPE_MAP,
     AIRLINE_LIVERIES,
