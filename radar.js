@@ -3746,17 +3746,16 @@
     ctx.lineWidth = 1.1;
     ctx.stroke();
 
-    ctx.fillStyle = ac.fireOn
-      ? 'rgba(69, 15, 15, 0.92)'
-      : isVeh
-      ? 'rgba(28, 6, 8, 0.92)'
-      : isSelected
-      ? 'rgba(28, 38, 22, 0.92)'
-      : 'rgba(9, 17, 26, 0.86)';
-    ctx.fillRect(tagX, tagY, boxW, boxH);
-    ctx.strokeStyle = ac.fireOn ? '#f97316' : isVeh ? VEH_RED : isSelected ? '#2dd4bf' : 'rgba(56, 189, 248, 0.32)';
-    ctx.lineWidth = isSelected || ac.fireOn ? 1.5 : 1;
-    ctx.strokeRect(tagX, tagY, boxW, boxH);
+    // Uçak etiketinde kutu yok (araçlarda ve yangında kalır)
+    if (isVeh || ac.fireOn) {
+      ctx.fillStyle = ac.fireOn
+        ? 'rgba(69, 15, 15, 0.92)'
+        : 'rgba(28, 6, 8, 0.92)';
+      ctx.fillRect(tagX, tagY, boxW, boxH);
+      ctx.strokeStyle = ac.fireOn ? '#f97316' : VEH_RED;
+      ctx.lineWidth = ac.fireOn ? 1.5 : 1;
+      ctx.strokeRect(tagX, tagY, boxW, boxH);
+    }
 
     // Yerden 4 metreden yüksekteki uçakların etiketi açık pembe
     const pink = !SIM.isGroundVehicleUnit(ac.unitType) && ac.z > 4 ? '#ffb6d9' : null;
@@ -3765,6 +3764,20 @@
     ctx.textBaseline = 'top';
     const tX = isVeh ? 4 : 7;
     ctx.fillText(line1, tagX + tX, tagY + (isVeh ? 2.5 : 4));
+
+    if (!isVeh) {
+      // Çağrı adının üstünde, yazıya ortalı, yazıyla aynı renkte dolu eşkenar üçgen
+      const triCx = tagX + tX + ctx.measureText(line1).width / 2;
+      const triSide = 7;
+      const triH = triSide * Math.sqrt(3) / 2;
+      const triBase = tagY + 2;
+      ctx.beginPath();
+      ctx.moveTo(triCx, triBase - triH);
+      ctx.lineTo(triCx - triSide / 2, triBase);
+      ctx.lineTo(triCx + triSide / 2, triBase);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     if (!isVeh && line2) {
       ctx.font = '11px Consolas, monospace';
