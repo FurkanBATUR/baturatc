@@ -1728,7 +1728,8 @@
     'F03L_OUTER',
     // 5 NM çemberi yanındaki ve 5-10 NM arası fazla noktalar
     'W_03R_5NM__IFR_03R_3NM_1', 'W_03L_5NM__IFR_03L_3NM_1', 'E_21L_5NM__IFR_21L_3NM_1', 'E_21R_5NM__IFR_21R_3NM_1',
-    'W_03R_10NM__W_03R_5NM_2', 'W_03L_10NM__W_03L_5NM_2', 'E_21L_10NM__E_21L_5NM_2', 'E_21R_10NM__E_21R_5NM_2'
+    'W_03R_10NM__W_03R_5NM_2', 'W_03L_10NM__W_03L_5NM_2', 'E_21L_10NM__E_21L_5NM_2', 'E_21R_10NM__E_21R_5NM_2',
+    'N_10NM__N_5NM_2', 'S_10NM__S_5NM_2'
   ]);
   // Kullanıcının işaretlediği, görünmesi gerekmeyen yer ara noktaları (sadece çizim/seçimden gizlenir; rota mantığı etkilenmez)
   const HIDDEN_GROUND_IDS = new Set([
@@ -3502,6 +3503,8 @@
   }
 
   function pushRectOutOfNoGo(it, W, H) {
+    // Meydan yasaklı bölgesi kaldırıldı: etiketler meydanın içinden geçebilir
+    return;
     if (it.veh || !labelNoGoScreen) return;
     if (!rectHitsNoGo(it.x, it.y, it.w, it.h)) return;
     const walls = labelWallRects();
@@ -3986,10 +3989,17 @@
       if (isVeh) {
         ctx.strokeRect(tagX - 2, selTop, boxW + 4, tagY + boxH + 2 - selTop);
       } else {
-        // Üçgen + çağrı adı + uçak tipinin etrafında dolaşan oval çerçeve
-        const sx0 = tagX - 2, sw = boxW + 4, sh = tagY + boxH + 2 - selTop;
+        // Üçgenin tepesinden başlayıp çağrı adı + uçak tipini saran yuvarlatılmış çerçeve
+        const L = tagX - 2, R = tagX + boxW + 2, B = tagY + boxH + 2;
+        const bodyTop = tagY + 1;
+        const peakY = triBase - triH - 3;
         ctx.beginPath();
-        ctx.roundRect(sx0, selTop, sw, sh, sh / 2);
+        ctx.moveTo(triCx, peakY);
+        ctx.arcTo(R, bodyTop, R, B, 6);
+        ctx.arcTo(R, B, L, B, 6);
+        ctx.arcTo(L, B, L, bodyTop, 6);
+        ctx.arcTo(L, bodyTop, triCx, peakY, 6);
+        ctx.closePath();
         ctx.stroke();
       }
     }

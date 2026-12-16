@@ -1046,6 +1046,11 @@
     const mid = _TMP_WP[`${k}_10NM__${k}_5NM_1`];
     if (mid) mid.x = s * Math.round((Math.sqrt(D_5NM ** 2 - (y + 105) ** 2) + Math.sqrt(D_10NM ** 2 - (y + 105) ** 2)) / 2);
   });
+  // Kuzey/Güney eksenlerinde de aynısı (çemberler (0,-105) merkezli)
+  const nMid = _TMP_WP['N_10NM__N_5NM_1'];
+  if (nMid) nMid.y = -105 - Math.round((D_5NM + D_10NM) / 2);
+  const sMid = _TMP_WP['S_10NM__S_5NM_1'];
+  if (sMid) sMid.y = -105 + Math.round((D_5NM + D_10NM) / 2);
   addSubNodesAlongChain(['N_10NM', 'N_5NM', 'NDW_5'], 'outer_nm', false);
   addSubNodesAlongChain(['S_10NM', 'S_5NM', 'SDW_5'], 'outer_nm', false);
   addSubNodesAlongChain(['NDW_1', 'NDW_2', 'NDW_3', 'NDW_4', 'NDW_5', 'NDW_6', 'NDW_7', 'NDW_8', 'NDW_9'], 'pattern', false);
