@@ -3439,6 +3439,84 @@
     return best;
   }
 
+  // Havalimanı yasaklı bölgesi (dünya koordinatı): uçak etiketleri içine giremez.
+  // Muaf: FOLLOW ME, İTFAİYE, TIR, PUSHBACK, İNSAN, AMBULANS (hepsi yer aracı birimi).
+  const LABEL_NOGO_WORLD = [[-1945,-320],[-1175,-350],[-465,-320],[320,-310],[735,-310],[815,-350],[815,-580],[855,-680],[965,-715],[1320,-695],[1385,-620],[1515,-575],[1760,-505],[1875,-410],[1895,-240],[1900,55],[1925,160],[1860,250],[1760,310],[1395,350],[980,340],[940,370],[935,470],[865,545],[610,560],[390,570],[345,615],[245,715],[120,815],[-100,1010],[-245,1130],[-345,1170],[-375,1105],[-415,985],[-475,925],[-685,920],[-760,875],[-955,800],[-1175,720],[-1395,630],[-1540,570],[-1760,570],[-1885,545],[-1945,470],[-1955,200],[-1975,-140]];
+  let labelNoGoScreen = null;
+  let labelNoGoBox = null;
+
+  function updateLabelNoGoScreen() {
+    const pts = [];
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < LABEL_NOGO_WORLD.length; i++) {
+      const s = worldToScreen(LABEL_NOGO_WORLD[i][0], LABEL_NOGO_WORLD[i][1]);
+      pts.push([s.sx, s.sy]);
+      if (s.sx < minX) minX = s.sx;
+      if (s.sx > maxX) maxX = s.sx;
+      if (s.sy < minY) minY = s.sy;
+      if (s.sy > maxY) maxY = s.sy;
+    }
+    labelNoGoScreen = pts;
+    labelNoGoBox = { minX, minY, maxX, maxY };
+  }
+
+  function noGoSegmentHitsRect(ax, ay, bx, by, L, T, R, B) {
+    let t0 = 0, t1 = 1;
+    const dx = bx - ax, dy = by - ay;
+    const p = [-dx, dx, -dy, dy];
+    const q = [ax - L, R - ax, ay - T, B - ay];
+    for (let i = 0; i < 4; i++) {
+      if (p[i] === 0) {
+        if (q[i] < 0) return false;
+      } else {
+        const t = q[i] / p[i];
+        if (p[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+        else { if (t < t0) return false; if (t < t1) t1 = t; }
+      }
+    }
+    return true;
+  }
+
+  function noGoContainsPoint(x, y) {
+    const P = labelNoGoScreen;
+    let inside = false;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+
+  function rectHitsNoGo(x, y, w, h) {
+    const P = labelNoGoScreen;
+    const bb = labelNoGoBox;
+    if (!P || x + w < bb.minX || x > bb.maxX || y + h < bb.minY || y > bb.maxY) return false;
+    if (noGoContainsPoint(x + w * 0.5, y + h * 0.5)) return true;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      if (noGoSegmentHitsRect(P[j][0], P[j][1], P[i][0], P[i][1], x, y, x + w, y + h)) return true;
+    }
+    return false;
+  }
+
+  function pushRectOutOfNoGo(it, W, H) {
+    if (it.veh || !labelNoGoScreen) return;
+    if (!rectHitsNoGo(it.x, it.y, it.w, it.h)) return;
+    const walls = labelWallRects();
+    const x0 = it.x, y0 = it.y;
+    for (let r = 8; r <= 1400; r += 8) {
+      for (let a = 0; a < 16; a++) {
+        const ang = (a / 16) * Math.PI * 2;
+        const nx = x0 + Math.cos(ang) * r;
+        const ny = y0 + Math.sin(ang) * r;
+        if (nx < 4 || ny < 4 || nx > W - it.w - 4 || ny > H - it.h - 4) continue;
+        if (rectHitsNoGo(nx, ny, it.w, it.h) || rectHitsWall(nx, ny, it.w, it.h, walls)) continue;
+        it.x = nx;
+        it.y = ny;
+        return;
+      }
+    }
+  }
+
   function pushRectOutOfCornerWalls(it, W, H) {
     const pad = 4;
     it.x = Math.max(4, Math.min(W - it.w - 4, it.x));
@@ -3492,6 +3570,7 @@
 
   function computeLabelLayout(units, W, H) {
     readPanelWall();
+    updateLabelNoGoScreen();
     const items = [];
     for (let i = 0; i < units.length; i++) {
       const ac = units[i];
@@ -3514,6 +3593,7 @@
         w: info.w,
         h: info.h,
         pinned: !!off.pinned,
+        veh: SIM.isGroundVehicleUnit(ac.unitType),
         info
       });
     }
@@ -3566,6 +3646,7 @@
 
     for (let i = 0; i < items.length; i++) {
       pushRectOutOfCornerWalls(items[i], W, H);
+      pushRectOutOfNoGo(items[i], W, H);
     }
 
     const out = new Map();
@@ -3578,8 +3659,9 @@
         rx = prev.x + (it.x - prev.x) * 0.38;
         ry = prev.y + (it.y - prev.y) * 0.38;
       }
-      const clamped = { x: rx, y: ry, w: it.w, h: it.h };
+      const clamped = { x: rx, y: ry, w: it.w, h: it.h, veh: it.veh };
       pushRectOutOfCornerWalls(clamped, W, H);
+      pushRectOutOfNoGo(clamped, W, H);
       rx = clamped.x;
       ry = clamped.y;
       resolvedTagPos.set(it.id, { x: rx, y: ry });
