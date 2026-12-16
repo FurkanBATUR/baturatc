@@ -3255,10 +3255,58 @@
     return true;
   }
 
+  // Sağ alt köşedeki yasaklı bölgeler (rüzgar gülü, yağmur düğmesi, QNH, saat) + seçili unsur paneli
+  function labelWallRects() {
+    const { cx, cy } = windWidgetCenter();
+    const lay = cornerLayout();
+    const pad = 4;
+    const raw = [{ x: cx - 75, y: cy - 75, w: 150, h: 150 }, lay.rain, lay.qnh, lay.time];
+    const rects = raw.map((r) => ({ L: r.x - pad, R: r.x + r.w + pad, T: r.y - pad, B: r.y + r.h + pad }));
+    if (panelWall) {
+      const pp = 6;
+      rects.push({ L: panelWall.x - pp, R: panelWall.x + panelWall.w + pp, T: panelWall.y - pp, B: panelWall.y + panelWall.h + pp });
+    }
+    return rects;
+  }
+
+  function rectHitsWall(x, y, w, h, rects) {
+    for (let k = 0; k < rects.length; k++) {
+      const r = rects[k];
+      if (x + w > r.L && x < r.R && y + h > r.T && y < r.B) return r;
+    }
+    return null;
+  }
+
+  // Etiket köşede duvarın içine sıkışırsa (en yakın çıkış ekran dışına düşer): ekranın içinde kalan,
+  // hiçbir duvara değmeyen ve başlangıç yerine en yakın boş noktayı bulur.
+  function findFreeLabelSpot(x0, y0, w, h, rects, W, H) {
+    const minX = 4, maxX = W - w - 4, minY = 4, maxY = H - h - 4;
+    let best = null;
+    const visit = (x, y, depth) => {
+      const hit = rectHitsWall(x, y, w, h, rects);
+      if (!hit) {
+        const cost = Math.abs(x - x0) + Math.abs(y - y0);
+        if (!best || cost < best.cost) best = { x, y, cost };
+        return;
+      }
+      if (depth >= 3) return;
+      const cands = [[hit.L - w, y], [hit.R, y], [x, hit.T - h], [x, hit.B]];
+      for (let k = 0; k < cands.length; k++) {
+        const nx = cands[k][0], ny = cands[k][1];
+        if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+        visit(nx, ny, depth + 1);
+      }
+    };
+    visit(x0, y0, 0);
+    return best;
+  }
+
   function pushRectOutOfCornerWalls(it, W, H) {
     const pad = 4;
     it.x = Math.max(4, Math.min(W - it.w - 4, it.x));
     it.y = Math.max(4, Math.min(H - it.h - 4, it.y));
+    const startX = it.x;
+    const startY = it.y;
     const { cx, cy } = windWidgetCenter();
     const lay = cornerLayout();
     const walls = [
@@ -3292,6 +3340,15 @@
       }
       if (pushRectOutOfPanel(it, W, H)) hit = true;
       if (!hit) break;
+    }
+    // Eski yöntem etiketi hâlâ yasaklı bölgenin içinde bıraktıysa (köşeye sıkışma), boş yere taşı
+    const rects = labelWallRects();
+    if (rectHitsWall(it.x, it.y, it.w, it.h, rects)) {
+      const spot = findFreeLabelSpot(startX, startY, it.w, it.h, rects, W, H);
+      if (spot) {
+        it.x = spot.x;
+        it.y = spot.y;
+      }
     }
   }
 
