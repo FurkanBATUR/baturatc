@@ -1247,7 +1247,7 @@
     } else if (preset === 'pattern') {
       camera.x = 0;
       camera.y = 20;
-      camera.scale = Math.max(camera.minScale, Math.min(w / 7800, h / 2850));
+      camera.scale = Math.max(camera.minScale, Math.min(w / 12000, h / 4400));
     } else if (preset === 'ground') {
       camera.x = -50;
       camera.y = 145;
@@ -1725,7 +1725,10 @@
   // Noktalar motorda durur (trafik rotaları bozulmaz); sadece ekranda gizlenir.
   const HIDDEN_AIR_IDS = new Set([
     'NP_E_MID1', 'NP_E_MID2', 'SP_E_MID1', 'SP_E_MID2',
-    'F03L_OUTER'
+    'F03L_OUTER',
+    // 5 NM çemberi yanındaki ve 5-10 NM arası fazla noktalar
+    'W_03R_5NM__IFR_03R_3NM_1', 'W_03L_5NM__IFR_03L_3NM_1', 'E_21L_5NM__IFR_21L_3NM_1', 'E_21R_5NM__IFR_21R_3NM_1',
+    'W_03R_10NM__W_03R_5NM_2', 'W_03L_10NM__W_03L_5NM_2', 'E_21L_10NM__E_21L_5NM_2', 'E_21R_10NM__E_21R_5NM_2'
   ]);
   // Kullanıcının işaretlediği, görünmesi gerekmeyen yer ara noktaları (sadece çizim/seçimden gizlenir; rota mantığı etkilenmez)
   const HIDDEN_GROUND_IDS = new Set([
@@ -3980,7 +3983,15 @@
       ctx.strokeStyle = '#facc15';
       ctx.lineWidth = 1.6;
       const selTop = isVeh ? tagY - 2 : tagY - triH - 2;
-      ctx.strokeRect(tagX - 2, selTop, boxW + 4, tagY + boxH + 2 - selTop);
+      if (isVeh) {
+        ctx.strokeRect(tagX - 2, selTop, boxW + 4, tagY + boxH + 2 - selTop);
+      } else {
+        // Üçgen + çağrı adı + uçak tipinin etrafında dolaşan oval çerçeve
+        const sx0 = tagX - 2, sw = boxW + 4, sh = tagY + boxH + 2 - selTop;
+        ctx.beginPath();
+        ctx.roundRect(sx0, selTop, sw, sh, sh / 2);
+        ctx.stroke();
+      }
     }
     ctx.restore();
 

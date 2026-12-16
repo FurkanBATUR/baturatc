@@ -864,15 +864,17 @@
   addAir('IFR_21R_3NM', '21R 2.5 NM', 4630, -210, 520, 'ifr');
   addAir('IFR_21L_3NM', '21L 2.5 NM', 4630, 0, 520, 'ifr');
 
+  // 5 NM noktaları, (0,-105) merkezli 5 NM çemberinin tam üzerine oturur
+  const RING5_X = (y) => Math.round(Math.sqrt(D_5NM ** 2 - (y + 105) ** 2));
   // 5 NM (1350 FT) & 10 NM (2600 FT) Laser-Straight Approaches
-  addAir('W_03R_5NM', '03R 5 NM (GB)', -1875 - D_5NM, 0, 1350, 'outer_nm');
+  addAir('W_03R_5NM', '03R 5 NM (GB)', -RING5_X(0), 0, 1350, 'outer_nm');
   addAir('W_03R_10NM', '03R 10 NM (GB)', -1875 - D_10NM, 0, 2600, 'outer_nm');
-  addAir('W_03L_5NM', '03L 5 NM (GB)', -1875 - D_5NM, -210, 1350, 'outer_nm');
+  addAir('W_03L_5NM', '03L 5 NM (GB)', -RING5_X(-210), -210, 1350, 'outer_nm');
   addAir('W_03L_10NM', '03L 10 NM (GB)', -1875 - D_10NM, -210, 2600, 'outer_nm');
 
-  addAir('E_21L_5NM', '21L 5 NM (KUZEY)', 1875 + D_5NM, 0, 1350, 'outer_nm');
+  addAir('E_21L_5NM', '21L 5 NM (KUZEY)', RING5_X(0), 0, 1350, 'outer_nm');
   addAir('E_21L_10NM', '21L 10 NM (KUZEY)', 1875 + D_10NM, 0, 2600, 'outer_nm');
-  addAir('E_21R_5NM', '21R 5 NM (KUZEY)', 1875 + D_5NM, -210, 1350, 'outer_nm');
+  addAir('E_21R_5NM', '21R 5 NM (KUZEY)', RING5_X(-210), -210, 1350, 'outer_nm');
   addAir('E_21R_10NM', '21R 10 NM (KUZEY)', 1875 + D_10NM, -210, 2600, 'outer_nm');
 
   addAir('N_5NM', 'BATI 5 NM', 0, -D_5NM, 1350, 'outer_nm');
@@ -1039,6 +1041,11 @@
   addSubNodesAlongChain(['W_03L_10NM', 'W_03L_5NM', 'IFR_03L_3NM', 'F03L_OUTER', 'F03L_SHORT'], 'ifr', false);
   addSubNodesAlongChain(['E_21L_10NM', 'E_21L_5NM', 'IFR_21L_3NM', 'F21L_OUTER', 'F21L_SHORT'], 'ifr', false);
   addSubNodesAlongChain(['E_21R_10NM', 'E_21R_5NM', 'IFR_21R_3NM', 'F21R_OUTER', 'F21R_SHORT'], 'ifr', false);
+  // 5 NM ile 10 NM çemberlerinin tam ortasına tek nokta (_1); diğeri (_2) ekranda gizlenir
+  [['W_03R', -1, 0], ['W_03L', -1, -210], ['E_21L', 1, 0], ['E_21R', 1, -210]].forEach(([k, s, y]) => {
+    const mid = _TMP_WP[`${k}_10NM__${k}_5NM_1`];
+    if (mid) mid.x = s * Math.round((Math.sqrt(D_5NM ** 2 - (y + 105) ** 2) + Math.sqrt(D_10NM ** 2 - (y + 105) ** 2)) / 2);
+  });
   addSubNodesAlongChain(['N_10NM', 'N_5NM', 'NDW_5'], 'outer_nm', false);
   addSubNodesAlongChain(['S_10NM', 'S_5NM', 'SDW_5'], 'outer_nm', false);
   addSubNodesAlongChain(['NDW_1', 'NDW_2', 'NDW_3', 'NDW_4', 'NDW_5', 'NDW_6', 'NDW_7', 'NDW_8', 'NDW_9'], 'pattern', false);
