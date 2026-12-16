@@ -381,12 +381,12 @@
 
   // Diagonal junctions on 03R/21L (D, C/C1, B/B1, F)
   [
-    { x: -760, tx: -560, ty: -145 },
-    { x: -230, tx: -30, ty: -135 },
-    { x: -230, tx: -140, ty: 120 },
-    { x: 940, tx: 670, ty: -140 },
-    { x: 940, tx: 1005, ty: 65 },
-    { x: 1360, tx: 1120, ty: -145 }
+    { x: -760, tx: -560, ty: -145, hx: -692.1, hdx: 155, hdy: -105 },   // D
+    { x: -230, tx: -30, ty: -135, hx: -153.3, hdx: 175, hdy: -105 },    // C
+    { x: -230, tx: -140, ty: 120, hx: -197.2, hdx: 75, hdy: 105 },      // C1
+    { x: 940, tx: 670, ty: -140, hx: 848, hdx: -210, hdy: -105 },       // B
+    { x: 940, tx: 1005, ty: 65, hx: 986, hdx: 62, hdy: 62 },            // B1
+    { x: 1360, tx: 1120, ty: -145, hx: 1276.7, hdx: -190, hdy: -105 }   // F
   ].forEach((hs) => {
     YELLOW_TAXI_ARCS.push(makeQuadBezierPts(hs.tx, hs.ty, hs.x, 0, hs.x - 70, 0, 8));
     YELLOW_TAXI_ARCS.push(makeQuadBezierPts(hs.tx, hs.ty, hs.x, 0, hs.x + 70, 0, 8));
@@ -397,7 +397,17 @@
       [(hs.x + hs.tx) * 0.5 - 16, hs.ty * 0.42]
     ]);
     const dirSign = hs.ty < 0 ? -1 : 1;
-    HOLD_SHORT_BARS.push({ x1: hs.x - 14, y1: dirSign * 46, x2: hs.x + 14, y2: dirSign * 46 });
+    // Bekleme çizgisi taksiyolunun gerçek eksenine oturur ve eksene dik çizilir
+    const hl = Math.hypot(hs.hdx, hs.hdy);
+    const nx = -hs.hdy / hl;
+    const ny = hs.hdx / hl;
+    const hcy = dirSign * 46;
+    HOLD_SHORT_BARS.push({
+      x1: Math.round((hs.hx - nx * 13) * 10) / 10,
+      y1: Math.round((hcy - ny * 13) * 10) / 10,
+      x2: Math.round((hs.hx + nx * 13) * 10) / 10,
+      y2: Math.round((hcy + ny * 13) * 10) / 10
+    });
   });
 
   // 3. Main Parallel Taxiway A (y = 210) Intersection Fillets & Curved Turn Centerlines!
