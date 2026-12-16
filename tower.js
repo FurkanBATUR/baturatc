@@ -668,11 +668,15 @@
     else if (fx < -0.55) sector = 'SOUTH';
     else if (fx > 0.55) sector = 'NORTH';
 
-    const modeTag = cam.mode === 'birdseye' ? `🦅 KUŞBAKIŞI ${Math.round(cam.y)}m` : `${sector} • ${Math.round(cam.y)}m`;
+    const modeTag = cam.mode === 'birdseye' ? `🦅 KUŞBAKIŞI ${Math.round(cam.y)}m` : sector;
     document.getElementById('towerHdgReadout').textContent = modeTag;
     const zoom = zoomOfFov(cam.fovDeg).toFixed(1);
     document.getElementById('towerZoomReadout').textContent = `DÜRBÜN ${zoom}x`;
   }
+  (function () {
+    const hdg = document.getElementById('towerHdgReadout');
+    if (hdg) hdg.style.fontSize = (parseFloat(getComputedStyle(hdg).fontSize) * 4) + 'px';
+  })();
   updateTopHud();
 
   // ============================================================================
@@ -1426,7 +1430,7 @@
     }
   })();
 
-  terrainBuilder.addQuad([-30000, -0.2, -30000], [-30000, -0.2, 30000], [30000, -0.2, 30000], [30000, -0.2, -30000], [0, 1, 0], [0.24, 0.31, 0.21, 1]);
+  terrainBuilder.addQuad([-30000, -0.2, -30000], [-30000, -0.2, 30000], [30000, -0.2, 30000], [30000, -0.2, -30000], [0, 1, 0], [0.21, 0.34, 0.20, 1]);
   terrainBuilder.addQuad([-2500, 0.0, -750], [-2500, 0.0, 920], [2500, 0.0, 920], [2500, 0.0, -750], [0, 1, 0], [0.21, 0.34, 0.20, 1]);
 
   for (let i = 0; i < 36; i++) {
