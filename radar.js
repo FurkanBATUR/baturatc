@@ -1734,9 +1734,7 @@
     'NP_E_MID1', 'NP_E_MID2', 'SP_E_MID1', 'SP_E_MID2',
     'F03L_OUTER',
     // 5 NM çemberi yanındaki ve 5-10 NM arası fazla noktalar
-    'W_03R_5NM__IFR_03R_3NM_1', 'W_03L_5NM__IFR_03L_3NM_1', 'E_21L_5NM__IFR_21L_3NM_1', 'E_21R_5NM__IFR_21R_3NM_1',
-    // Kuzey/güney 5 NM noktasının iç tarafındaki ara nokta (kullanıcı kaldırdı)
-    'N_5NM__NDW_5_1', 'S_5NM__SDW_5_1'
+    'W_03R_5NM__IFR_03R_3NM_1', 'W_03L_5NM__IFR_03L_3NM_1', 'E_21L_5NM__IFR_21L_3NM_1', 'E_21R_5NM__IFR_21R_3NM_1'
   ]);
   // Kullanıcının işaretlediği, görünmesi gerekmeyen yer ara noktaları (sadece çizim/seçimden gizlenir; rota mantığı etkilenmez)
   const HIDDEN_GROUND_IDS = new Set([
