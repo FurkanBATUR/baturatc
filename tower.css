@@ -375,3 +375,5 @@ html, body {
 @keyframes acBeacon { 50% { opacity: 0; } }
 .atis-desk-unit { left: 0; top: 0; bottom: auto; max-width: none; width: max-content; transform-origin: 0 0; visibility: hidden; padding: 3px; background: linear-gradient(135deg, #e5e7eb 0%, #6b7280 45%, #d1d5db 100%); border: 0; border-radius: 12px; box-shadow: none; }
 .atis-desk-unit .awos { box-shadow: none; border-radius: 9px; }
+
+.twr-mini-btn, .compass-tape-wrap { background: transparent !important; backdrop-filter: none !important; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
