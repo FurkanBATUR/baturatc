@@ -3737,12 +3737,21 @@
     ctx.font = isVeh ? '8.5px Consolas, monospace' : 'bold 15px Consolas, monospace';
 
     // Connect leader line cleanly from aircraft symbol to nearest point on tag box!
-    const nearX = Math.max(tagX, Math.min(tagX + boxW, p.sx));
-    const nearY = Math.max(tagY, Math.min(tagY + boxH, p.sy));
+    let nearX = Math.max(tagX, Math.min(tagX + boxW, p.sx));
+    let nearY = Math.max(tagY, Math.min(tagY + boxH, p.sy));
+    // Uçakta çizgi, çağrı adının üstündeki üçgenin tepe noktasına bağlanır
+    const triSide = 7;
+    const triH = triSide * Math.sqrt(3) / 2;
+    const triCx = tagX + 7 + ctx.measureText(line1).width / 2;
+    const triBase = tagY + 2;
+    if (!isVeh) {
+      nearX = triCx;
+      nearY = triBase - triH;
+    }
     ctx.beginPath();
     ctx.moveTo(p.sx, p.sy);
     ctx.lineTo(nearX, nearY);
-    ctx.strokeStyle = isVeh ? 'rgba(255, 26, 26, 0.75)' : layoutItem && layoutItem.pinned ? 'rgba(250, 204, 21, 0.58)' : 'rgba(148, 163, 184, 0.48)';
+    ctx.strokeStyle = isVeh ? 'rgba(255, 26, 26, 0.75)' : 'rgba(203, 213, 225, 0.62)';
     ctx.lineWidth = 1.1;
     ctx.stroke();
 
@@ -3767,10 +3776,6 @@
 
     if (!isVeh) {
       // Çağrı adının üstünde, yazıya ortalı, yazıyla aynı renkte dolu eşkenar üçgen
-      const triCx = tagX + tX + ctx.measureText(line1).width / 2;
-      const triSide = 7;
-      const triH = triSide * Math.sqrt(3) / 2;
-      const triBase = tagY + 2;
       ctx.beginPath();
       ctx.moveTo(triCx, triBase - triH);
       ctx.lineTo(triCx - triSide / 2, triBase);
