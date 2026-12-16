@@ -616,11 +616,11 @@
     const [r0, u0, f0] = basis(0, -0.18);
     const [r, u, f] = [r0, u0, f0];
     const W = el.offsetWidth, H = el.offsetHeight;
-    const hw = 0.85, hh = hw * H / W, tilt = 0; // 0 = ekrana dümdüz (yatık değil)
+    const hw = 1.15, hh = hw * H / W, tilt = 0; // 0 = ekrana dümdüz (yatık değil)
     const k = window.innerHeight / 2 / Math.tan((110 * Math.PI) / 360);
     // köşeler: sol üst, sağ üst, sağ alt, sol alt
     const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([s, v]) => {
-      const a = s * hw, b = -1.05 + v * hh * Math.cos(tilt), c = 1 + v * hh * Math.sin(tilt);
+      const a = s * hw, b = (-1.36 + hh) + v * hh * Math.cos(tilt), c = 1 + v * hh * Math.sin(tilt);
       const P = [0, 1, 2].map((i) => r0[i] * a + u0[i] * b + f0[i] * c);
       const z = dot(P, f);
       return z > 0.05 ? [window.innerWidth / 2 + (dot(P, r) / z) * k, window.innerHeight / 2 - (dot(P, u) / z) * k] : null;

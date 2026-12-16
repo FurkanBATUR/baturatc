@@ -373,4 +373,5 @@ html, body {
 .ac-beacon { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: radial-gradient(circle, #fff1ee 0%, #ff4a3d 45%, rgba(255, 40, 30, .55) 100%); box-shadow: 0 0 4px 1px rgba(255, 50, 35, .85), 0 0 11px 4px rgba(255, 30, 20, .35); mix-blend-mode: screen; pointer-events: none; animation: acBeacon 1s steps(1) infinite; }
 .ac-beacon.air { background: radial-gradient(circle, #fffdf0 0%, #ffe34d 45%, rgba(255, 205, 40, .55) 100%); box-shadow: 0 0 4px 1px rgba(255, 225, 60, .85), 0 0 11px 4px rgba(255, 200, 30, .35); }
 @keyframes acBeacon { 50% { opacity: 0; } }
-.atis-desk-unit { left: 0; top: 0; bottom: auto; max-width: none; width: max-content; transform-origin: 0 0; visibility: hidden; padding: 12px; background: #15191f; border: 2px solid #343c46; border-radius: 10px; }
+.atis-desk-unit { left: 0; top: 0; bottom: auto; max-width: none; width: max-content; transform-origin: 0 0; visibility: hidden; padding: 3px; background: linear-gradient(135deg, #e5e7eb 0%, #6b7280 45%, #d1d5db 100%); border: 0; border-radius: 12px; box-shadow: none; }
+.atis-desk-unit .awos { box-shadow: none; border-radius: 9px; }
