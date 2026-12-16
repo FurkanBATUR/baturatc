@@ -1728,6 +1728,9 @@
   ]);
   // Kullanıcının işaretlediği, görünmesi gerekmeyen yer ara noktaları (sadece çizim/seçimden gizlenir; rota mantığı etkilenmez)
   const HIDDEN_GROUND_IDS = new Set([
+    'PB101',
+    'PB110',
+    'B2_MID__PB2_2',
     'R03R_F__TWY_F_MID_1',
     'A_CRV__TWY_A1_S_2',
     'A_CRV__TWY_A1_S_1',
@@ -2727,14 +2730,11 @@
         ctx.setLineDash([8, 10]);
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.26)';
         ctx.lineWidth = 1.25;
-      } else if (pline.dashed) {
-        ctx.setLineDash([7, 7]);
-        ctx.strokeStyle = 'rgba(196, 116, 61, 0.52)';
-        ctx.lineWidth = 1.4;
       } else {
-        ctx.setLineDash([]);
-        ctx.strokeStyle = '#c8783e';
-        ctx.lineWidth = 2.1;
+        // Pattern çizgileri: ince gri kesikli
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+        ctx.lineWidth = 0.9;
       }
       ctx.stroke();
     });

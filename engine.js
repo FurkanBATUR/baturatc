@@ -1015,6 +1015,8 @@
   // 4. Apron Connector Sub-Nodes (Stands already have exact 1-to-1 Pushback points!)
   addSubNodesAlongChain(['A_K2', 'K2_MID', 'PB22'], 'apron', false);
   addSubNodesAlongChain(['K2_MID', 'B2_MID', 'PB2'], 'apron', false);
+  // AC taksiyolu ekseni üzerine taşındı (kullanıcı isteği)
+  if (_TMP_WP['B2_MID__PB2_1']) { _TMP_WP['B2_MID__PB2_1'].x = 126; _TMP_WP['B2_MID__PB2_1'].y = 344.4; }
   addSubNodesAlongChain(['A_K1', 'K1_MID', 'PB18'], 'apron', false);
   addSubNodesAlongChain(['A_B1', 'B2R_MID', 'PB15'], 'apron', false);
 
