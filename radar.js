@@ -286,10 +286,11 @@
   let initialSpawnFilled = false;
 
   // ============================================================================
-  // OTOMATİK PLAN: kalkış irtifası (6500-8000 FT) + tahmini varış / geliş tahmini
+  // OTOMATİK PLAN: kalkış irtifası (6500-9500 FT) + tahmini varış / geliş tahmini
   // Saat: sağ alttaki "Correct time" kutusu (serverState.zTime)
   // ============================================================================
   const levelPlanned = new Set();
+  const DEP_LEVELS_FT = [6500, 7000, 7500, 8000, 8500, 9000, 9500];
   const etaPlanned = new Set();
 
   function clockToMin(hhmmss) {
@@ -376,12 +377,16 @@
       if (!levelPlanned.has(ac.id)) {
         levelPlanned.add(ac.id);
         if (dir === 'DEP') {
-          const ft = levelToFt(ac.assignedLevel);
-          if (ft === null || ft < 6500 || ft > 8000) {
-            const n = 6500 + Math.floor(Math.random() * 16) * 100;
-            patch.assignedLevel = `${n} FT`;
-            ac.assignedLevel = patch.assignedLevel;
-          }
+          // Yalnızca 6500-9500 FT (500'er artışlı 7 seviye); aynı anda yerdeki uçaklara farklı dağıt
+          const usedLv = new Set();
+          renderAcMap.forEach((o) => {
+            if (o.id !== ac.id && levelPlanned.has(o.id) && acFlightDir(o) === 'DEP') usedLv.add(levelToFt(o.assignedLevel));
+          });
+          const freeLv = DEP_LEVELS_FT.filter((v) => !usedLv.has(v));
+          const pool = freeLv.length ? freeLv : DEP_LEVELS_FT;
+          const n = pool[Math.floor(Math.random() * pool.length)];
+          patch.assignedLevel = `${n} FT`;
+          ac.assignedLevel = patch.assignedLevel;
         }
       }
 
@@ -932,10 +937,10 @@
       inpSpeedSlider.value = String(ac.customSpeedKt !== null && ac.customSpeedKt !== undefined ? ac.customSpeedKt : ac.speedKt);
     }
     if (ac.customSpeedKt !== null && ac.customSpeedKt !== undefined) {
-      lblSpeedReadout.textContent = `MANUEL: ${ac.customSpeedKt} KT (Anlık: ${ac.speedKt} KT)`;
+      lblSpeedReadout.textContent = `${ac.speedKt} KT`;
       btnAutoSpeed.classList.remove('active');
     } else {
-      lblSpeedReadout.textContent = `OTOMATİK (${ac.speedKt} KT)`;
+      lblSpeedReadout.textContent = `${ac.speedKt} KT`;
       btnAutoSpeed.classList.add('active');
     }
 
@@ -1050,7 +1055,7 @@
   inpSpeedSlider.addEventListener('input', () => {
     if (!selectedAircraftId) return;
     const val = Number(inpSpeedSlider.value);
-    lblSpeedReadout.textContent = `MANUEL: ${val} KT`;
+    lblSpeedReadout.textContent = `${val} KT`;
     btnAutoSpeed.classList.remove('active');
     sendNet({ type: 'SET_UNIT_SPEED', id: selectedAircraftId, speedKt: val });
   });

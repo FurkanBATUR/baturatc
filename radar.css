@@ -711,25 +711,25 @@ html, body {
 .heli-btn.vland { background: #9a3412; border-color: #fb923c; color: #ffedd5; }
 .heli-btn.alt-nudge { background: #1e293b; border-color: #94a3b8; color: #f8fafc; }
 .cmd-lineup {
-  background: #163245;
-  border-color: #38bdf8;
-  color: #bae6fd;
-  opacity: 0.72;
+  background: #ff1493;
+  border-color: #ff69b4;
+  color: #fff0f8;
+  opacity: 0.8;
 }
 .cmd-lineup.lineup-ready {
-  background: #047857;
-  border-color: #34d399;
-  color: #ecfdf5;
+  background: #ff1493;
+  border-color: #ff8ccf;
+  color: #ffffff;
   opacity: 1;
-  box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 12px rgba(255, 20, 147, 0.6);
   animation: lineupPulse 1.4s ease-in-out infinite;
 }
 .cmd-lineup.lined-up {
-  background: #0e7490;
-  border-color: #67e8f9;
-  color: #ecfeff;
+  background: #ff1493;
+  border-color: #ffc2e6;
+  color: #ffffff;
   opacity: 1;
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
+  box-shadow: 0 0 10px rgba(255, 20, 147, 0.5);
   animation: none;
 }
 .cmd-lineup:disabled {
@@ -738,8 +738,8 @@ html, body {
   animation: none;
 }
 @keyframes lineupPulse {
-  0%, 100% { box-shadow: 0 0 7px rgba(52, 211, 153, 0.45); }
-  50% { box-shadow: 0 0 16px rgba(52, 211, 153, 0.92); }
+  0%, 100% { box-shadow: 0 0 7px rgba(255, 20, 147, 0.45); }
+  50% { box-shadow: 0 0 16px rgba(255, 20, 147, 0.92); }
 }
 .cmd-fly { background: #065f46; border-color: #10b981; color: #d1fae5; }
 .cmd-tp { background: #0e7490; border-color: #22d3ee; color: #cffafe; }
@@ -1211,7 +1211,7 @@ html, body {
   font-size: 10px;
 }
 .ac-speed-lbl { color: #93c5fd; font-weight: 700; }
-.ac-speed-row b { color: #fde047; white-space: nowrap; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.ac-speed-row b { color: #fde047; white-space: nowrap; min-width: 46px; text-align: right; }
 .ac-speed-row input[type="range"] { flex: 1; min-width: 60px; accent-color: #38bdf8; height: 5px; cursor: pointer; }
 .ac-speed-row .auto-spd-btn { padding: 1px 6px; font-size: 9.5px; }
 .ac-speed-row .icon-close-btn { width: 20px; height: 20px; font-size: 13px; }
@@ -1311,3 +1311,26 @@ html, body {
   animation: hudCrashBlink 0.8s steps(1, end) infinite;
 }
 @keyframes hudCrashBlink { 50% { opacity: 0.15; } }
+
+/* Strip renkleri: kalkış -> çağrı adı, uçak tipi, gidiş meydanı, irtifa turkuaz; gate + gidiş tahmini kırmızı
+   iniş -> çağrı adı, uçak tipi, geliş meydanı, geliş tahmini turkuaz */
+.ac-fields-grid.dir-dep .field-item:has(> #inpCallsign) label,
+.ac-fields-grid.dir-dep .field-item:has(> #selAcType) label,
+.ac-fields-grid.dir-dep .field-item:has(> #inpLevel) label,
+.ac-fields-grid.dir-dep #destFieldWrap label,
+.ac-fields-grid.dir-arr .field-item:has(> #inpCallsign) label,
+.ac-fields-grid.dir-arr .field-item:has(> #selAcType) label,
+.ac-fields-grid.dir-arr #originFieldWrap label,
+.ac-fields-grid.dir-arr #etaFieldWrap label { color: #2dd4bf; }
+.ac-fields-grid.dir-dep #inpCallsign,
+.ac-fields-grid.dir-dep #selAcType,
+.ac-fields-grid.dir-dep #inpLevel,
+.ac-fields-grid.dir-dep #destFieldWrap #inpDest,
+.ac-fields-grid.dir-arr #inpCallsign,
+.ac-fields-grid.dir-arr #selAcType,
+.ac-fields-grid.dir-arr #originFieldWrap #inpOrigin,
+.ac-fields-grid.dir-arr #inpEta { color: #2dd4bf; }
+.ac-fields-grid.dir-dep .field-item:has(> #inpGate) label,
+.ac-fields-grid.dir-dep #etaFieldWrap label { color: #f87171; }
+.ac-fields-grid.dir-dep #inpGate,
+.ac-fields-grid.dir-dep #inpEta { color: #f87171; }
