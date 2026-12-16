@@ -1728,6 +1728,10 @@
   ]);
   // Kullanıcının işaretlediği, görünmesi gerekmeyen yer ara noktaları (sadece çizim/seçimden gizlenir; rota mantığı etkilenmez)
   const HIDDEN_GROUND_IDS = new Set([
+    'R03R_F__TWY_F_MID_1',
+    'A_CRV__TWY_A1_S_2',
+    'A_CRV__TWY_A1_S_1',
+    'D2_ENT',
     'A_B1__B2R_MID_1',
     'A_B1__B2R_MID_2',
     'A_B1__TWY_B1_S_1',
@@ -1849,8 +1853,9 @@
       hoverNodeBadge.textContent = `${ac.callsign} [${ac.aircraftType}] • ${icaoTxt(ac.origin)}➔${icaoTxt(ac.dest)} • ${ac.speedKt} KT${onTag ? ' (Etiketi sürükle / Çift tıkla sıfırla)' : ''}`;
     } else if (hoveredWaypoint) {
       canvas.style.cursor = 'pointer';
-      const tName = hoveredWaypoint.type === 'air' ? `HAVA (${hoveredWaypoint.altFt} FT)` : 'YER (0 FT)';
-      hoverNodeBadge.textContent = `Nokta: ${hoveredWaypoint.label} [${tName}]`;
+      hoverNodeBadge.textContent = selectedAircraftId
+        ? 'Rota Modu: Noktalara tıklayın | Serbest yer noktası: Shift+Sol Tık | Kapat: Boşluğa tıkla'
+        : 'Uçak veya yer aracına tıklayın (10 NM yaklaşmaları görmek için 10 NM SAHA seçin)';
     } else {
       canvas.style.cursor = 'crosshair';
       hoverNodeBadge.textContent = selectedAircraftId
@@ -2739,7 +2744,7 @@
     // --- APRONS, STAND SAFETY BOXES & TAXILANES ---
     AIRPORT.APRONS.forEach((ap) => {
       drawPolygonWorld(ap.polygon, '#1a2632', '#2f465b', 1.3);
-      if (camera.scale > 0.16 && ap.taxilanePts && ap.taxilanePts.length > 1) {
+      if (false && camera.scale > 0.16 && ap.taxilanePts && ap.taxilanePts.length > 1) { // apron sarı bitişik çizgi kapatıldı
         ctx.save();
         ctx.beginPath();
         ap.taxilanePts.forEach(([wx, wy], i) => {
@@ -3135,7 +3140,7 @@
     AIRPORT.WAYPOINTS.forEach((wp) => {
       if (wp.type === 'ground' && !layers.groundNodes) return;
       if (wp.type === 'air' && !layers.airNodes) return;
-      const isHovered = hoveredWaypoint && hoveredWaypoint.id === wp.id;
+      const isHovered = false; // fare ile üzerine gelince sarı/isim gösterimi kapatıldı
       const inDraftIdx = draftRoute.indexOf(wp.id);
 
       if ((isHiddenAirDot(wp) || isHiddenGroundDot(wp)) && inDraftIdx < 0) return;
