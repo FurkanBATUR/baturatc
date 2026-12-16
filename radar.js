@@ -258,6 +258,18 @@
         return;
       }
     }
+    if (isCrash) {
+      // Kaza: kutusuz, sol üstte yanıp sönen kırmızı yazı
+      const box = document.getElementById('hudCrashLines');
+      if (box) {
+        const line = document.createElement('div');
+        line.className = 'hud-crash-line';
+        line.textContent = text;
+        box.appendChild(line);
+        setTimeout(() => line.remove(), 6500);
+        return;
+      }
+    }
     const container = document.getElementById('toastContainer');
     const el = document.createElement('div');
     el.className = `toast-msg${isCrash ? ' crash' : isError ? ' error' : ''}`;
@@ -1873,6 +1885,10 @@
       e.preventDefault();
       const spdBtn = document.querySelector('.spd-btn[data-speed="' + e.code.slice(-1) + '"]');
       if (spdBtn) spdBtn.click();
+    } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
+      // CTRL+Z: verilen son komutu geri al
+      e.preventDefault();
+      sendNet({ type: 'UNDO_COMMAND', id: selectedAircraftId || null });
     } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
       // Z: tek tek geri al (özel mod -> son nokta -> uçak seçimi)
       e.preventDefault();

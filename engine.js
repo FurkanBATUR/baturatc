@@ -2143,6 +2143,8 @@
     const constructionZones = [];
     let nextConstrSeq = 1;
     const aircraftMap = new Map();
+    // Ctrl+Z: verilen komutlardan önceki uçak durumları (en fazla 30)
+    const commandUndoStack = [];
 
     function stepLiveWind(realDt) {
       windClock += Math.min(0.1, Math.max(0.001, realDt));
@@ -4191,6 +4193,7 @@
 
     function loadDefaultScenario() {
       aircraftMap.clear();
+      commandUndoStack.length = 0;
       usedCallsigns.clear();
       nextAcSeq = 10;
       lastCrashEvent = null;
@@ -4477,8 +4480,11 @@
           const ac = aircraftMap.get(msg.id);
           if (!ac) return { ok: false, error: 'Unsur bulunamadı.' };
           const rawCmd = String(msg.command || '').toUpperCase();
+          const undoSnap = deepClone(ac);
           const res = assignCommand(ac, rawCmd, msg.route);
           if (!res.ok) return { ok: false, reply: { type: 'COMMAND_ERROR', id: ac.id, message: res.error } };
+          commandUndoStack.push({ id: ac.id, snap: undoSnap });
+          if (commandUndoStack.length > 30) commandUndoStack.shift();
           if (rawCmd !== 'TELEPORT' && rawCmd !== 'TELEPORT_RESUME') {
             const snapAct = captureActionState(ac);
             if (snapAct) ac.lastActionState = snapAct;
@@ -4501,6 +4507,26 @@
               routeCount: ac.activeRoute.length,
               targetLabel: res.targetLabel || ''
             }
+          };
+        }
+
+        case 'UNDO_COMMAND': {
+          // Ctrl+Z: son verilen komutu geri al (seçili uçak varsa onun son komutu, yoksa genel son komut)
+          let idx = -1;
+          for (let i = commandUndoStack.length - 1; i >= 0; i--) {
+            const en = commandUndoStack[i];
+            if (!aircraftMap.has(en.id)) { commandUndoStack.splice(i, 1); continue; }
+            if (!msg.id || en.id === msg.id) { idx = i; break; }
+          }
+          if (idx < 0) return { ok: false, reply: { type: 'COMMAND_ERROR', message: 'Geri alınacak komut yok.' } };
+          const entry = commandUndoStack.splice(idx, 1)[0];
+          const target = aircraftMap.get(entry.id);
+          const keep = deepClone(entry.snap);
+          Object.keys(target).forEach((k) => { if (!(k in keep)) delete target[k]; });
+          Object.assign(target, keep);
+          return {
+            ok: true,
+            reply: { type: 'COMMAND_APPLIED', id: target.id, command: 'UNDO', resumedCommand: '', routeCount: target.activeRoute ? target.activeRoute.length : 0, targetLabel: '' }
           };
         }
 
@@ -4639,6 +4665,7 @@
             resetHistoryTimeline();
           } else if (msg.action === 'CLEAR_ALL') {
             aircraftMap.clear();
+      commandUndoStack.length = 0;
             lastCrashEvent = null;
             resetHistoryTimeline();
           }
@@ -4813,6 +4840,7 @@
       lastCrashEvent = kf.lastCrashEvent ? { ...kf.lastCrashEvent } : null;
 
       aircraftMap.clear();
+      commandUndoStack.length = 0;
       (kf.aircraft || []).forEach((savedAc) => {
         aircraftMap.set(savedAc.id, deepClone(savedAc));
       });
