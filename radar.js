@@ -3499,7 +3499,10 @@
       const info = getUnitTagLines(ac);
       const rawOff = labelOffsets.get(ac.id) || { dx: 13, dy: -30, pinned: false };
       const k = rawOff.s ? camera.scale / rawOff.s : 1;
-      const off = { dx: rawOff.dx * k, dy: rawOff.dy * k, pinned: rawOff.pinned };
+      // Sürüklenen etiket: ofset kutu MERKEZİNE göre ölçeklenir (kutu piksel sabit, konum dünya/NM sabit)
+      const off = rawOff.s
+        ? { dx: (rawOff.dx + info.w * 0.5) * k - info.w * 0.5, dy: (rawOff.dy + info.h * 0.5) * k - info.h * 0.5, pinned: rawOff.pinned }
+        : { dx: rawOff.dx, dy: rawOff.dy, pinned: rawOff.pinned };
       items.push({
         id: ac.id,
         sx: p.sx,
