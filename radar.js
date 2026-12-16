@@ -3520,8 +3520,18 @@
 
     if (overlapPrevention && items.length > 1) {
       const pad = 5;
-      for (let iter = 0; iter < 9; iter++) {
+      for (let iter = 0; iter < 24; iter++) {
         let movedAny = false;
+        // Yay: serbest etiketler çapaya doğru çekilir; ayrıştırma her turda bunun ARDINDAN yapılır
+        if (iter > 0) {
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            if (!it.pinned) {
+              it.x += (it.baseX - it.x) * 0.08;
+              it.y += (it.baseY - it.y) * 0.08;
+            }
+          }
+        }
         for (let i = 0; i < items.length; i++) {
           for (let j = i + 1; j < items.length; j++) {
             const a = items[i];
@@ -3548,13 +3558,7 @@
           }
         }
         for (let i = 0; i < items.length; i++) {
-          const it = items[i];
-          if (!it.pinned) {
-            // Soft spring back toward anchor so labels stay close to their aircraft
-            it.x += (it.baseX - it.x) * 0.08;
-            it.y += (it.baseY - it.y) * 0.08;
-          }
-          pushRectOutOfCornerWalls(it, W, H);
+          pushRectOutOfCornerWalls(items[i], W, H);
         }
         if (!movedAny) break;
       }
