@@ -1988,11 +1988,57 @@
   const helpPanelEl = document.getElementById('helpPanel');
   document.getElementById('btnHelpKeys').addEventListener('click', () => helpPanelEl.classList.toggle('hidden'));
 
+  // ---------- ODAK MODU ----------
+  var focusMode = false;
+  const btnFocusMode = document.getElementById('btnFocusMode');
+  function setFocusMode(on) {
+    focusMode = !!on;
+    if (btnFocusMode) btnFocusMode.classList.toggle('active', focusMode);
+    try { localStorage.setItem('baturatc_focus', focusMode ? '1' : '0'); } catch (_) { /* yoksay */ }
+  }
+  try { setFocusMode(localStorage.getItem('baturatc_focus') === '1'); } catch (_) { /* yoksay */ }
+  if (btnFocusMode) btnFocusMode.addEventListener('click', () => setFocusMode(!focusMode));
+
+  // ---------- PANEL SAYDAMLIĞI ----------
+  const inpPanelAlpha = document.getElementById('inpPanelAlpha');
+  function applyPanelAlpha(v) {
+    v = Math.min(100, Math.max(25, Number(v) || 97));
+    document.documentElement.style.setProperty('--panel-a', (v / 100).toFixed(2));
+    document.documentElement.classList.toggle('panel-clear', v < 85);
+    if (inpPanelAlpha) inpPanelAlpha.value = v;
+    return v;
+  }
+  try {
+    const savedA = localStorage.getItem('baturatc_panelAlpha');
+    if (savedA) applyPanelAlpha(savedA);
+  } catch (_) { /* yoksay */ }
+  if (inpPanelAlpha) {
+    inpPanelAlpha.addEventListener('input', () => {
+      const v = applyPanelAlpha(inpPanelAlpha.value);
+      try { localStorage.setItem('baturatc_panelAlpha', String(v)); } catch (_) { /* yoksay */ }
+    });
+  }
+
   window.addEventListener('keydown', (e) => {
+    // TAB: uçak listesini aç / kapat
+    if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+      const t = e.target;
+      const inField = t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable;
+      if (!inField || t.id === 'acListSearch') {
+        e.preventDefault();
+        document.getElementById('btnToggleAcList').click();
+        return;
+      }
+    }
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
     if (e.key === '?') {
       e.preventDefault();
       helpPanelEl.classList.toggle('hidden');
+      return;
+    }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.code === 'KeyO') {
+      e.preventDefault();
+      setFocusMode(!focusMode);
       return;
     }
     if (e.key === 'Escape' && !helpPanelEl.classList.contains('hidden')) {
@@ -3351,7 +3397,10 @@
 
     const tagLayout = computeLabelLayout(unitList, W, H);
     for (let i = 0; i < unitList.length; i++) {
+      const dimUnit = focusMode && selectedAircraftId && unitList[i].id !== selectedAircraftId;
+      if (dimUnit) ctx.globalAlpha = 0.2;
       drawUnitTarget(unitList[i], nowMs || 0, tagLayout.get(unitList[i].id));
+      if (dimUnit) ctx.globalAlpha = 1;
     }
 
     // Live animate ATIS drawer wind rose needle when drawer is visible!
