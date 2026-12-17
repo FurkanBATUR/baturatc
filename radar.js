@@ -229,6 +229,12 @@
       } else if (msg.type === 'COMMAND_APPLIED') {
         draftRoute = [];
         syncSelectedAircraftPanel(true);
+        if (msg.command === 'UNDO') {
+          const csU = msg.callsign || '';
+          showHudInfo(msg.undoKind === 'KILL'
+            ? `${csU} geri getirildi`
+            : `${csU}: ${msg.undoneCommand || 'son'} komutu geri alındı`);
+        }
       } else if (msg.type === 'REPLAY_NOTICE') {
         showToast(msg.message);
       } else if (msg.type === 'AIRCRAFT_SPAWNED') {
@@ -246,6 +252,17 @@
   }
 
   let errorLineTimer = null;
+  // Sol üstte kutusuz/markersız bilgi yazısı (en fazla 4 sn)
+  let infoLineTimer = null;
+  function showHudInfo(text) {
+    const line = document.getElementById('hudInfoLine');
+    if (!line) return;
+    line.textContent = text;
+    line.classList.remove('hidden');
+    clearTimeout(infoLineTimer);
+    infoLineTimer = setTimeout(() => line.classList.add('hidden'), 4000);
+  }
+
   function showToast(text, isError = false, isCrash = false) {
     if (isError && !isCrash) {
       // Hata: kutu yok, sol üstte "Bağlı" satırının altında kırmızı yazı
@@ -341,6 +358,21 @@
       hi += 1;
     }
     return minToClock(hi);
+  }
+  // Tahmin saatine göre sıralama anahtarı (correct time'a göre en yakın önce; saati olmayanlar sonda)
+  function etaSortKey(ac) {
+    const v = (ac.eta !== undefined && ac.eta !== null && ac.eta !== '') ? ac.eta : etaLocal.get(ac.id);
+    const m = clockToMin(v);
+    if (m === null) return Infinity;
+    const now = clockToMin(serverState && serverState.zTime && serverState.zTime.hhmmss);
+    if (now === null) return m;
+    return ((m - now + 720) % 1440 + 1440) % 1440 - 720;
+  }
+  function cmpEta(a, b) {
+    const ka = etaSortKey(a);
+    const kb = etaSortKey(b);
+    if (ka === kb) return 0;
+    return ka < kb ? -1 : 1;
   }
   function sendAutoPlan(ac, patch) {
     sendNet({
@@ -775,7 +807,7 @@
 
     const filtered = allStripped
       .filter((ac) => activeStripFilter === 'ALL' || ac.stripCategory === activeStripFilter)
-      .sort((a, b) => (catOrder[a.stripCategory] - catOrder[b.stripCategory]) || a.callsign.localeCompare(b.callsign));
+      .sort((a, b) => (catOrder[a.stripCategory] - catOrder[b.stripCategory]) || cmpEta(a, b) || a.callsign.localeCompare(b.callsign));
 
     if (filtered.length === 0) {
       if (!stripListContainer.querySelector('.strip-empty-hint')) {
@@ -2184,7 +2216,7 @@
     const q = acListSearch.value.trim().toUpperCase();
     const list = Array.from(renderAcMap.values())
       .filter((ac) => !q || String(ac.callsign || '').toUpperCase().includes(q))
-      .sort((a, b) => String(a.callsign || '').localeCompare(String(b.callsign || '')));
+      .sort((a, b) => cmpEta(a, b) || String(a.callsign || '').localeCompare(String(b.callsign || '')));
 
     const buckets = { air: [], ground: [], veh: [] };
     list.forEach((ac) => buckets[acGroupKey(ac)].push(ac));
@@ -2284,6 +2316,18 @@
       spawnPickBanner.classList.add('hidden');
     }
   });
+
+  let gridBgOn = true;
+  try { gridBgOn = localStorage.getItem('baturatc_gridBg') !== '0'; } catch (_) { /* yoksay */ }
+  (function initGridBg() {
+    const chk = document.getElementById('chkGridBg');
+    if (!chk) return;
+    chk.checked = gridBgOn;
+    chk.addEventListener('change', () => {
+      gridBgOn = chk.checked;
+      try { localStorage.setItem('baturatc_gridBg', gridBgOn ? '1' : '0'); } catch (_) { /* yoksay */ }
+    });
+  })();
 
   (function initHide03L21R() {
     const chk = document.getElementById('chkHide03L21R');
@@ -2725,8 +2769,25 @@
     const W = cssW;
     const H = cssH;
     ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
-    ctx.fillStyle = '#091017';
+    ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, W, H);
+
+    // Kareli defter zemini (haritayla birlikte kayar; kapatılabilir)
+    if (gridBgOn) {
+      let stepPx = 0.25 * AIRPORT.NM_TO_M * camera.scale;
+      while (stepPx < 16) stepPx *= 2;
+      const org = worldToScreen(0, 0);
+      const x0 = ((org.sx % stepPx) + stepPx) % stepPx;
+      const y0 = ((org.sy % stepPx) + stepPx) % stepPx;
+      ctx.save();
+      ctx.beginPath();
+      for (let gx = x0; gx <= W; gx += stepPx) { ctx.moveTo(Math.round(gx) + 0.5, 0); ctx.lineTo(Math.round(gx) + 0.5, H); }
+      for (let gy = y0; gy <= H; gy += stepPx) { ctx.moveTo(0, Math.round(gy) + 0.5); ctx.lineTo(W, Math.round(gy) + 0.5); }
+      ctx.strokeStyle = 'rgba(96, 150, 200, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     const datum = worldToScreen(0, -105);
     ctx.save();
