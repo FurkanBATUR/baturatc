@@ -1999,6 +1999,20 @@
   try { setFocusMode(localStorage.getItem('baturatc_focus') === '1'); } catch (_) { /* yoksay */ }
   if (btnFocusMode) btnFocusMode.addEventListener('click', () => setFocusMode(!focusMode));
 
+  // ---------- TAXIWAY ADLARI ----------
+  var showTwyNames = true;
+  const btnTwyNames = document.getElementById('btnTwyNames');
+  try { showTwyNames = localStorage.getItem('baturatc_twyNames') !== '0'; } catch (_) { /* yoksay */ }
+  function syncTwyBtn() { if (btnTwyNames) btnTwyNames.classList.toggle('active', showTwyNames); }
+  syncTwyBtn();
+  if (btnTwyNames) {
+    btnTwyNames.addEventListener('click', () => {
+      showTwyNames = !showTwyNames;
+      syncTwyBtn();
+      try { localStorage.setItem('baturatc_twyNames', showTwyNames ? '1' : '0'); } catch (_) { /* yoksay */ }
+    });
+  }
+
   // ---------- PANEL SAYDAMLIĞI ----------
   const inpPanelAlpha = document.getElementById('inpPanelAlpha');
   function applyPanelAlpha(v) {
@@ -3159,7 +3173,7 @@
       ctx.restore();
     }
 
-    if (camera.scale > 0.14 && !layers.groundNodes) {
+    if (showTwyNames && camera.scale > 0.14 && !layers.groundNodes) {
       ctx.save();
       ctx.font = `bold ${Math.max(8, Math.min(10.5, camera.scale * 29))}px Consolas, monospace`;
       ctx.lineJoin = 'round';
@@ -3348,7 +3362,7 @@
 
 
     // Yer noktaları açıkken taxiway isimleri noktaların altında kalmasın: yola yan tarafa, noktaların ÜSTÜNE çiz
-    if (layers.groundNodes && camera.scale > 0.14) {
+    if (showTwyNames && layers.groundNodes && camera.scale > 0.14) {
       ctx.save();
       ctx.font = `bold ${Math.max(8, Math.min(10.5, camera.scale * 29))}px Consolas, monospace`;
       ctx.lineJoin = 'round';
