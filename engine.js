@@ -842,10 +842,12 @@
 
   // Base / Crosswind Legs (420 FT)
   addAir('NP_W_MID', 'N-WEST BASE', -PAT_X, -792, 420, 'pattern');
+  addAir('NP_E_MID', 'N-EAST BASE', PAT_X, -792, 420, 'pattern');
   addAir('NP_E_MID1', 'N-EAST BASE S', PAT_X, -643, 390, 'pattern');
   addAir('NP_E_MID2', 'N-EAST BASE N', PAT_X, -1064, 510, 'pattern');
 
   addAir('SP_W_MID', 'S-WEST BASE', -PAT_X, 730, 420, 'pattern');
+  addAir('SP_E_MID', 'S-EAST BASE', PAT_X, 730, 420, 'pattern');
   addAir('SP_E_MID1', 'S-EAST BASE N', PAT_X, 520, 390, 'pattern');
   addAir('SP_E_MID2', 'S-EAST BASE S', PAT_X, 990, 510, 'pattern');
 
