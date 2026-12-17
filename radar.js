@@ -347,15 +347,17 @@
     const slots = Math.floor((maxHi - lo) / 5) + 1;
     return minToClock(lo + 5 * Math.floor(Math.random() * slots));
   }
-  // İniş: correct time'dan en erken +10, en geç +35 dakika sonra (ikisi dahil), dakika dakika
+  // İniş: şimdiden 10-35 dakika sonra, dakika dakika (15:46, 15:50 gibi)
   function pickArrEta(nowMin, used) {
-    const lo = nowMin + 10;
-    const hi = nowMin + 35;
-    const free = [];
-    for (let t = lo; t <= hi; t++) if (!used.has(minToClock(t))) free.push(t);
-    // Aralık dışına asla çıkma; hepsi doluysa aralıktan rastgele bir dakika tekrar kullan
-    const pool = free.length ? free : Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
-    return minToClock(pool[Math.floor(Math.random() * pool.length)]);
+    let lo = nowMin + 10;
+    let hi = nowMin + 35;
+    for (let widen = 0; widen < 120; widen++) {
+      const free = [];
+      for (let t = lo; t <= hi; t++) if (!used.has(minToClock(t))) free.push(t);
+      if (free.length) return minToClock(free[Math.floor(Math.random() * free.length)]);
+      hi += 1;
+    }
+    return minToClock(hi);
   }
   // Tahmin saatine göre sıralama anahtarı (correct time'a göre en yakın önce; saati olmayanlar sonda)
   function etaSortKey(ac) {
