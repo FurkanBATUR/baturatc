@@ -1275,7 +1275,34 @@
   }
 
   // Authentic envelopes per aircraftType with tight route-hugging turn radii & safe maneuver floor speeds
+  // Tip bazlı performans çarpanları: accel/decel (kt/sn çarpanı), bank (yatış limiti), roll (yatış hızı)
+  const TYPE_PERF = {
+    C172: { accel: 0.80, decel: 0.75, bank: 1.00, roll: 1.25 },
+    BE20: { accel: 1.05, decel: 0.90, bank: 1.00, roll: 1.05 },
+    DH8D: { accel: 0.95, decel: 0.90, bank: 0.95, roll: 0.95 },
+    BE40: { accel: 1.30, decel: 1.00, bank: 1.00, roll: 1.10 },
+    GLF4: { accel: 1.25, decel: 1.00, bank: 0.98, roll: 1.00 },
+    GLF5: { accel: 1.25, decel: 1.00, bank: 0.98, roll: 1.00 },
+    B738: { accel: 1.00, decel: 1.00, bank: 0.95, roll: 0.90 },
+    A333: { accel: 0.80, decel: 0.90, bank: 0.85, roll: 0.70 }
+  };
   function getEnvelope(ac) {
+    const env = getEnvelopeBase(ac);
+    if (env.isVehicle || env.isHeli) {
+      env.accelMul = 1; env.decelMul = 1; env.rollMul = 1;
+      return env;
+    }
+    const type = ac.aircraftType || (ac.rules === 'VFR' ? 'C172' : 'B738');
+    const p = TYPE_PERF[type] || TYPE_PERF.B738;
+    env.accelMul = p.accel;
+    env.decelMul = p.decel;
+    env.rollMul = p.roll;
+    env.maxBankDeg = Math.round(env.maxBankDeg * p.bank * 10) / 10;
+    env.maxManeuverBankDeg = Math.round(env.maxManeuverBankDeg * p.bank * 10) / 10;
+    return env;
+  }
+
+  function getEnvelopeBase(ac) {
     const ut = ac.unitType || 'AIRCRAFT';
     if (ut === 'PERSON') {
       return {
@@ -3744,7 +3771,7 @@
             const idealBank = (Math.atan((vMps * vMps * Math.abs(next2D.curvature)) / GRAVITY) * 180) / Math.PI;
             targetBank = next2D.dir * Math.min(env.maxBankDeg || 20, idealBank);
           }
-          ac.bankDeg += (targetBank - ac.bankDeg) * Math.min(1, 4.5 * dt);
+          ac.bankDeg += (targetBank - ac.bankDeg) * Math.min(1, 4.5 * (env.rollMul || 1) * dt);
 
           let passedIdx = 0;
           for (const st of sp.stations) {
@@ -3954,6 +3981,8 @@
           }
         }
 
+        accelKtPerSec *= (env.accelMul || 1);
+        decelKtPerSec *= (env.decelMul || 1);
         if (ac.speedKt < desiredKt) {
           ac.speedKt = Math.min(desiredKt, ac.speedKt + accelKtPerSec * dt);
         } else {
@@ -4018,7 +4047,7 @@
             // Coordinated high-authority airborne turn with guaranteed waypoint capture
             const maxCapBank = env.maxManeuverBankDeg || 36;
             const desiredBank = Math.max(-maxCapBank, Math.min(maxCapBank, (captureDiff / 0.26) * maxCapBank));
-            const maxRollStep = 34.0 * dt;
+            const maxRollStep = 34.0 * (env.rollMul || 1) * dt;
             const dBank = desiredBank - ac.bankDeg;
             ac.bankDeg += Math.abs(dBank) <= maxRollStep ? dBank : Math.sign(dBank) * maxRollStep;
 
@@ -4120,7 +4149,7 @@
               const idealBankRad = Math.atan((vMps * vMps * Math.abs(activeCurv.curvature)) / GRAVITY);
               targetBank = activeCurv.dir * Math.min(env.maxManeuverBankDeg || 35, (idealBankRad * 180) / Math.PI);
             }
-            const maxRollStep = (ac.aircraftType === 'A333' ? 18.0 : 24.0) * dt;
+            const maxRollStep = 24.0 * (env.rollMul || 1) * dt;
             const dBank = targetBank - ac.bankDeg;
             ac.bankDeg += Math.abs(dBank) <= maxRollStep ? dBank : Math.sign(dBank) * maxRollStep;
           }
@@ -4270,7 +4299,7 @@
         ac.headingRad = normalizeAngle(radialAngle + (Math.PI / 2) * oc.dir);
         const idealOrbBank = ((Math.atan((speedMps * speedMps) / (oc.radius * GRAVITY)) * 180) / Math.PI) * oc.dir;
         const dBank = idealOrbBank - ac.bankDeg;
-        const maxRoll = 16.0 * dt;
+        const maxRoll = 16.0 * (env.rollMul || 1) * dt;
         ac.bankDeg += Math.abs(dBank) <= maxRoll ? dBank : Math.sign(dBank) * maxRoll;
         finalizeMetrics(ac, prevZ, dt);
         return;
@@ -5386,9 +5415,46 @@
     }
   }
 
+  // Bağlantı kopma uyarı bandı (tüm ekranlarda ortak, CSS gerektirmez)
+  function showConnBanner(text, ok) {
+    if (typeof document === 'undefined') return;
+    let el = document.getElementById('atcConnBanner');
+    if (!text) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'atcConnBanner';
+      el.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99999;padding:8px 18px;border-radius:0 0 8px 8px;font:bold 13px Consolas,monospace;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;';
+      (document.body || document.documentElement).appendChild(el);
+    }
+    el.style.background = ok ? '#15803d' : '#b91c1c';
+    el.textContent = text;
+  }
+
   function createATCNetwork(role, callbacks) {
-    const onMessage = callbacks.onMessage || (() => {});
-    const onStatus = callbacks.onStatus || (() => {});
+    const onMessageRaw = callbacks.onMessage || (() => {});
+    const onStatusRaw = callbacks.onStatus || (() => {});
+    let lastMsgAt = Date.now();
+    let wasConnected = false;
+    let bannerTimer = null;
+    const onMessage = (msg) => { lastMsgAt = Date.now(); onMessageRaw(msg); };
+    const onStatus = (st) => {
+      if (st && st.connected) {
+        if (wasConnected === 'lost') {
+          showConnBanner('✔ Bağlantı yeniden kuruldu', true);
+          clearTimeout(bannerTimer);
+          bannerTimer = setTimeout(() => showConnBanner(null), 2500);
+        } else {
+          showConnBanner(null);
+        }
+        wasConnected = true;
+        lastMsgAt = Date.now();
+      } else if (st && (wasConnected === true || wasConnected === 'lost')) {
+        wasConnected = 'lost';
+        clearTimeout(bannerTimer);
+        showConnBanner('⚠ BAĞLANTI KOPTU — yeniden bağlanılıyor...', false);
+      }
+      onStatusRaw(st);
+    };
 
     const params = new URLSearchParams(location.search);
     const roomCode = sanitizeRoomCode(params.get('room'));
@@ -5531,7 +5597,9 @@
         let retryTimer = null;
 
         function connectToHost() {
-          if (peer.destroyed) return;
+          if (peer.destroyed) { startWebRtcGuest(code); return; }
+          if (peer.disconnected) { try { peer.reconnect(); } catch (_e) {} }
+          try { if (activeConn && activeConn !== null) activeConn.close(); } catch (_e) {}
           const conn = peer.connect(roomToPeerId(code), { reliable: true });
           activeConn = conn;
 
@@ -5552,6 +5620,7 @@
           });
 
           const scheduleRetry = () => {
+            if (activeConn !== conn) return; // eski bağlantının kapanışı yeni denemeyi bozmasın
             onStatus({
               connected: false,
               mode: 'webrtc-guest',
@@ -5561,6 +5630,7 @@
             clearTimeout(retryTimer);
             retryTimer = setTimeout(connectToHost, 2000);
           };
+          conn.__retry = scheduleRetry;
 
           conn.on('close', scheduleRetry);
           conn.on('error', scheduleRetry);
@@ -5573,10 +5643,25 @@
         };
 
         peer.on('open', connectToHost);
+        peer.on('disconnected', () => {
+          onStatus({ connected: false, mode: 'webrtc-guest', roomCode: code, label: `YENİDEN BAĞLANILIYOR (${code})...` });
+          try { peer.reconnect(); } catch (_e) {}
+        });
         peer.on('error', () => {
+          onStatus({ connected: false, mode: 'webrtc-guest', roomCode: code, label: `YENİDEN BAĞLANILIYOR (${code})...` });
           clearTimeout(retryTimer);
           retryTimer = setTimeout(connectToHost, 2200);
         });
+
+        // Sessiz kopma: host'tan 6 sn veri gelmezse bağlantıyı düşür ve yeniden dene
+        const watchdog = setInterval(() => {
+          if (peer.destroyed) { clearInterval(watchdog); return; }
+          if (activeConn && activeConn.open && Date.now() - lastMsgAt > 6000) {
+            lastMsgAt = Date.now();
+            try { activeConn.close(); } catch (_e) {}
+            if (activeConn.__retry) activeConn.__retry();
+          }
+        }, 2000);
       }
 
       return {
@@ -5635,6 +5720,7 @@
           onStatus({ connected: false, mode: 'ws', roomCode: '', label: 'SUNUCU BEKLENİYOR...' });
           setTimeout(connect, 1500);
         });
+        ws.addEventListener('error', () => { try { ws.close(); } catch (_e) {} });
       }
       sendFn = (msg) => {
         if (ws && ws.readyState === WebSocket.OPEN) {
