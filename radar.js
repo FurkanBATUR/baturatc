@@ -138,10 +138,8 @@
   const acHeaderType = document.getElementById('acHeaderType');
   // Tahmini Varış / Geliş Tahmini: sunucu eta alanını taşımazsa yerelde saklanır
   const etaLocal = new Map();
-  try {
-    const raw = JSON.parse(localStorage.getItem('baturatc_eta') || '{}');
-    Object.keys(raw).forEach((k) => etaLocal.set(k, String(raw[k])));
-  } catch (_) { /* yoksay */ }
+  // Eski oturumlardan kalan saatler aynı uçak kimliğine yeniden yapışıyordu; başlangıçta temizle
+  try { localStorage.removeItem('baturatc_eta'); } catch (_) { /* yoksay */ }
   function saveEtaLocal() {
     try { localStorage.setItem('baturatc_eta', JSON.stringify(Object.fromEntries(etaLocal))); } catch (_) { /* yoksay */ }
   }
@@ -2799,6 +2797,8 @@
   });
   document.getElementById('btnResetScenario').addEventListener('click', () => {
     deselectAircraft();
+    etaLocal.clear();
+    etaPlanned.clear();
     sendNet({ type: 'SIM_CONTROL', action: 'RESET_SCENARIO' });
     showToast('Varsayılan senaryo yüklendi.');
   });
@@ -2809,6 +2809,8 @@
   });
   document.getElementById('btnClearAllTraffic').addEventListener('click', () => {
     deselectAircraft();
+    etaLocal.clear();
+    etaPlanned.clear();
     sendNet({ type: 'SIM_CONTROL', action: 'CLEAR_ALL' });
     showToast('Sahadaki tüm unsurlar temizlendi.');
   });
