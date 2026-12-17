@@ -3252,7 +3252,7 @@
           ac.activeRoute = [];
           ac.routeIndex = 0;
           ac.spline = null;
-          const r = env.orbitRadiusM;
+          const r = orbitRadiusFor90(ac, env);
           const perpAngle = ac.headingRad + orbitDir * (Math.PI / 2);
           ac.orbitCenter = {
             x: ac.x + Math.cos(perpAngle) * r,
@@ -3307,8 +3307,18 @@
       return { ok: false, error: `Bilinmeyen komut: ${cmd}` };
     }
 
+    // Orbit: tam bir 360° tur toplam 90 sn sürer (yarıçap hızdan türetilir)
+    function orbitRadiusFor90(ac, env) {
+      const kt = ac.customSpeedKt !== null && ac.customSpeedKt !== undefined
+        ? Math.max(20, ac.customSpeedKt)
+        : (env.patternTurnKt || 80);
+      return Math.max(120, (kt * KT_TO_MPS * 90) / (2 * Math.PI));
+    }
+
+    // Havadaki HOLD: uçak yavaşlayıp olduğu yerde durur (irtifasını korur)
     function startRacetrackHold(ac, env) {
       ac.holdAnchor = {
+        airFreeze: true,
         groundHold: false,
         fixX: ac.x,
         fixY: ac.y,
@@ -4168,7 +4178,7 @@
             ac.isLandingPhase = true;
           } else if (ac.activeCommand === 'ORBIT_L' || ac.activeCommand === 'ORBIT_R') {
             const dir = ac.activeCommand === 'ORBIT_L' ? -1 : 1;
-            const r = env.orbitRadiusM;
+            const r = orbitRadiusFor90(ac, env);
             const perpAngle = ac.headingRad + dir * (Math.PI / 2);
             ac.orbitCenter = {
               x: ac.x + Math.cos(perpAngle) * r,
@@ -4262,6 +4272,20 @@
         const dBank = idealOrbBank - ac.bankDeg;
         const maxRoll = 16.0 * dt;
         ac.bankDeg += Math.abs(dBank) <= maxRoll ? dBank : Math.sign(dBank) * maxRoll;
+        finalizeMetrics(ac, prevZ, dt);
+        return;
+      }
+
+      // 5a. HAVADA SABİT HOLD: yavaşla ve dur
+      if (ac.activeCommand === 'HOLD' && ac.holdAnchor && ac.holdAnchor.airFreeze && !env.isVehicle) {
+        ac.isLandingPhase = false;
+        ac.speedKt = Math.max(0, ac.speedKt - 30 * dt);
+        const frStep = ac.speedKt * KT_TO_MPS * dt;
+        ac.x += Math.cos(ac.headingRad) * frStep;
+        ac.y += Math.sin(ac.headingRad) * frStep;
+        ac.bankDeg += (0 - ac.bankDeg) * Math.min(1, 3.8 * dt);
+        const frZ = ac.holdAnchor.z > 2 ? ac.holdAnchor.z : ac.z;
+        stepVerticalPhysics(ac, { desiredZ: frZ, distToStationEnd: 0, targetEndZ: frZ, phase: 'CRUISE' }, env, dt);
         finalizeMetrics(ac, prevZ, dt);
         return;
       }

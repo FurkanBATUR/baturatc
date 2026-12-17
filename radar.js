@@ -3443,6 +3443,11 @@
       ctx.restore();
     }
 
+    // Seçili olmayan uçakların aktif komut rotaları: soluk gösterilir
+    renderAcMap.forEach((oac) => {
+      if (oac.id !== selectedAircraftId) drawFaintRoute(oac);
+    });
+
     if (selectedAircraftId) {
       const selAc = renderAcMap.get(selectedAircraftId);
       if (selAc) {
@@ -3968,6 +3973,55 @@
       out.set(it.id, { x: rx, y: ry, info: it.info, pinned: it.pinned });
     }
     return out;
+  }
+
+  function drawFaintRoute(ac) {
+    if (!ac || ac.crashed) return;
+    const cmd = ac.activeCommand;
+    const col = cmd === 'PUSHBACK' ? '#fb923c' : cmd === 'LINEUP' ? '#38bdf8' : cmd === 'TAXI' ? '#eab308' : '#22c55e';
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    if (ac.splinePreview && ac.splinePreview.length > 1) {
+      let startIdx = 0;
+      let bestD = Infinity;
+      ac.splinePreview.forEach(([wx, wy], i) => {
+        const d = Math.hypot(wx - ac.rx, wy - ac.ry);
+        if (d < bestD) { bestD = d; startIdx = i; }
+      });
+      const rest = ac.splinePreview.slice(startIdx + 1);
+      if (rest.length) {
+        const a0 = worldToScreen(ac.rx, ac.ry);
+        ctx.beginPath();
+        ctx.moveTo(a0.sx, a0.sy);
+        rest.forEach(([wx, wy]) => {
+          const p = worldToScreen(wx, wy);
+          ctx.lineTo(p.sx, p.sy);
+        });
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        const last = rest[rest.length - 1];
+        const lp = worldToScreen(last[0], last[1]);
+        ctx.beginPath();
+        ctx.arc(lp.sx, lp.sy, 3, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.font = 'bold 9px Consolas, monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(String(ac.callsign || '') + ' ' + String(cmd || ''), lp.sx + 6, lp.sy - 5);
+      }
+    } else if ((cmd === 'ORBIT_L' || cmd === 'ORBIT_R' || cmd === 'ORBIT') && ac.orbitCenter) {
+      const oc = worldToScreen(ac.orbitCenter.x, ac.orbitCenter.y);
+      ctx.beginPath();
+      ctx.arc(oc.sx, oc.sy, ac.orbitCenter.radius * camera.scale, 0, Math.PI * 2);
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
   }
 
   function drawSelectedAircraftRoute(ac) {
