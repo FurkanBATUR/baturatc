@@ -245,6 +245,11 @@
     }
   });
 
+  var autoStopWanted = true;
+  try { autoStopWanted = localStorage.getItem('baturatc_autoStop') !== '0'; } catch (_) { /* yoksay */ }
+  var autoStopSynced = false;
+  var chkAutoTaxiStop = document.getElementById('chkAutoTaxiStop');
+
   function sendNet(obj) {
     net.send(obj);
   }
@@ -506,6 +511,14 @@
     document.querySelectorAll('.spd-btn[data-speed]').forEach((b) => {
       b.classList.toggle('active', !msg.simPaused && Number(b.dataset.speed) === msg.simSpeed);
     });
+    if (typeof msg.autoTaxiYield === 'boolean') {
+      if (!autoStopSynced) {
+        autoStopSynced = true;
+        if (msg.autoTaxiYield !== autoStopWanted) sendNet({ type: 'SIM_CONTROL', autoTaxiYield: autoStopWanted });
+      } else if (chkAutoTaxiStop) {
+        chkAutoTaxiStop.checked = msg.autoTaxiYield;
+      }
+    }
 
     // Kutu yalnızca simülasyondaki değer değiştiğinde ve o an kullanılmıyorken güncellenir
     Object.entries({
@@ -1206,7 +1219,7 @@
         return;
       }
 
-      if (cmd === 'LINEUP' || cmd === 'GOAROUND') {
+      if (cmd === 'LINEUP' || cmd === 'GOAROUND' || cmd === 'TOUCHGO') {
         sendNet({
           type: 'ASSIGN_COMMAND',
           id: selectedAircraftId,
@@ -2026,12 +2039,122 @@
     });
   }
 
+  // ---------- TUŞ ATAMA ----------
+  const KEY_ACTIONS = {
+    pause: 'Duraklat / devam', speed1: 'Hız 1x', speed2: 'Hız 2x', speed4: 'Hız 4x',
+    taxi: 'TAXI', fly: 'FLY', hold: 'HOLD', teleport: 'IŞINLA', kill: 'Uçağı kaldır (KILL)',
+    undoStep: 'Geri al (adım adım)', focus: 'Odak modu', twyNames: 'Taxiway adları', acList: 'Uçak listesi'
+  };
+  const KEY_DEFAULTS = {
+    pause: 'Space', speed1: 'Digit1', speed2: 'Digit2', speed4: 'Digit4',
+    taxi: 'KeyT', fly: 'KeyF', hold: 'KeyH', teleport: 'KeyG', kill: 'Delete',
+    undoStep: 'KeyZ', focus: 'KeyO', twyNames: 'KeyN', acList: 'Tab'
+  };
+  const KEY_RESERVED = new Set(['Escape', 'Backspace', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight']);
+  var keyBinds = Object.assign({}, KEY_DEFAULTS);
+  try {
+    const sk = JSON.parse(localStorage.getItem('baturatc_keys') || 'null');
+    if (sk && typeof sk === 'object') {
+      Object.keys(KEY_DEFAULTS).forEach((a) => { if (typeof sk[a] === 'string' && sk[a]) keyBinds[a] = sk[a]; });
+    }
+  } catch (_) { /* yoksay */ }
+
+  function matchKey(e, action) {
+    const b = keyBinds[action];
+    if (!b) return false;
+    if (e.code === b) return true;
+    return /^Digit\d$/.test(b) && e.code === 'Numpad' + b.slice(5);
+  }
+  function keyLabel(code) {
+    if (code === 'Delete') return 'DEL';
+    return String(code).replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ');
+  }
+  const CMD_KEY_ACTION = { TAXI: 'taxi', FLY: 'fly', HOLD: 'hold', TELEPORT: 'teleport' };
+  function refreshCmdKeyLabels() {
+    Object.entries(CMD_KEY_ACTION).forEach(([cmd, act]) => {
+      const el = document.querySelector('.cmd-btn[data-cmd="' + cmd + '"] .cmd-key');
+      if (el) el.textContent = keyLabel(keyBinds[act]);
+    });
+  }
+  function saveKeyBinds() {
+    try { localStorage.setItem('baturatc_keys', JSON.stringify(keyBinds)); } catch (_) { /* yoksay */ }
+    refreshCmdKeyLabels();
+  }
+
+  (function initKeyBindUi() {
+    const toggle = document.getElementById('btnKeyBinds');
+    const list = document.getElementById('keyBindList');
+    if (!toggle || !list) return;
+    let capture = null;
+    function render() {
+      list.innerHTML = '';
+      Object.keys(KEY_ACTIONS).forEach((act) => {
+        const row = document.createElement('div');
+        row.className = 'keybind-row';
+        const name = document.createElement('span');
+        name.textContent = KEY_ACTIONS[act];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = keyLabel(keyBinds[act]);
+        btn.addEventListener('click', () => startCapture(act, btn));
+        row.appendChild(name);
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+      const rst = document.createElement('button');
+      rst.type = 'button';
+      rst.className = 'keybind-reset';
+      rst.textContent = 'Varsayılana dön';
+      rst.addEventListener('click', () => {
+        keyBinds = Object.assign({}, KEY_DEFAULTS);
+        saveKeyBinds();
+        render();
+      });
+      list.appendChild(rst);
+    }
+    function stopCapture() {
+      window.removeEventListener('keydown', onCapture, true);
+      capture = null;
+      render();
+    }
+    function onCapture(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.code === 'Escape') { stopCapture(); return; }
+      if (KEY_RESERVED.has(e.code) || e.ctrlKey || e.altKey || e.metaKey) return;
+      const other = Object.keys(keyBinds).find((a) => a !== capture.action && keyBinds[a] === e.code);
+      if (other) {
+        showToast('"' + keyLabel(e.code) + '" zaten "' + KEY_ACTIONS[other] + '" için atanmış.', true);
+        return;
+      }
+      keyBinds[capture.action] = e.code;
+      saveKeyBinds();
+      stopCapture();
+    }
+    function startCapture(act, btn) {
+      if (capture) window.removeEventListener('keydown', onCapture, true);
+      render();
+      const rows = list.querySelectorAll('.keybind-row button');
+      const idx = Object.keys(KEY_ACTIONS).indexOf(act);
+      if (rows[idx]) { rows[idx].textContent = 'Tuşa bas…'; rows[idx].classList.add('listening'); }
+      capture = { action: act };
+      window.addEventListener('keydown', onCapture, true);
+    }
+    toggle.addEventListener('click', () => {
+      list.classList.toggle('hidden');
+      if (list.classList.contains('hidden') && capture) stopCapture();
+      else render();
+    });
+    render();
+    refreshCmdKeyLabels();
+  })();
+
   window.addEventListener('keydown', (e) => {
     // TAB: uçak listesini aç / kapat
-    if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+    if (matchKey(e, 'acList') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
       const t = e.target;
       const inField = t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable;
-      if (!inField || t.id === 'acListSearch') {
+      if (!inField || (t.id === 'acListSearch' && e.key === 'Tab')) {
         e.preventDefault();
         document.getElementById('btnToggleAcList').click();
         return;
@@ -2043,12 +2166,12 @@
       helpPanelEl.classList.toggle('hidden');
       return;
     }
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.code === 'KeyN') {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && matchKey(e, 'twyNames')) {
       e.preventDefault();
       if (btnTwyNames) btnTwyNames.click();
       return;
     }
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.code === 'KeyO') {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && matchKey(e, 'focus')) {
       e.preventDefault();
       setFocusMode(!focusMode);
       return;
@@ -2067,20 +2190,21 @@
       e.preventDefault();
       draftRoute.pop();
       syncSelectedAircraftPanel(true);
-    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'Space') {
+    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && matchKey(e, 'pause')) {
       // SPACE: simülasyonu duraklat / devam ettir
       e.preventDefault();
       document.getElementById('btnPause').click();
-    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && /^(Digit|Numpad)[124]$/.test(e.code)) {
+    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && ['speed1', 'speed2', 'speed4'].some((a) => matchKey(e, a))) {
       // 1 / 2 / 4: simülasyon hızı
       e.preventDefault();
-      const spdBtn = document.querySelector('.spd-btn[data-speed="' + e.code.slice(-1) + '"]');
+      const spdAct = ['speed1', 'speed2', 'speed4'].find((a) => matchKey(e, a));
+      const spdBtn = document.querySelector('.spd-btn[data-speed="' + spdAct.slice(5) + '"]');
       if (spdBtn) spdBtn.click();
     } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
       // CTRL+Z: verilen son komutu geri al
       e.preventDefault();
       sendNet({ type: 'UNDO_COMMAND', id: selectedAircraftId || null });
-    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
+    } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && matchKey(e, 'undoStep')) {
       // Z: tek tek geri al (özel mod -> son nokta -> uçak seçimi)
       e.preventDefault();
       if (placingPuddleMode || placingConstrMode || pickingSpawnPoint) {
@@ -2093,13 +2217,13 @@
       }
     } else if (!e.ctrlKey && !e.metaKey && !e.altKey && selectedAircraftId) {
       // Komut kısayolları: T = TAXI, F = FLY, H = HOLD
-      if (e.code === 'Delete') {
+      if (matchKey(e, 'kill')) {
         // DEL: seçili uçağı simülasyondan kaldır (KILL)
         e.preventDefault();
         document.getElementById('btnKillAc').click();
         return;
       }
-      const keyCmd = { KeyT: 'TAXI', KeyF: 'FLY', KeyH: 'HOLD', KeyG: 'TELEPORT' }[e.code];
+      const keyCmd = ['TAXI', 'FLY', 'HOLD', 'TELEPORT'].find((c) => matchKey(e, CMD_KEY_ACTION[c]));
       if (keyCmd) {
         const btn = document.querySelector('.cmd-btn[data-cmd="' + keyCmd + '"]');
         if (btn && !btn.disabled && btn.offsetParent !== null) {
@@ -2385,6 +2509,33 @@
       spawnPickBanner.classList.add('hidden');
     }
   });
+
+  var showIlsLines = true;
+  var showRangeRings = true;
+  try { showIlsLines = localStorage.getItem('baturatc_ils') !== '0'; } catch (_) { /* yoksay */ }
+  try { showRangeRings = localStorage.getItem('baturatc_rings') !== '0'; } catch (_) { /* yoksay */ }
+  (function initIlsRings() {
+    const bind = (id, get, set, key) => {
+      const chk = document.getElementById(id);
+      if (!chk) return;
+      chk.checked = get();
+      chk.addEventListener('change', () => {
+        set(chk.checked);
+        try { localStorage.setItem(key, chk.checked ? '1' : '0'); } catch (_) { /* yoksay */ }
+      });
+    };
+    bind('chkIlsLines', () => showIlsLines, (v) => { showIlsLines = v; }, 'baturatc_ils');
+    bind('chkRangeRings', () => showRangeRings, (v) => { showRangeRings = v; }, 'baturatc_rings');
+  })();
+
+  if (chkAutoTaxiStop) {
+    chkAutoTaxiStop.checked = autoStopWanted;
+    chkAutoTaxiStop.addEventListener('change', () => {
+      autoStopWanted = chkAutoTaxiStop.checked;
+      try { localStorage.setItem('baturatc_autoStop', autoStopWanted ? '1' : '0'); } catch (_) { /* yoksay */ }
+      sendNet({ type: 'SIM_CONTROL', autoTaxiYield: autoStopWanted });
+    });
+  }
 
   let gridBgOn = true;
   try { gridBgOn = localStorage.getItem('baturatc_gridBg') !== '0'; } catch (_) { /* yoksay */ }
@@ -2864,7 +3015,7 @@
 
     const datum = worldToScreen(0, -105);
     ctx.save();
-    [1, 2, 5, 10].forEach((nm) => {
+    if (showRangeRings) [1, 2, 5, 10].forEach((nm) => {
       const rPx = nm * AIRPORT.NM_TO_M * camera.scale;
       if (rPx < 25) return;
       ctx.beginPath();
@@ -2881,6 +3032,7 @@
     ctx.save();
     getPatternLinesForDraw().forEach((pline) => {
       if (hide03L21R && RWY_03L21R_LINE_IDS.has(pline.id)) return;
+      if (!showIlsLines && (pline.dashed || pline.longRange)) return;
       ctx.beginPath();
       pline.points.forEach(([wx, wy], i) => {
         const p = worldToScreen(wx, wy);

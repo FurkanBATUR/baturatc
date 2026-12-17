@@ -1230,12 +1230,18 @@ html, body {
 }
 .cmd-main-grid .cmd-btn { padding: 5px 2px; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; }
 /* PAS (go-around): TAXI/FLY sütununun solunda ince, uzun düğme */
-.cmd-main-grid { grid-template-columns: 19px repeat(4, minmax(62px, 1fr)); }
+.cmd-main-grid { grid-template-columns: 19px 19px repeat(4, minmax(62px, 1fr)); }
 .cmd-main-grid .cmd-pas {
   grid-column: 1; grid-row: 1 / span 2; padding: 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; font-size: 10px; line-height: 1;
   background: #831843; border-color: #f472b6; color: #fce7f3;
+}
+.cmd-main-grid .cmd-tag {
+  grid-column: 2; grid-row: 1 / span 2; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 10px; line-height: 1;
+  background: #134e4a; border-color: #2dd4bf; color: #ccfbf1;
 }
 /* Kısayol harfi: sağ altta küçük, ince ve saydam */
 .cmd-btn { position: relative; }
@@ -1263,9 +1269,9 @@ html, body {
 @media (max-width: 740px) {
   .ac-fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .command-buttons-row { flex-wrap: wrap; }
-  .cmd-main-grid { grid-template-columns: 22px repeat(4, minmax(0, 1fr)); flex: 1 1 100%; }
+  .cmd-main-grid { grid-template-columns: 22px 22px repeat(4, minmax(0, 1fr)); flex: 1 1 100%; }
   .cmd-main-grid .cmd-btn { padding: 9px 2px; font-size: 10px; }
-  .cmd-main-grid .cmd-pas { padding: 0; }
+  .cmd-main-grid .cmd-pas, .cmd-main-grid .cmd-tag { padding: 0; }
   .fx-col { flex-direction: row; flex: 0 0 auto; }
   .fx-col .fx-btn { width: 44px; padding: 8px 0; }
   .command-buttons-row > .cmd-kill { flex: 1 1 auto; width: auto; padding: 8px 6px; }
@@ -1344,3 +1350,13 @@ html.panel-clear .side-drawer,
 html.panel-clear .help-panel { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .panel-alpha-wrap { display: inline-flex; align-items: center; gap: 5px; color: #93c5fd; font-size: 12px; cursor: default; }
 .panel-alpha-wrap input[type=range] { width: 70px; accent-color: #38bdf8; }
+
+/* Ayarlar: tuş atama listesi */
+.keybind-toggle { margin-top: 10px; width: 100%; padding: 6px 8px; font-size: 11px; text-align: left; background: #132536; color: #cbd5e1; border: 1px solid #2e4f6d; border-radius: 5px; cursor: pointer; }
+.keybind-toggle:hover { border-color: #38bdf8; }
+.keybind-list { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.keybind-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #94a3b8; }
+.keybind-row button { min-width: 74px; padding: 3px 8px; font-size: 11px; font-family: Consolas, monospace; background: #0f1d2a; color: #e2edf7; border: 1px solid #2e4f6d; border-radius: 4px; cursor: pointer; }
+.keybind-row button:hover { border-color: #38bdf8; }
+.keybind-row button.listening { border-color: #facc15; color: #fde047; }
+.keybind-reset { margin-top: 4px; padding: 4px 8px; font-size: 11px; background: transparent; color: #94a3b8; border: 1px dashed #2e4f6d; border-radius: 4px; cursor: pointer; }

@@ -2664,7 +2664,7 @@
       const isOrbitCmd = cmd === 'ORBIT' || cmd === 'ORBIT_R' || cmd === 'ORBIT_L';
       const orbitDir = cmd === 'ORBIT_L' ? -1 : 1;
 
-      if (env.isVehicle && (cmd === 'FLY' || cmd === 'GOAROUND' || isOrbitCmd || cmd === 'LINEUP' || cmd === 'PUSHBACK' || cmd === 'VTO_LOW' || cmd === 'VTO' || cmd === 'VLAND')) {
+      if (env.isVehicle && (cmd === 'FLY' || cmd === 'GOAROUND' || cmd === 'TOUCHGO' || isOrbitCmd || cmd === 'LINEUP' || cmd === 'PUSHBACK' || cmd === 'VTO_LOW' || cmd === 'VTO' || cmd === 'VLAND')) {
         return {
           ok: false,
           error: 'Yer aracı / personel yalnızca yerde TAXI, HOLD veya IŞINLA komutları ile yönlendirilebilir.'
@@ -2676,6 +2676,27 @@
         ac.pushbackActive = false;
         ac.tugPos = null;
         ac.walkerPos = null;
+      }
+
+      if (cmd !== 'TOUCHGO') ac.touchGo = null;
+
+      // --- TOUCH AND GO (TAG): iniş yapar, ~3 sn pistte teker koyar, tekrar kalkıp devam eder ---
+      if (cmd === 'TOUCHGO') {
+        if (env.isHeli) {
+          return { ok: false, error: 'Helikopterler touch and go yapmaz.' };
+        }
+        if (ac.z <= 2.0) {
+          return { ok: false, error: `${ac.callsign} yerde; TAG yalnızca havadaki iniş yapan uçak için.` };
+        }
+        const tgLastWp = Array.isArray(ac.activeRoute) && ac.activeRoute.length > 0
+          ? ac.activeRoute[ac.activeRoute.length - 1]
+          : null;
+        const tgInLanding = ac.isLandingPhase || ac.landingSettleActive || (tgLastWp && tgLastWp.z <= 0.5);
+        if (!tgInLanding) {
+          return { ok: false, error: `${ac.callsign} iniş safhasında değil; TAG yalnızca iniş yaklaşmasında kullanılır.` };
+        }
+        ac.touchGo = { phase: 'ARMED', t: 0 };
+        return { ok: true, targetLabel: 'TOUCH AND GO' };
       }
 
       // --- PAS GEÇME (GO-AROUND): iniş safhasındaki uçak inişi iptal eder, mevcut yönde pattern irtifasına tırmanır ---
@@ -3494,6 +3515,56 @@
         ac.smokeOn = true;
         finalizeMetrics(ac, prevZ, dt);
         return;
+      }
+
+      // 0a. TOUCH AND GO: temas sonrası ~3 sn pistte gider, sonra yeniden kalkıp devam eder
+      if (ac.touchGo && !env.isVehicle) {
+        const tg = ac.touchGo;
+        if (tg.phase === 'ARMED' && ac.z <= 0.6) {
+          if (ac.isLandingPhase || ac.landingSettleActive) {
+            tg.phase = 'ROLL';
+            tg.t = 0;
+          } else {
+            ac.touchGo = null;
+          }
+        }
+        if (ac.touchGo && tg.phase === 'ROLL') {
+          tg.t += dt;
+          ac.isLandingPhase = false;
+          ac.landingSettleActive = false;
+          ac.spline = null;
+          ac.splineS = 0;
+          ac.activeRoute = [];
+          ac.routeIndex = 0;
+          ac.aligningToSpline = false;
+          ac.z = 0;
+          ac.vzMps = 0;
+          ac.bankDeg += (0 - ac.bankDeg) * Math.min(1, 5 * dt);
+          ac.pitchDeg += (0 - ac.pitchDeg) * Math.min(1, 5 * dt);
+          const tgTargetKt = Math.max(env.touchdownKt || 100, env.rotateKt || 0);
+          ac.speedKt += (tgTargetKt - ac.speedKt) * Math.min(1, 0.6 * dt);
+          const tgStep = ac.speedKt * KT_TO_MPS * dt;
+          ac.x += Math.cos(ac.headingRad) * tgStep;
+          ac.y += Math.sin(ac.headingRad) * tgStep;
+          if (Math.abs(ac.y) <= 28 || Math.abs(ac.y - (-210)) <= 28) {
+            ac.x = Math.max(-1855, Math.min(1855, ac.x));
+          }
+          if (tg.t >= 3) {
+            ac.touchGo = null;
+            const tgWp = {
+              id: 'TAG_CLIMB',
+              label: 'TAG',
+              x: ac.x + Math.cos(ac.headingRad) * 2600,
+              y: ac.y + Math.sin(ac.headingRad) * 2600,
+              z: AIRPORT.PATTERN_ALT_M,
+              type: 'air'
+            };
+            ac.customSpeedKt = null;
+            assignCommand(ac, 'FLY', [tgWp]);
+          }
+          finalizeMetrics(ac, prevZ, dt);
+          return;
+        }
       }
 
       // 0b. REALISTIC PUSHBACK (Backwards tail-first with Pushback Tug in front of nose!)
@@ -4560,6 +4631,8 @@
                 ? 'LINEUP'
                 : rawCmd === 'GOAROUND'
                 ? 'GOAROUND'
+                : rawCmd === 'TOUCHGO'
+                ? 'TOUCHGO'
                 : ac.activeCommand,
               resumedCommand: res.resumedCommand || '',
               routeCount: ac.activeRoute.length,

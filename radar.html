@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <script src="pwa.js?v=20261231" defer></script>
-  <link rel="stylesheet" href="radar.css?v=20261238" />
+  <link rel="stylesheet" href="radar.css?v=20261239" />
 <style>
 #btnToggleReplay { display: none !important; }
 .btn-ico { display: block; width: 18px; height: 18px; }
@@ -225,6 +225,7 @@
         <div class="command-buttons-row">
           <div class="cmd-main-grid">
             <button type="button" class="cmd-btn cmd-pas" data-cmd="GOAROUND" title="PAS — Pas geç (go-around): inişi iptal et, mevcut yönde tırman" aria-label="Pas geç"><span>P</span><span>A</span><span>S</span></button>
+            <button type="button" class="cmd-btn cmd-tag" data-cmd="TOUCHGO" title="TAG — Touch and go: piste teker koy (~3 sn), tekrar kalk ve devam et" aria-label="Touch and go"><span>T</span><span>A</span><span>G</span></button>
             <button type="button" class="cmd-btn cmd-taxi" data-cmd="TAXI" title="Kısayol: T">TAXI<span class="cmd-key" aria-hidden="true">T</span></button>
             <button type="button" class="cmd-btn cmd-tp" data-cmd="TELEPORT" title="Kısayol: G — Hedef noktaya ışınla (Bekleme noktalarında piste giriş yönünde)">IŞINLA<span class="cmd-key" aria-hidden="true">G</span></button>
             <button type="button" class="cmd-btn cmd-orbit-r" data-cmd="ORBIT_R" title="Sağa (Saat yönünde) 360° Orbit">↻ SAĞ ORB</button>
@@ -325,6 +326,17 @@
       <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#94a3b8;cursor:pointer;">
         <input type="checkbox" id="chkGridBg" checked style="width:13px;height:13px;margin:0;"> Kareli defter zemini
       </label>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#94a3b8;cursor:pointer;">
+        <input type="checkbox" id="chkIlsLines" checked style="width:13px;height:13px;margin:0;"> ILS yaklaşma hattı
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#94a3b8;cursor:pointer;">
+        <input type="checkbox" id="chkRangeRings" checked style="width:13px;height:13px;margin:0;"> Mesafe halkaları
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#94a3b8;cursor:pointer;" title="Taxi yolunda öndeki uçak durunca arkadaki de otomatik durur">
+        <input type="checkbox" id="chkAutoTaxiStop" checked style="width:13px;height:13px;margin:0;"> Otomatik durma
+      </label>
+      <button type="button" id="btnKeyBinds" class="keybind-toggle">⌨ Tuş atama ▾</button>
+      <div id="keyBindList" class="keybind-list hidden"></div>
     </aside>
 
     <aside id="atisDrawer" class="side-drawer hidden">
@@ -552,8 +564,8 @@
     </aside>
   </main>
 
-  <script src="engine.js?v=20261303"></script>
+  <script src="engine.js?v=20261304"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261314"></script>
+  <script src="radar.js?v=20261315"></script>
 </body>
 </html>
