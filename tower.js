@@ -3087,9 +3087,10 @@
   })();
 
   // --- AUTONOMOUS JETWAY UNDERPASS TRAFFIC GENERATOR (1000248838.jpg!) ---
+  const AMBIENT_TRAFFIC_ON = false; // kendiliğinden hareket eden otobüs/bagaj/van kapalı (FPS)
   const ambientServiceUnits = [];
   (function initAmbientServiceVehicles() {
-    if (!AIRPORT.SERVICE_ROADS) return;
+    if (!AIRPORT.SERVICE_ROADS || !AMBIENT_TRAFFIC_ON) return;
     AIRPORT.SERVICE_ROADS.forEach((road, rIdx) => {
       const segs = [];
       let totalLen = 0;
@@ -3305,10 +3306,12 @@
   window.addEventListener('resize', resizeAllCanvases);
   resizeAllCanvases();
 
+  let dwXCache = null;
   let lastFrameTime = performance.now();
   let slowAccumMs = 0, fastAccumMs = 0;
 
   function renderFrame(now) {
+    if (window.__radarOverlayOn) { lastFrameTime = now; requestAnimationFrame(renderFrame); return; }
     const rawMs = Math.min(100, now - lastFrameTime);
     const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
@@ -3653,7 +3656,7 @@
           }
 
           // Open Park Stand Animated Marshaller with Glowing Wands when aircraft taxis into / parks on remote stand!
-          if (!isReflect && nearStand && !nearStand.hasJetbridge && nearStandDist < 95 && !ac.pushbackActive && !ac.crashed) {
+          if (false && !isReflect && nearStand && !nearStand.hasJetbridge && nearStandDist < 95 && !ac.pushbackActive && !ac.crashed) { // marshaller kapalı (FPS)
             const nAng = typeof nearStand.standNoseAngleRad === 'number' ? nearStand.standNoseAngleRad : Math.PI * 0.5;
             const mx = nearStand.x + Math.cos(nAng) * 23.5;
             const mz = nearStand.y + Math.sin(nAng) * 23.5;
@@ -3742,7 +3745,7 @@
               bindAndDrawMesh(meshApronBus, wrapM(busMat), baseOpts);
 
               // Animated Passengers climbing up the TGS boarding stairs & walking from the apron bus (real pass)
-              if (!isReflect) {
+              if (false) { // otonom yolcu animasyonu kapalı (FPS)
                 const paxOutfits = [meshUnitBoxWhite, meshUnitBoxDark, meshUnitBoxOrange, meshUnitBoxWhite];
                 for (let pk = 0; pk < 4; pk++) {
                   const u = ((now * 0.00018 + pk * 0.25 + i * 0.13) % 1.0);
@@ -3864,7 +3867,8 @@
     // Update optional 3D Callsign Labels
     // [gövde arkasına uzaklık, kuyruk yüksekliği]
     const TAIL = { GLF4: [13.5, 7.4], GLF5: [13.5, 8.1], BE20: [7.2, 5.7], BE40: [7.8, 5.5], DH8D: [15.5, 8.7], C172: [7, 4.1] };
-    const dwX = Math.max(...AIRPORT.WAYPOINTS.filter((w) => /^[NS]DW_/.test(w.id)).map((w) => Math.abs(w.x))) + 400;
+    if (dwXCache === null) dwXCache = Math.max(...AIRPORT.WAYPOINTS.filter((w) => /^[NS]DW_/.test(w.id)).map((w) => Math.abs(w.x))) + 400;
+    const dwX = dwXCache;
     for (let i = 0; i < acSnapshots.length; i++) {
       const { ac, isVeh, visualScale } = acSnapshots[i];
       if (!isVeh) {
@@ -3882,9 +3886,15 @@
         }
         const [len, top] = TAIL[ac.aircraftType] || [14, 8];
         const p = projectWorldToScreen(ac.rx - Math.cos(ac.rHeading) * len * visualScale, ac.rz + top * visualScale, ac.ry - Math.sin(ac.rHeading) * len * visualScale, viewProj);
-        ac._beacon.classList.toggle('air', ac.rz > 4);
-        ac._beacon.style.display = p && (ac.rz <= 4 || ac._dw) ? 'block' : 'none';
-        if (p) { ac._beacon.style.left = `${Math.round(p.sx)}px`; ac._beacon.style.top = `${Math.round(p.sy)}px`; }
+        const bAir = ac.rz > 4;
+        if (ac._bAir !== bAir) { ac._bAir = bAir; ac._beacon.classList.toggle('air', bAir); }
+        const bDisp = p && (ac.rz <= 4 || ac._dw) ? 'block' : 'none';
+        if (ac._bDisp !== bDisp) { ac._bDisp = bDisp; ac._beacon.style.display = bDisp; }
+        if (p) {
+          const bx = Math.round(p.sx), by = Math.round(p.sy);
+          if (ac._bx !== bx) { ac._bx = bx; ac._beacon.style.left = `${bx}px`; }
+          if (ac._by !== by) { ac._by = by; ac._beacon.style.top = `${by}px`; }
+        }
       }
       if (showCallsignTags) {
         if (!ac._domEl) {
@@ -3932,6 +3942,7 @@
         frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#07131f';
         document.body.appendChild(frame);
       }
+      window.__radarOverlayOn = !!on;
       frame.style.visibility = on ? 'visible' : 'hidden';
       if (on) frame.focus(); else window.focus();
     }
