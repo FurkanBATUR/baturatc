@@ -2116,6 +2116,17 @@
 
   const acListDrawer = document.getElementById('acListDrawer');
 
+  const settingsDrawer = document.getElementById('settingsDrawer');
+  document.getElementById('btnToggleSettings').addEventListener('click', () => {
+    atisDrawer.classList.add('hidden');
+    spawnDrawer.classList.add('hidden');
+    acListDrawer.classList.add('hidden');
+    settingsDrawer.classList.toggle('hidden');
+  });
+  ['btnToggleAtis', 'btnToggleSpawn', 'btnToggleAcList'].forEach((id) => {
+    document.getElementById(id).addEventListener('click', () => settingsDrawer.classList.add('hidden'));
+  });
+
   document.getElementById('btnToggleAtis').addEventListener('click', () => {
     spawnDrawer.classList.add('hidden');
     acListDrawer.classList.add('hidden');
