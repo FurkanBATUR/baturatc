@@ -1363,3 +1363,50 @@ html.panel-clear .help-panel { backdrop-filter: none; -webkit-backdrop-filter: n
 
 /* Ayarlar paneli: sol üstteki ⚙ düğmesinin hemen altında açılır */
 #settingsDrawer { left: 8px; right: auto; top: 46px; max-height: calc(100% - 56px); }
+
+
+/* ============================================================================
+   TELEFON YATAY (kısa ekran): butonların yerleri aynı, boyutlar küçültüldü
+   ============================================================================ */
+@media (max-height: 520px) and (orientation: landscape) {
+  body { display: flex; flex-direction: column; }
+
+  /* Üst bar: tek satır, yana kaydırılabilir, daha ince */
+  .radar-topbar { flex: 0 0 auto; min-height: 0; padding: 2px 6px; gap: 5px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+  .topbar-left, .topbar-center, .topbar-right { flex-wrap: nowrap; flex-shrink: 0; gap: 3px; }
+  .topbar-right { margin-left: 0; }
+  .hub-back-btn, .cam-preset-btn, .spd-btn, .drawer-toggle-btn,
+  .perm-toggle-btn, .open-tower-link { padding: 3px 7px; font-size: 9px; letter-spacing: 0.04em; gap: 4px; }
+  .spd-btn { min-width: 24px; padding: 3px 6px; }
+  .divider-v { height: 14px; }
+  .radar-stage { flex: 1 1 0; min-height: 0; height: auto; }
+  #settingsDrawer { top: 6px; max-height: calc(100% - 12px); }
+
+  /* Köşe yazıları */
+  .radar-hud-top-left { top: 5px; left: 6px; gap: 3px; }
+  .hud-chip { font-size: 9.5px; padding: 2px 6px; }
+  .help-btn { top: 5px; right: 6px; width: 22px; height: 22px; font-size: 12px; }
+  .help-panel { top: 30px; right: 6px; }
+
+  /* Uçak paneli: alt kenarda tam genişlik, alanlar 5 sütun, butonlar kısa */
+  .aircraft-panel { left: 6px; right: 6px; bottom: 6px; gap: 3px 6px; padding: 4px 6px; max-height: calc(100% - 12px); }
+  .ac-fields-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px 4px; }
+  .ac-fields-grid .field-item label { font-size: 7.5px; }
+  .ac-fields-grid .field-item input,
+  .ac-fields-grid .field-item select { height: 19px; padding: 1px 4px; font-size: 10px; }
+  .ac-fields-grid.dir-arr #originFieldWrap input,
+  .ac-fields-grid.dir-dep #destFieldWrap input { font-size: 12px; }
+  .ac-id-block { gap: 5px; min-width: 0; }
+  .ac-id-callsign { font-size: 11px; }
+  .ac-ctrl-block { gap: 3px; }
+  .ac-speed-row { gap: 5px; font-size: 9px; }
+  .ac-speed-row .auto-spd-btn { padding: 1px 5px; font-size: 9px; }
+
+  .command-buttons-row { gap: 3px; }
+  .cmd-main-grid { grid-template-columns: 20px 20px repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .cmd-main-grid .cmd-btn { padding: 4px 2px; font-size: 9px; }
+  .cmd-main-grid .cmd-pas, .cmd-main-grid .cmd-tag { padding: 0; font-size: 9px; gap: 1px; }
+  .fx-col .fx-btn { width: 40px; padding: 3px 0; font-size: 11px; }
+  .command-buttons-row > .cmd-kill { padding: 3px 6px; font-size: 11px; }
+  .heli-btn { padding: 3px 4px; font-size: 9px; }
+}
