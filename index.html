@@ -248,6 +248,9 @@
       font-size: 12px;
       color: var(--text-dim);
     }
+    .guide-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .guide-links a { color: var(--text-soft); text-decoration: none; font-weight: 500; }
+    .guide-links a:hover { color: var(--text); text-decoration: underline; }
     .install-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--text-soft); }
     .install-btn {
       font-family: var(--font-ui);
@@ -361,6 +364,7 @@
       <button type="button" class="install-btn" id="btnInstallApp" hidden>📲 Uygulama olarak yükle</button>
       <span id="installHint" hidden>📲 Telefona eklemek için tarayıcıda <b>Paylaş</b> ➔ <b>Ana Ekrana Ekle</b> seçin; tam ekran açılır.</span>
     </div>
+    <span class="guide-links"><a href="./rehber.html">📘 İlk 5 Dakika rehberi</a><a href="./radar.html?ders=1">🎓 Derse başla</a></span>
     <span>BATURATC <span id="appVersion"></span></span>
   </footer>
 </div>
