@@ -3980,7 +3980,7 @@
     const cmd = ac.activeCommand;
     const col = cmd === 'PUSHBACK' ? '#fb923c' : cmd === 'LINEUP' ? '#38bdf8' : cmd === 'TAXI' ? '#eab308' : '#22c55e';
     ctx.save();
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = 1;
     if (ac.splinePreview && ac.splinePreview.length > 1) {
       let startIdx = 0;
       let bestD = Infinity;
