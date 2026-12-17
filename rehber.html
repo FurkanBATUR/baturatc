@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İlk 5 Dakika — BATURATC Rehberi</title>
+  <meta name="theme-color" content="#0b1620" />
+  <style>
+    :root { --bg:#0b1620; --panel:#0f1d2a; --line:#21374a; --txt:#e2edf7; --mut:#94a3b8; --cy:#5aa9e6; --am:#fde047; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--txt); font: 15px/1.55 'Segoe UI', system-ui, sans-serif; }
+    header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 14px; background: rgba(11,22,32,.96); border-bottom: 1px solid var(--line); }
+    header h1 { font-size: 16px; flex: 1; min-width: 160px; }
+    .btn { display: inline-block; text-decoration: none; background: #132536; color: #cbd5e1; border: 1px solid #2e4f6d;
+      border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+    .btn:hover { border-color: var(--cy); color: #fff; }
+    .btn.go { background: #0369a1; border-color: #38bdf8; color: #fff; font-weight: 700; }
+    main { max-width: 980px; margin: 0 auto; padding: 16px 14px 60px; }
+    h2 { font-size: 18px; margin: 22px 0 8px; color: #7dd3fc; }
+    .lead { color: #cbd5e1; margin-bottom: 10px; }
+    .intro { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: center; }
+    @media (min-width: 720px) { .intro { grid-template-columns: 1.1fr 1fr; } }
+    .steps { list-style: none; counter-reset: s; display: grid; gap: 8px; }
+    .steps li { counter-increment: s; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 8px 42px; position: relative; }
+    .steps li::before { content: counter(s); position: absolute; left: 10px; top: 8px; width: 24px; height: 24px; border-radius: 50%;
+      background: #0369a1; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .steps b { color: var(--am); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .card svg { display: block; width: 100%; height: auto; background: #08121b; }
+    .card .tx { padding: 8px 12px 12px; }
+    .card h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .tag { font: 700 11px Consolas, monospace; padding: 2px 7px; border-radius: 4px; border: 1px solid; }
+    .card p { font-size: 13.5px; color: #cbd5e1; }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 14px; }
+    .keys div { display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: #cbd5e1; }
+    kbd { min-width: 54px; text-align: center; font: 700 12px Consolas, monospace; color: var(--am); background: #08121b; border: 1px solid #2e4f6d; border-radius: 4px; padding: 1px 6px; }
+    .cta { margin-top: 24px; text-align: center; background: var(--panel); border: 1px solid #2d4963; border-radius: 10px; padding: 16px; }
+    .cta p { margin-bottom: 10px; color: #cbd5e1; }
+    .still svg * { animation-play-state: paused !important; }
+    @media (prefers-reduced-motion: reduce) { .motion-note { display: block; } }
+    .motion-note { display: none; color: var(--mut); font-size: 12px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⏱ İlk 5 Dakika</h1>
+    <button type="button" class="btn" id="btnMotion">⏸ Animasyonları durdur</button>
+    <a class="btn" href="./index.html">⌂ Menü</a>
+    <a class="btn go" href="./radar.html?ders=1">Derse başla ▸</a>
+  </header>
+
+  <main id="root">
+    <h2>Her komut 3 adımda</h2>
+    <div class="intro">
+      <ol class="steps">
+        <li><b>Uçağı seç.</b> Radarda uçağa dokun/tıkla. Altta komut paneli açılır.</li>
+        <li><b>Rotayı çiz.</b> Gitmesini istediğin noktalara sırayla tıkla. Yer uçağı için kırmızı, havadaki için mavi noktalar.</li>
+        <li><b>Komuta bas.</b> TAXI, FLY, HOLD… Uçak rotayı kendisi izler.</li>
+      </ol>
+      <svg id="introSvg" viewBox="0 0 320 160" role="img" aria-label="Seç, rota çiz, komut ver animasyonu"></svg>
+    </div>
+    <p class="motion-note">Sisteminde hareket azaltma açık. Animasyonları yukarıdaki düğmeyle başlatabilirsin.</p>
+
+    <h2>Komutlar ne işe yarar?</h2>
+    <div class="grid" id="cmdGrid"></div>
+
+    <h2>Kısayollar</h2>
+    <div class="keys">
+      <div><kbd>T</kbd> TAXI</div>
+      <div><kbd>F</kbd> FLY</div>
+      <div><kbd>H</kbd> HOLD</div>
+      <div><kbd>G</kbd> IŞINLA</div>
+      <div><kbd>DEL</kbd> KILL (uçağı kaldır)</div>
+      <div><kbd>Z</kbd> Rotayı adım adım geri al</div>
+      <div><kbd>Ctrl+Z</kbd> Son komutu geri al</div>
+      <div><kbd>Shift+Tık</kbd> Serbest rota noktası</div>
+      <div><kbd>Space</kbd> Duraklat / devam</div>
+      <div><kbd>1 2 4</kbd> Simülasyon hızı</div>
+      <div><kbd>Tab</kbd> Uçak listesi</div>
+      <div><kbd>?</kbd> Kısayol listesi</div>
+    </div>
+
+    <div class="cta">
+      <p>Okumak yetmez, dene: 3 uçaklık kısa derste TAXI, HOLD, FLY ve ORBIT'i kendin kullanırsın.</p>
+      <a class="btn go" href="./radar.html?ders=1">Derse başla ▸</a>
+    </div>
+  </main>
+
+<script>
+(function () {
+  // Uçak simgesi: +x yönüne bakar
+  var PLANE = '<path d="M9 0 L-6 -6 L-3.5 0 L-6 6 Z" fill="#4ade80" stroke="#052e16" stroke-width=".8"/>';
+  var PLANE_B = '<path d="M9 0 L-6 -6 L-3.5 0 L-6 6 Z" fill="#a5b4fc" stroke="#1e1b4b" stroke-width=".8"/>';
+  var BG = '<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#12263a" stroke-width=".6"/></pattern></defs>' +
+           '<rect width="100%" height="100%" fill="url(#g)"/>';
+  var RWY = function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#2b3a49"/><line x1="' + (x + 4) + '" y1="' + (y + h / 2) + '" x2="' + (x + w - 4) + '" y2="' + (y + h / 2) + '" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="6 5"/>'; };
+  var DOT = function (x, y, c) { return '<circle cx="' + x + '" cy="' + y + '" r="3.5" fill="' + (c || '#38bdf8') + '"/>'; };
+  var TXT = function (x, y, t, c, s, anim) { return '<text x="' + x + '" y="' + y + '" fill="' + (c || '#e2edf7') + '" font-size="' + (s || 11) + '" font-family="Consolas,monospace" font-weight="700" text-anchor="middle"' + (anim ? ' opacity="0"' : '') + '>' + t + (anim || '') + '</text>'; };
+  var MOVE = function (path, dur, extra) { return '<animateMotion dur="' + dur + '" repeatCount="indefinite" rotate="auto" path="' + path + '" ' + (extra || '') + '/>'; };
+  var SHOW = function (vals, keys, dur) { return '<animate attributeName="opacity" values="' + vals + '" keyTimes="' + keys + '" dur="' + dur + '" repeatCount="indefinite"/>'; };
+
+  var cards = [
+    { tag: 'T', c: '#eab308', name: 'TAXI', sub: 'Yerde yürüt',
+      d: 'Yerdeki uçağı çizdiğin taksi yolundan yürütür. Kırmızı noktalara tıkla, TAXI\'ye bas. Uçak virajlarda kendiliğinden yavaşlar.',
+      svg: BG + RWY(20, 22, 220, 20) +
+        '<path d="M40 120 L110 120 L110 70 L220 70" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="5 4"/>' +
+        DOT(40, 120, '#ef4444') + DOT(110, 120, '#ef4444') + DOT(110, 70, '#ef4444') + DOT(220, 70, '#ef4444') +
+        '<g>' + PLANE + MOVE('M40 120 L110 120 L110 70 L220 70', '5s') + '</g>' +
+        TXT(130, 142, 'gate → pist başı', '#fde68a', 10) },
+
+    { tag: 'G', c: '#22d3ee', name: 'IŞINLA', sub: 'Anında taşı',
+      d: 'Uçağı seçtiğin noktaya anında taşır. Önce hedef noktaya tıkla, sonra IŞINLA. Sahayı hızlı kurmak için birebir.',
+      svg: BG +
+        '<g>' + PLANE + '<animateTransform attributeName="transform" type="translate" values="40 100;40 100;40 100;40 100" dur="4s" repeatCount="indefinite"/>' + SHOW('1;1;0;0;0', '0;.4;.5;.99;1', '4s') + '</g>' +
+        '<circle cx="210" cy="50" r="4" fill="none" stroke="#22d3ee" stroke-width="2">' +
+          '<animate attributeName="r" values="4;4;22;4" keyTimes="0;.5;.75;1" dur="4s" repeatCount="indefinite"/>' +
+          '<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.5;.6;1" dur="4s" repeatCount="indefinite"/></circle>' +
+        '<g><g transform="translate(210 50)">' + PLANE + '</g>' + SHOW('0;0;1;1;0', '0;.5;.55;.9;1', '4s') + '</g>' +
+        DOT(210, 50, '#ef4444') },
+
+    { tag: 'F', c: '#10b981', name: 'FLY', sub: 'Havada rota izlet',
+      d: 'Havadaki uçağı mavi noktalardan geçirir. Rotayı pist başına kadar uzatırsan uçak alçalıp iner.',
+      svg: BG + RWY(140, 112, 100, 14) +
+        '<path d="M20 30 C80 25 110 50 140 90 S190 118 235 119" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4"/>' +
+        DOT(20, 30) + DOT(80, 36) + DOT(125, 70) + DOT(168, 108) +
+        '<g>' + PLANE + MOVE('M20 30 C80 25 110 50 140 90 S190 118 235 119', '6s') + '</g>' +
+        TXT(60, 142, '3000 FT', '#7dd3fc', 10) + TXT(200, 142, 'iniş', '#7dd3fc', 10) },
+
+    { tag: 'H', c: '#c084fc', name: 'HOLD', sub: 'Beklet',
+      d: 'Uçağı olduğu yerde durdurur. Yerde fren yapar, havada pozisyonda bekletir. Hazır olunca yeni komut ver.',
+      svg: BG + '<path d="M20 90 L240 90" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 4"/>' +
+        '<g>' + PLANE + MOVE('M20 90 L240 90', '5s', 'keyPoints="0;.5;.5;.5" keyTimes="0;.45;.46;1" calcMode="linear"') + '</g>' +
+        TXT(130, 60, 'HOLD', '#c084fc', 16, SHOW('0;0;1;1', '0;.45;.5;1', '5s')) },
+
+    { tag: '↻', c: '#60a5fa', name: 'SAĞ / SOL ORBIT', sub: 'Olduğu yerde dön',
+      d: 'Uçağı bulunduğu noktada 360° daire çizdirir. Sıra bekleyen uçakları havada tutmanın yolu. Sağ saat yönü, Sol ters yön.',
+      svg: BG + '<circle cx="85" cy="78" r="44" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 4"/>' +
+        '<circle cx="195" cy="78" r="44" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 4"/>' +
+        '<g>' + PLANE + MOVE('M85 34 a44 44 0 1 1 -0.1 0', '5s') + '</g>' +
+        '<g>' + PLANE_B + MOVE('M195 34 a44 44 0 1 0 0.1 0', '5s') + '</g>' +
+        TXT(85, 140, '↻ SAĞ', '#93c5fd', 11) + TXT(195, 140, '↺ SOL', '#93c5fd', 11) },
+
+    { tag: 'PB', c: '#fb923c', name: 'PUSHBACK', sub: 'Gate\'ten geri it',
+      d: 'Kapıdaki uçağı pushback aracıyla geriye iter. Önce itme noktasını seç, sonra PUSHBACK. İtme bitince TAXI ile devam et.',
+      svg: BG + '<rect x="8" y="50" width="40" height="56" rx="4" fill="#243447"/>' + TXT(28, 82, 'GATE', '#94a3b8', 9) +
+        '<path d="M70 78 L170 78" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="4 4"/>' + DOT(170, 78, '#ef4444') +
+        '<g><g><g transform="rotate(180)">' + PLANE + '</g>' +
+          '<animateTransform attributeName="transform" type="translate" values="70 0;170 0;170 0" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite" additive="sum"/></g>' +
+          '<animateTransform attributeName="transform" type="translate" values="0 78;0 78" dur="5s" repeatCount="indefinite"/></g>' +
+        '<g><rect x="-5" y="-4" width="10" height="8" rx="2" fill="#fb923c"/>' +
+          '<animateTransform attributeName="transform" type="translate" values="94 78;194 78;194 78" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/></g>' },
+
+    { tag: 'LU', c: '#ec4899', name: 'LINE UP', sub: 'Piste gir ve hizalan',
+      d: 'Pist başındaki uçağı piste alıp eksen hattına hizalar. Kalkış izni vermeden hemen önceki adım.',
+      svg: BG + RWY(40, 62, 200, 18) +
+        '<path d="M90 140 L90 118 Q90 71 130 71 L160 71" fill="none" stroke="#ec4899" stroke-width="1.6" stroke-dasharray="4 4"/>' +
+        '<g>' + PLANE + MOVE('M90 140 L90 118 Q90 71 130 71 L160 71', '5s', 'keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear"') + '</g>' },
+
+    { tag: 'PAS', c: '#f472b6', name: 'PAS', sub: 'İnişi iptal et',
+      d: 'İnişe gelen uçak son anda pas geçer: inişi bırakır ve pattern irtifasına tırmanır. Pist dolu ise hayat kurtarır.',
+      svg: BG + RWY(90, 112, 90, 14) +
+        '<g>' + PLANE + MOVE('M10 24 L118 112 L240 30', '5s') + '</g>' +
+        TXT(190, 62, 'PAS!', '#f472b6', 16, SHOW('0;0;1;1', '0;.55;.6;1', '5s')) },
+
+    { tag: 'TAG', c: '#2dd4bf', name: 'TAG', sub: 'Touch and go',
+      d: 'Uçak piste tekerlek koyar, durmadan tekrar kalkar. Pist pratiği ve trafik sırası için kullanılır.',
+      svg: BG + RWY(80, 112, 130, 14) +
+        '<g>' + PLANE + MOVE('M10 24 L100 112 L190 112 L250 30', '5.5s') + '</g>' +
+        TXT(145, 100, 'teker pistte', '#5eead4', 10, SHOW('0;0;1;1;0;0', '0;.38;.42;.6;.65;1', '5.5s')) },
+
+    { tag: '✕', c: '#f87171', name: 'KILL', sub: 'Uçağı kaldır',
+      d: 'Seçili uçağı ya da aracı simülasyondan siler. Yanlışlıkla bastıysan Ctrl+Z ile geri getirirsin.',
+      svg: BG + '<g transform="translate(130 80)">' + PLANE + SHOW('1;1;0;0;1', '0;.4;.55;.9;1', '4s') + '</g>' +
+        '<g transform="translate(130 80)" stroke="#f87171" stroke-width="3" stroke-linecap="round"><path d="M-12 -12 L12 12 M12 -12 L-12 12"/>' + SHOW('0;0;1;1;0', '0;.4;.5;.85;1', '4s') + '</g>' },
+
+    { tag: '🔥💨', c: '#fbbf24', name: 'Yangın ve duman', sub: 'Eğitim efekti',
+      d: 'Seçili uçakta duman ya da yangın efekti başlatır. Acil durum ve itfaiye eğitimleri için.',
+      svg: BG + '<g transform="translate(110 90)">' + PLANE + '</g>' +
+        '<circle cx="118" cy="84" r="6" fill="#f97316"><animate attributeName="r" values="4;9;4" dur="1s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.4;.9" dur="1s" repeatCount="indefinite"/></circle>' +
+        '<circle cx="124" cy="70" r="7" fill="#94a3b8"><animate attributeName="cy" values="76;30" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="2.4s" repeatCount="indefinite"/></circle>' +
+        '<circle cx="118" cy="70" r="5" fill="#64748b"><animate attributeName="cy" values="76;40" dur="2.4s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle>' }
+  ];
+
+  var grid = document.getElementById('cmdGrid');
+  cards.forEach(function (c) {
+    var el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = '<svg viewBox="0 0 260 150" role="img" aria-label="' + c.name + ' animasyonu">' + c.svg + '</svg>' +
+      '<div class="tx"><h3><span class="tag" style="color:' + c.c + ';border-color:' + c.c + '">' + c.tag + '</span>' + c.name +
+      ' <span style="color:var(--mut);font-weight:400;font-size:12px">· ' + c.sub + '</span></h3><p>' + c.d + '</p></div>';
+    grid.appendChild(el);
+  });
+
+  // Giriş animasyonu: seç → rota çiz → komut ver
+  var R = 'M50 108 H160 L250 52';
+  document.getElementById('introSvg').innerHTML = BG +
+    '<path d="' + R + '" pathLength="100" fill="none" stroke="#eab308" stroke-width="2" stroke-dasharray="100" stroke-dashoffset="100">' +
+      '<animate attributeName="stroke-dashoffset" values="100;100;0;0" keyTimes="0;.27;.45;1" dur="8s" repeatCount="indefinite"/></path>' +
+    '<circle cx="250" cy="52" r="4" fill="#ef4444" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.44;.46;1" dur="8s" repeatCount="indefinite"/></circle>' +
+    '<circle cx="50" cy="108" r="14" fill="none" stroke="#fde047" stroke-width="2" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.14;.16;.72;.74" dur="8s" repeatCount="indefinite"/></circle>' +
+    '<g>' + PLANE + MOVE(R, '8s', 'keyPoints="0;0;1;1" keyTimes="0;.72;.98;1" calcMode="linear"') + '</g>' +
+    '<rect x="226" y="128" width="78" height="22" rx="4" fill="#854d0e" stroke="#eab308"><animate attributeName="fill" values="#854d0e;#854d0e;#ca8a04;#854d0e" keyTimes="0;.7;.74;.85" dur="8s" repeatCount="indefinite"/></rect>' +
+    TXT(265, 143, 'TAXI', '#fef9c3', 11) +
+    '<g><path d="M0 0 L0 15 L4 11 L8 18 L10.5 17 L6.5 10 L12 10 Z" fill="#fff" stroke="#000" stroke-width=".8"/>' +
+      '<animateTransform attributeName="transform" type="translate" values="205 145;52 112;52 112;250 52;250 52;262 136;262 136" keyTimes="0;.15;.27;.45;.62;.72;1" dur="8s" repeatCount="indefinite"/></g>' +
+    TXT(70, 24, '1 seç', '#7dd3fc', 11, SHOW('0;1;1;0;0', '0;.1;.26;.3;1', '8s')) +
+    TXT(160, 24, '2 rota çiz', '#7dd3fc', 11, SHOW('0;0;1;1;0;0', '0;.28;.32;.6;.64;1', '8s')) +
+    TXT(250, 24, '3 komut ver', '#7dd3fc', 11, SHOW('0;0;1;1', '0;.62;.66;1', '8s'));
+
+  // Animasyonları durdur/başlat
+  var root = document.getElementById('root');
+  var btn = document.getElementById('btnMotion');
+  var svgs = function () { return document.querySelectorAll('svg'); };
+  var paused = false;
+  function setMotion(p) {
+    paused = p;
+    svgs().forEach(function (s) { if (p) s.pauseAnimations(); else s.unpauseAnimations(); });
+    btn.textContent = p ? '▶ Animasyonları başlat' : '⏸ Animasyonları durdur';
+  }
+  btn.addEventListener('click', function () { setMotion(!paused); });
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(function () { setMotion(true); }, 50);
+})();
+</script>
+</body>
+</html>
