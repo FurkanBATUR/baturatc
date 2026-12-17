@@ -105,6 +105,7 @@
       <div class="row"><kbd>Shift+Tık</kbd> Serbest rota noktası</div>
       <div class="row"><kbd>Esc</kbd> Seçimi bırak</div>
       <div class="row"><kbd>O</kbd> Odak modu</div>
+      <div class="row"><kbd>N</kbd> Taxiway adları aç/kapat</div>
       <h5>Harita</h5>
       <div class="row"><kbd>Tekerlek</kbd> Yakınlaştır</div>
       <div class="row"><kbd>Sağ/Orta tık</kbd> Haritayı kaydır</div>
@@ -187,7 +188,7 @@
           <input type="text" id="inpLevel" maxlength="14" placeholder="1500 FT / FL280" autocomplete="off" />
         </div>
         <div class="field-item" id="etaFieldWrap">
-          <label for="inpEta" id="lblEta">Tahmini Varış</label>
+          <label for="inpEta" id="lblEta">Gidiş Tahmini</label>
           <input type="text" id="inpEta" maxlength="8" placeholder="14:35" autocomplete="off" />
         </div>
         <!-- Gizli alanlar (CSS ile gizlenir, JS bağları korunur) -->
@@ -309,11 +310,15 @@
         <button class="icon-close-btn" data-close="settingsDrawer">✕</button>
       </div>
       <div class="drawer-sub-title">Görünüm</div>
-      <button type="button" class="drawer-toggle-btn" id="btnTwyNames" title="Haritadaki taxiway adlarını aç / kapat" style="margin-bottom:8px">TAXIWAY ADLARI</button>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button type="button" class="drawer-toggle-btn" id="btnFocusMode" title="Odak modu: seçili uçak dışındakiler soluklaşır (O)">ODAK</button>
-        <label class="panel-alpha-wrap" title="Panel saydamlığı" style="flex:1"><span aria-hidden="true">◐</span><input type="range" id="inpPanelAlpha" min="25" max="100" step="5" value="97" style="flex:1;width:auto" /> Panel saydamlığı</label>
-      </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#94a3b8;cursor:pointer;" title="Odak modu: seçili uçak dışındakiler soluklaşır (O)">
+        <input type="checkbox" id="btnFocusMode" style="width:13px;height:13px;margin:0;"> Odak modu (O)
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#94a3b8;cursor:pointer;" title="Haritadaki taxiway adlarını aç / kapat (N)">
+        <input type="checkbox" id="btnTwyNames" checked style="width:13px;height:13px;margin:0;"> Taxiway adlarını göster (N)
+      </label>
+      <label class="panel-alpha-wrap" title="Panel saydamlığı" style="margin-top:8px;font-size:11px;color:#94a3b8">
+        <span aria-hidden="true">◐</span><input type="range" id="inpPanelAlpha" min="25" max="100" step="5" value="97" style="flex:1;width:auto" /> Panel saydamlığı
+      </label>
       <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:11px;color:#94a3b8;cursor:pointer;">
         <input type="checkbox" id="chkHide03L21R" checked style="width:13px;height:13px;margin:0;"> 03L/21R noktalarını gizle
       </label>
@@ -549,6 +554,6 @@
 
   <script src="engine.js?v=20261303"></script>
   <script src="taxi-route.js?v=20261218"></script>
-  <script src="radar.js?v=20261309"></script>
+  <script src="radar.js?v=20261313"></script>
 </body>
 </html>

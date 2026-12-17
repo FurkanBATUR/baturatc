@@ -333,31 +333,26 @@
     });
     return used;
   }
-  // Kalkış: şimdiden en erken 1sa15dk, en geç 1sa50dk sonra, 5'er dakika adımlı (16:50, 17:15 gibi)
+  // Kalkış (gidiş): correct time'dan en erken +60, en geç +90 dk sonra (ikisi dahil), saatin 5'er dakikalık değerleri (01:30, 01:35 ... 02:00)
   function pickDepEta(nowMin, used) {
-    let lo = Math.ceil((nowMin + 75) / 5) * 5;
-    let hi = Math.floor((nowMin + 110) / 5) * 5;
-    const maxHi = Math.floor((nowMin + 120) / 5) * 5; // en geç sınır: +2 saat
-    for (; hi <= maxHi; hi += 5) {
-      const free = [];
-      for (let t = lo; t <= hi; t += 5) if (!used.has(minToClock(t))) free.push(t);
-      if (free.length) return minToClock(free[Math.floor(Math.random() * free.length)]);
-    }
-    // Hepsi doluysa +2 saati aşmadan tekrar kullan
-    const slots = Math.floor((maxHi - lo) / 5) + 1;
-    return minToClock(lo + 5 * Math.floor(Math.random() * slots));
+    const lo = nowMin + 60;
+    const hi = nowMin + 90;
+    const slots = [];
+    for (let t = Math.ceil(lo / 5) * 5; t <= hi; t += 5) slots.push(t);
+    const free = slots.filter((t) => !used.has(minToClock(t)));
+    // Aralık dışına asla çıkma; hepsi doluysa aralıktan bir değeri tekrar kullan
+    const pool = free.length ? free : slots;
+    return minToClock(pool[Math.floor(Math.random() * pool.length)]);
   }
-  // İniş: şimdiden 10-35 dakika sonra, dakika dakika (15:46, 15:50 gibi)
+  // İniş (geliş): correct time'dan en erken +10, en geç +35 dk sonra (ikisi dahil), dakika dakika
   function pickArrEta(nowMin, used) {
-    let lo = nowMin + 10;
-    let hi = nowMin + 35;
-    for (let widen = 0; widen < 120; widen++) {
-      const free = [];
-      for (let t = lo; t <= hi; t++) if (!used.has(minToClock(t))) free.push(t);
-      if (free.length) return minToClock(free[Math.floor(Math.random() * free.length)]);
-      hi += 1;
-    }
-    return minToClock(hi);
+    const lo = nowMin + 10;
+    const hi = nowMin + 35;
+    const slots = [];
+    for (let t = lo; t <= hi; t++) slots.push(t);
+    const free = slots.filter((t) => !used.has(minToClock(t)));
+    const pool = free.length ? free : slots;
+    return minToClock(pool[Math.floor(Math.random() * pool.length)]);
   }
   // Tahmin saatine göre sıralama anahtarı (correct time'a göre en yakın önce; saati olmayanlar sonda)
   function etaSortKey(ac) {
@@ -988,7 +983,7 @@
     if (selDepRwy) selDepRwy.disabled = isVeh;
     if (inpEta) inpEta.disabled = isVeh;
     if (etaFieldWrap) etaFieldWrap.classList.toggle('hidden', isVeh);
-    if (lblEta) lblEta.textContent = acFlightDir(ac) === 'ARR' ? 'Geliş Tahmini' : 'Tahmini Varış';
+    if (lblEta) lblEta.textContent = acFlightDir(ac) === 'ARR' ? 'Geliş Tahmini' : 'Gidiş Tahmini';
     // Gelen uçakta "Gidiş Meydanı", kalkan uçakta "Geldiği Meydan" kalkar; kalan meydan boşluğu ortalar
     const dirNow = isVeh ? '' : acFlightDir(ac);
     acFieldsGrid.classList.toggle('dir-arr', dirNow === 'ARR');
@@ -1993,21 +1988,21 @@
   const btnFocusMode = document.getElementById('btnFocusMode');
   function setFocusMode(on) {
     focusMode = !!on;
-    if (btnFocusMode) btnFocusMode.classList.toggle('active', focusMode);
+    if (btnFocusMode) btnFocusMode.checked = focusMode;
     try { localStorage.setItem('baturatc_focus', focusMode ? '1' : '0'); } catch (_) { /* yoksay */ }
   }
   try { setFocusMode(localStorage.getItem('baturatc_focus') === '1'); } catch (_) { /* yoksay */ }
-  if (btnFocusMode) btnFocusMode.addEventListener('click', () => setFocusMode(!focusMode));
+  if (btnFocusMode) btnFocusMode.addEventListener('change', () => setFocusMode(btnFocusMode.checked));
 
   // ---------- TAXIWAY ADLARI ----------
   var showTwyNames = true;
   const btnTwyNames = document.getElementById('btnTwyNames');
   try { showTwyNames = localStorage.getItem('baturatc_twyNames') !== '0'; } catch (_) { /* yoksay */ }
-  function syncTwyBtn() { if (btnTwyNames) btnTwyNames.classList.toggle('active', showTwyNames); }
+  function syncTwyBtn() { if (btnTwyNames) btnTwyNames.checked = showTwyNames; }
   syncTwyBtn();
   if (btnTwyNames) {
-    btnTwyNames.addEventListener('click', () => {
-      showTwyNames = !showTwyNames;
+    btnTwyNames.addEventListener('change', () => {
+      showTwyNames = btnTwyNames.checked;
       syncTwyBtn();
       try { localStorage.setItem('baturatc_twyNames', showTwyNames ? '1' : '0'); } catch (_) { /* yoksay */ }
     });
@@ -2048,6 +2043,11 @@
     if (e.key === '?') {
       e.preventDefault();
       helpPanelEl.classList.toggle('hidden');
+      return;
+    }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.code === 'KeyN') {
+      e.preventDefault();
+      if (btnTwyNames) btnTwyNames.click();
       return;
     }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && e.code === 'KeyO') {
